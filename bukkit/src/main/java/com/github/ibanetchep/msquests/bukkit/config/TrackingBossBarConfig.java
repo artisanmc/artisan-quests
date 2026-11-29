@@ -10,8 +10,8 @@ public record TrackingBossBarConfig(
         BarOverlay style,
         boolean showProgress,
         /**
-         * The {@code quest_hud} Document drawn instead of the bar for a player who has Artisan's
-         * pack ({@code <project>:<id>} or {@code <id>}), blank for none.
+         * The former {@code tracking.bossbar.hud} (a {@code quest_hud} Document), no longer read:
+         * kept so a server that still sets it is told so. Blank for none.
          */
         String hud
 ) {}

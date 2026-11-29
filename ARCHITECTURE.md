@@ -954,33 +954,24 @@ A tag with a dash (`v1.2.0-beta.1`) gives a pre-release.
 
 ## Tracked quest HUD
 
-`tracking.bossbar.hud` names a `quest_hud` Document (`quest_huds/<id>.yaml`, kind declared by
-`MsQuestsArtisanModule`, editor view `editor/src/QuestHudEditor.tsx`): an Artisan `OverlayLayout`
-under `layout` and the MiniMessage of its named `text` layers (`quest`, `objective`, `progress`)
-under `texts`. `TrackingBossBarService` asks its `TrackingHud` first: `ArtisanTrackingHud` composes
-the layout and shows it in `OverlayApi.Slot.BOSS_BAR` (Artisan API 1.13.0) as the layer
-`quests:tracking`, for a player whose client has the pack and only when the pack holds every image;
-otherwise it hides its layer and the service shows the ordinary boss bar. On an older Artisan no
-HUD is built. The images reach the pack through `pack.images` (`hudPackImages` in `hud.ts`) and its
-server twin `QuestHudPackImages`: change one, change the other.
-A text's variables are the objective's and the quest's placeholders, written `{objective_name}` (the
-editor's field offers them on `{`, SDK 1.25) or the older `%objective_name%`: `QuestHud.fill` and
-its twin `sampleText` in `hud.ts` fill both, the objective's value winning over the quest's.
+**On Artisan API 1.16.0+ the tracked quest is a HUD element of Artisan's** (ADR `hud-workshop` §6 of
+Artisan): `hud_elements/quest_tracking.yaml`, one of the module's system files
+(`SYSTEM_FILES` + `TRACKING_ELEMENT_FILE`, shipped only to such an Artisan, `systemFiles`). Its
+`if` is `var.msquests.tracking`; its `textured` display is one line of pack layers under the top
+of the screen, its `default` display (players without the pack, Bedrock) a real boss bar filled
+at `tracked_progress / tracked_target`. The owner restyles it in Artisan's editor like any element;
+Artisan draws it for every player. `TrackingBossBarService` asks its `TrackingHud` first:
+`ElementTracking` tells Artisan that `msquests.tracking` moved (`VariableRegistry.changed`) and
+answers that it draws, so the module's own bar is never shown, unless no project has the element
+(the owner left it out), checked at enable and at each reload (`hasElement`).
 
-**On Artisan API 1.15.0+ Artisan draws it** (its `huds` module, ADR `server-huds` §6 of Artisan):
-the `quest_hud` kind is declared `withHudReader(QuestHudReader)` (through `ServerHuds`, the only
-class that names `HudReader`, so an older Artisan never loads it). `QuestHudReader` turns each
-file into a `hud/v1`: `slot: boss_bar`, priority 0, `if: [{expression: var.msquests.tracking}]`,
-the layout as written, each text's placeholders read as the variables that carry them
-(`{objective_name}` / `%objective_name%` → `{var.msquests.tracked_objective}`, table
-`TrackedQuestVariables.VALUES`); only the file `tracking.bossbar.hud` names is on, and only while
-the boss bar is enabled. Nothing is rewritten on disk; a `huds/<id>.yaml` of the same id wins and
-is found by `loadHud` too. The module then draws nothing itself: `ServerHudTracking` tells Artisan
-that `msquests.tracking` moved (`VariableRegistry.changed`) and keeps the bar for a player without
-the pack. An image the pack lacks is left out of the HUD (Artisan reports it), no fallback to the
-bar. The tracked quest's values are module variables whatever the Artisan version
+The tracked quest's values are module variables whatever the Artisan version
 (`TrackedQuestVariables`: `tracking`, `tracked_quest`, `tracked_quest_key`, `tracked_description`,
 `tracked_objective`, `tracked_progress`, `tracked_target`, `tracked_percent`, `tracked_stage`,
-`tracked_stage_count`): any Artisan HUD, text or condition reads them as `var.msquests.<name>`.
-Their names are public.
+`tracked_stage_count`): any Artisan element, text or condition reads them as `var.msquests.<name>`.
+Their names are public. `tracking` is false while `tracking.bossbar.enabled` is off.
+
+On an older Artisan every player keeps the configured bar (`tracking.bossbar.message`, `color`,
+`style`, `show_progress`). The former `quest_hud` kind (`quest_huds/`, `tracking.bossbar.hud`,
+read by Artisan 1.13–1.15) is gone: a `tracking.bossbar.hud` still set is reported at start.
 

@@ -20,7 +20,8 @@ import java.util.Map;
  * The player's tracked quest as Artisan module variables ({@code var.msquests.tracked_*}, ADR
  * {@code server-huds} §4 of Artisan): what a server HUD, a condition or a text reads to show it.
  * {@code tracking} is true while the player tracks an active quest that has an objective in
- * progress, the moment the boss bar shows it; the others are its values then, absent otherwise.
+ * progress and {@code tracking.bossbar.enabled} is on, the moment the boss bar would show it; the
+ * others are its values then, absent otherwise.
  * Read on the player's thread, from memory.
  */
 final class TrackedQuestVariables {
@@ -51,9 +52,12 @@ final class TrackedQuestVariables {
                     "The tracked quest's number of stages", "Nombre d'étapes de la quête suivie"));
 
     private final PlayerProfileRegistry profiles;
+    private final java.util.function.BooleanSupplier enabled;
 
-    TrackedQuestVariables(PlayerProfileRegistry profiles) {
+    /** @param enabled {@code tracking.bossbar.enabled}: off, nothing is tracked. */
+    TrackedQuestVariables(PlayerProfileRegistry profiles, java.util.function.BooleanSupplier enabled) {
         this.profiles = profiles;
+        this.enabled = enabled;
     }
 
     /** Declares {@code msquests.tracking} and each {@link #VALUES} (from the module's {@code onEnable}). */
@@ -95,6 +99,7 @@ final class TrackedQuestVariables {
 
     /** The quest the boss bar would show for {@code player} and its objective in progress, or null. */
     private @Nullable Tracked tracked(Player player) {
+        if (!enabled.getAsBoolean()) return null;
         PlayerProfile profile = profiles.getPlayerProfile(player.getUniqueId());
         if (profile == null) return null;
         Quest quest = profile.getTrackedQuest();

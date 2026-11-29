@@ -123,9 +123,19 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
      * {@link #SYSTEM_VERSION} whenever one of the files changes.
      */
     static final String SYSTEM_TEMPLATE = "quests_files";
-    static final int SYSTEM_VERSION = 1;
+    static final int SYSTEM_VERSION = 2;
     static final String SYSTEM_ROOT = "artisan-templates/system";
     static final List<String> SYSTEM_FILES = List.of("menus/journal.yaml");
+    /** The tracked quest's HUD element, shipped only to an Artisan that has the kind ({@link #HUD_ELEMENT_API}). */
+    static final String TRACKING_ELEMENT_FILE = "hud_elements/quest_tracking.yaml";
+
+    /** The system files for an Artisan that has HUD elements or not. */
+    static List<String> systemFiles(boolean hudElements) {
+        if (!hudElements) return SYSTEM_FILES;
+        List<String> files = new ArrayList<>(SYSTEM_FILES);
+        files.add(TRACKING_ELEMENT_FILE);
+        return List.copyOf(files);
+    }
 
     /** {@code /quests}: what the command file's {@code module_command} names; never changes. */
     static final String JOURNAL_COMMAND = "msquests:journal";
@@ -172,12 +182,8 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         this.api = api;
 
         api.getDocumentKinds().register(groupKind(api));
-        DocumentKindDeclaration questHuds = new DocumentKindDeclaration(
-                QuestHud.KIND, QuestHud.DIR, List.of(QuestHud.SCHEMA), null).withPackImages(new QuestHudPackImages());
-        // Artisan 1.15.0 draws a quest_hud as one of its own HUDs (ADR `server-huds` §6).
-        if (api.isCompatibleWith(SERVER_HUD_API)) questHuds = ServerHuds.withReader(questHuds, this::wantedHud);
-        api.getDocumentKinds().register(questHuds);
-        new TrackedQuestVariables(plugin.getPlayerProfileRegistry()).declare(api.getVariables());
+        new TrackedQuestVariables(plugin.getPlayerProfileRegistry(),
+                () -> plugin.getGlobalConfig().trackingBossBar().enabled()).declare(api.getVariables());
         registerFolder(api);
         registerTemplate(api);
         registerJournal(api);
@@ -354,7 +360,8 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     private void registerJournal(ArtisanAPI api) {
         try {
             api.getTemplates().register(TemplateDeclaration
-                    .fromResources(getClass().getClassLoader(), SYSTEM_ROOT, SYSTEM_TEMPLATE, SYSTEM_VERSION, SYSTEM_FILES)
+                    .fromResources(getClass().getClassLoader(), SYSTEM_ROOT, SYSTEM_TEMPLATE, SYSTEM_VERSION,
+                            systemFiles(api.isCompatibleWith(HUD_ELEMENT_API)))
                     .title("Quests")
                     .system()
                     .build());
@@ -499,96 +506,51 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     @Override
     public void onReload() {
         plugin.onArtisanProjectsReloaded();
-        if (api != null && hudInUse) {
-            hud = loadHud(api);
+        if (api != null && elementTracking) {
+            elementPresent = hasElement(api);
             plugin.getTrackingBossBarService().refreshAll();
         }
     }
 
-    /** Artisan API whose overlay has the boss bar slot ({@code OverlayApi.Slot.BOSS_BAR}). */
-    static final String BOSS_BAR_HUD_API = "1.13.0";
+    /**
+     * Artisan API that draws the tracked quest as a HUD element ({@code hud_element}, a display per
+     * Variant): the element this module ships replaces its boss bar for every player.
+     */
+    static final String HUD_ELEMENT_API = "1.16.0";
 
-    /** Artisan API that reads a {@code quest_hud} as one of its server HUDs ({@code withHudReader}). */
-    static final String SERVER_HUD_API = "1.15.0";
-
-    /** The file {@code tracking.bossbar.hud} names while the boss bar is on, for {@link QuestHudReader}; else null. */
-    private @Nullable QuestHudReader.Wanted wantedHud() {
-        var config = plugin.getGlobalConfig().trackingBossBar();
-        String ref = config.hud();
-        if (!config.enabled() || ref.isEmpty()) return null;
-        int colon = ref.indexOf(':');
-        return colon < 0 ? new QuestHudReader.Wanted(null, ref) : new QuestHudReader.Wanted(ref.substring(0, colon), ref.substring(colon + 1));
-    }
-
-    /** The tracked quest's HUD when {@code tracking.bossbar.hud} names one and Artisan can draw it. */
-    private @Nullable ArtisanTrackingHud trackingHud;
-    /** Whether a tracked quest HUD is in use, drawn by this module or by Artisan. */
-    private volatile boolean hudInUse;
-    /** The {@code quest_hud} in use, read again at each reload; null when none is found. */
-    private volatile @Nullable QuestHud hud;
-    /** The images already reported missing from the pack, so that each is told once. */
-    private final java.util.Set<String> reportedMissing = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Whether Artisan draws the tracked quest (API {@link #HUD_ELEMENT_API}+). */
+    private volatile boolean elementTracking;
+    /** Whether a project has the element {@code quest_tracking}, read again at each reload. */
+    private volatile boolean elementPresent;
 
     /**
-     * The tracked quest drawn in Artisan's boss bar slot instead of the bar, for the players who have
-     * the pack ({@code tracking.bossbar.hud}). On an older Artisan, every player keeps the bar.
+     * On Artisan {@link #HUD_ELEMENT_API}+, the tracked quest is the HUD element
+     * {@code quest_tracking} this module ships (its {@code system} files): Artisan draws it, with the
+     * pack's layers or as a real boss bar, and this module's own bar only stays while no project has
+     * the element. On an older Artisan, every player keeps the configured bar.
      */
     private void registerTrackingHud(ArtisanAPI api) {
-        String ref = plugin.getGlobalConfig().trackingBossBar().hud();
-        if (ref.isEmpty()) return;
-        if (!api.isCompatibleWith(BOSS_BAR_HUD_API)) {
-            plugin.getLogger().warning("tracking.bossbar.hud needs Artisan API " + BOSS_BAR_HUD_API
-                    + "+ (installed: " + api.getApiVersion() + "): the tracked quest stays in the boss bar.");
-            return;
+        String legacy = plugin.getGlobalConfig().trackingBossBar().hud();
+        if (!legacy.isEmpty()) {
+            plugin.getLogger().warning("tracking.bossbar.hud ('" + legacy + "') is no longer read: the tracked quest"
+                    + " is the HUD element '" + ElementTracking.ELEMENT_ID + "', to restyle in the editor."
+                    + " A quest_huds/ file is no longer read either.");
         }
-        hud = loadHud(api);
-        hudInUse = true;
-        if (api.isCompatibleWith(SERVER_HUD_API)) {
-            // Artisan draws it (its `huds` module, the file read by QuestHudReader or a `huds/` file
-            // of that id); this module only says when the tracked quest moved, and keeps the bar for
-            // a player without the pack.
-            plugin.getTrackingBossBarService().setHud(new ServerHudTracking(
-                    api.getOverlay(), api.getVariables(), () -> hud != null));
-            return;
-        }
-        trackingHud = new ArtisanTrackingHud(api.getOverlay(), () -> hud, missing -> {
-            for (String asset : missing) {
-                if (reportedMissing.add(asset)) {
-                    plugin.getLogger().warning("The quest HUD's image '" + asset + "' is not in the resource pack yet"
-                            + " (deploy from the editor to rebuild it): the boss bar is shown meanwhile.");
-                }
-            }
-        });
-        plugin.getTrackingBossBarService().setHud(trackingHud);
+        if (!api.isCompatibleWith(HUD_ELEMENT_API)) return;
+        elementTracking = true;
+        elementPresent = hasElement(api);
+        plugin.getTrackingBossBarService().setHud(new ElementTracking(api.getVariables(), () -> elementPresent));
     }
 
-    /** The {@code quest_hud} named by {@code tracking.bossbar.hud}, its problems logged; null when absent. */
-    private @Nullable QuestHud loadHud(ArtisanAPI api) {
-        String ref = plugin.getGlobalConfig().trackingBossBar().hud();
-        int colon = ref.indexOf(':');
-        String wantedProject = colon < 0 ? null : ref.substring(0, colon);
-        String wantedId = colon < 0 ? ref : ref.substring(colon + 1);
+    /** Whether a project has the HUD element {@code quest_tracking}. */
+    private static boolean hasElement(ArtisanAPI api) {
         var content = api.getProject();
-        for (String project : content.projectIds().stream().sorted().toList()) {
-            if (wantedProject != null && !wantedProject.equals(project)) continue;
-            // On Artisan 1.15.0+, the HUD may also be a `huds/` file of that id (the same, saved again).
-            List<Map<String, Object>> documents = new ArrayList<>(content.documents(project, QuestHud.KIND));
-            if (api.isCompatibleWith(SERVER_HUD_API)) documents.addAll(content.documents(project, "hud"));
-            for (Map<String, Object> document : documents) {
-                if (!wantedId.equals(String.valueOf(document.get("id")))) continue;
-                QuestHud read = QuestHud.read(document);
-                for (var problem : read.problems()) {
-                    plugin.getLogger().warning("Quest HUD " + project + ":" + wantedId + ", " + problem.path()
-                            + ": " + problem.code() + (problem.detail().isEmpty() ? "" : " (" + problem.detail() + ")")
-                            + ": that layer is left out.");
-                }
-                reportedMissing.clear();
-                return read;
+        for (String project : content.projectIds()) {
+            for (Map<String, Object> document : content.documents(project, ElementTracking.ELEMENT_KIND)) {
+                if (ElementTracking.ELEMENT_ID.equals(String.valueOf(document.get("id")))) return true;
             }
         }
-        plugin.getLogger().warning("tracking.bossbar.hud: no quest_hud '" + ref + "' in the Artisan projects"
-                + " (quest_huds/" + wantedId + ".yaml): the tracked quest stays in the boss bar.");
-        return null;
+        return false;
     }
 
     /** Tells Artisan menus to re-fetch — call after a quest config reload. */

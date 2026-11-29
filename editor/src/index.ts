@@ -1,7 +1,6 @@
 import { type FrontendModule, SDK_VERSION } from "@artisan/editor-sdk";
 import { QuestStatsTab } from "./QuestStatsTab";
 import { questGroupKind } from "./questGroupKind";
-import { questHudKind } from "./questHudKind";
 import { questsLocalRows } from "./sourceRows";
 
 /**
@@ -17,8 +16,8 @@ const questsModule: FrontendModule = {
   sidebar: { icon: () => null, label: "Quests", to: "/m/msquests" },
   // Quests are Documents: they are edited from the project, no screen of their own.
   routes: [],
-  // The groups, and the HUD of the tracked quest at the top of the screen (SDK 1.24).
-  documents: [questGroupKind, questHudKind],
+  // The groups. The tracked quest is a HUD element of Artisan's (`hud_elements/quest_tracking.yaml`).
+  documents: [questGroupKind],
   // The quest sources previewed from the draft, joined to the player's state on the server.
   localPreviewRows: questsLocalRows,
   // The Quests tab of the server's Statistics space (SDK 1.23).
