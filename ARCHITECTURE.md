@@ -967,3 +967,20 @@ A text's variables are the objective's and the quest's placeholders, written `{o
 editor's field offers them on `{`, SDK 1.25) or the older `%objective_name%`: `QuestHud.fill` and
 its twin `sampleText` in `hud.ts` fill both, the objective's value winning over the quest's.
 
+**On Artisan API 1.15.0+ Artisan draws it** (its `huds` module, ADR `server-huds` §6 of Artisan):
+the `quest_hud` kind is declared `withHudReader(QuestHudReader)` (through `ServerHuds`, the only
+class that names `HudReader`, so an older Artisan never loads it). `QuestHudReader` turns each
+file into a `hud/v1`: `slot: boss_bar`, priority 0, `if: [{expression: var.msquests.tracking}]`,
+the layout as written, each text's placeholders read as the variables that carry them
+(`{objective_name}` / `%objective_name%` → `{var.msquests.tracked_objective}`, table
+`TrackedQuestVariables.VALUES`); only the file `tracking.bossbar.hud` names is on, and only while
+the boss bar is enabled. Nothing is rewritten on disk; a `huds/<id>.yaml` of the same id wins and
+is found by `loadHud` too. The module then draws nothing itself: `ServerHudTracking` tells Artisan
+that `msquests.tracking` moved (`VariableRegistry.changed`) and keeps the bar for a player without
+the pack. An image the pack lacks is left out of the HUD (Artisan reports it), no fallback to the
+bar. The tracked quest's values are module variables whatever the Artisan version
+(`TrackedQuestVariables`: `tracking`, `tracked_quest`, `tracked_quest_key`, `tracked_description`,
+`tracked_objective`, `tracked_progress`, `tracked_target`, `tracked_percent`, `tracked_stage`,
+`tracked_stage_count`): any Artisan HUD, text or condition reads them as `var.msquests.<name>`.
+Their names are public.
+

@@ -143,9 +143,12 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         this.actors = new ActorResolver(plugin.getQuestActorRegistry());
     }
 
+    /** The module's id: the namespace of its variables ({@code var.msquests.tracking}). */
+    static final String MODULE_ID = "msquests";
+
     @Override
     public String getId() {
-        return "msquests";
+        return MODULE_ID;
     }
 
     @Override
@@ -169,8 +172,12 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         this.api = api;
 
         api.getDocumentKinds().register(groupKind(api));
-        api.getDocumentKinds().register(new DocumentKindDeclaration(
-                QuestHud.KIND, QuestHud.DIR, List.of(QuestHud.SCHEMA), null).withPackImages(new QuestHudPackImages()));
+        DocumentKindDeclaration questHuds = new DocumentKindDeclaration(
+                QuestHud.KIND, QuestHud.DIR, List.of(QuestHud.SCHEMA), null).withPackImages(new QuestHudPackImages());
+        // Artisan 1.15.0 draws a quest_hud as one of its own HUDs (ADR `server-huds` §6).
+        if (api.isCompatibleWith(SERVER_HUD_API)) questHuds = ServerHuds.withReader(questHuds, this::wantedHud);
+        api.getDocumentKinds().register(questHuds);
+        new TrackedQuestVariables(plugin.getPlayerProfileRegistry()).declare(api.getVariables());
         registerFolder(api);
         registerTemplate(api);
         registerJournal(api);
@@ -492,7 +499,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     @Override
     public void onReload() {
         plugin.onArtisanProjectsReloaded();
-        if (api != null && trackingHud != null) {
+        if (api != null && hudInUse) {
             hud = loadHud(api);
             plugin.getTrackingBossBarService().refreshAll();
         }
@@ -501,8 +508,22 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     /** Artisan API whose overlay has the boss bar slot ({@code OverlayApi.Slot.BOSS_BAR}). */
     static final String BOSS_BAR_HUD_API = "1.13.0";
 
+    /** Artisan API that reads a {@code quest_hud} as one of its server HUDs ({@code withHudReader}). */
+    static final String SERVER_HUD_API = "1.15.0";
+
+    /** The file {@code tracking.bossbar.hud} names while the boss bar is on, for {@link QuestHudReader}; else null. */
+    private @Nullable QuestHudReader.Wanted wantedHud() {
+        var config = plugin.getGlobalConfig().trackingBossBar();
+        String ref = config.hud();
+        if (!config.enabled() || ref.isEmpty()) return null;
+        int colon = ref.indexOf(':');
+        return colon < 0 ? new QuestHudReader.Wanted(null, ref) : new QuestHudReader.Wanted(ref.substring(0, colon), ref.substring(colon + 1));
+    }
+
     /** The tracked quest's HUD when {@code tracking.bossbar.hud} names one and Artisan can draw it. */
     private @Nullable ArtisanTrackingHud trackingHud;
+    /** Whether a tracked quest HUD is in use, drawn by this module or by Artisan. */
+    private volatile boolean hudInUse;
     /** The {@code quest_hud} in use, read again at each reload; null when none is found. */
     private volatile @Nullable QuestHud hud;
     /** The images already reported missing from the pack, so that each is told once. */
@@ -521,6 +542,15 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
             return;
         }
         hud = loadHud(api);
+        hudInUse = true;
+        if (api.isCompatibleWith(SERVER_HUD_API)) {
+            // Artisan draws it (its `huds` module, the file read by QuestHudReader or a `huds/` file
+            // of that id); this module only says when the tracked quest moved, and keeps the bar for
+            // a player without the pack.
+            plugin.getTrackingBossBarService().setHud(new ServerHudTracking(
+                    api.getOverlay(), api.getVariables(), () -> hud != null));
+            return;
+        }
         trackingHud = new ArtisanTrackingHud(api.getOverlay(), () -> hud, missing -> {
             for (String asset : missing) {
                 if (reportedMissing.add(asset)) {
@@ -541,7 +571,10 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         var content = api.getProject();
         for (String project : content.projectIds().stream().sorted().toList()) {
             if (wantedProject != null && !wantedProject.equals(project)) continue;
-            for (Map<String, Object> document : content.documents(project, QuestHud.KIND)) {
+            // On Artisan 1.15.0+, the HUD may also be a `huds/` file of that id (the same, saved again).
+            List<Map<String, Object>> documents = new ArrayList<>(content.documents(project, QuestHud.KIND));
+            if (api.isCompatibleWith(SERVER_HUD_API)) documents.addAll(content.documents(project, "hud"));
+            for (Map<String, Object> document : documents) {
                 if (!wantedId.equals(String.valueOf(document.get("id")))) continue;
                 QuestHud read = QuestHud.read(document);
                 for (var problem : read.problems()) {
