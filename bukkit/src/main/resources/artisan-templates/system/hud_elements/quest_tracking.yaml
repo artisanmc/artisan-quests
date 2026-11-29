@@ -1,0 +1,18 @@
+schema: hud_element/v1
+# The quest the player tracks (`/quests track`), while tracking.bossbar.enabled is true in
+# ArtisanQuests' config.yml. Edit it in the editor like any HUD element: with the pack, a line
+# under the top of the screen; without it (and on Bedrock), a real boss bar.
+if:
+  - expression: var.msquests.tracking
+display:
+  textured:
+    type: overlay
+    layout:
+      - { text: objective, x: -150, y: 6, width: 300, align: center }
+    texts:
+      objective: "<white>{var.msquests.tracked_objective} <gray>[<yellow>{var.msquests.tracked_progress}<gray>/{var.msquests.tracked_target}]"
+  default:
+    type: boss_bar
+    text: "{var.msquests.tracked_objective} - {var.msquests.tracked_progress}/{var.msquests.tracked_target}"
+    value: var.msquests.tracked_progress
+    max: var.msquests.tracked_target

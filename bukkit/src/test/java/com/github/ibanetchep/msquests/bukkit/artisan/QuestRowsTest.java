@@ -371,6 +371,37 @@ class QuestRowsTest {
                 getClass().getClassLoader(), MsQuestsArtisanModule.SYSTEM_ROOT, MsQuestsArtisanModule.SYSTEM_TEMPLATE,
                 MsQuestsArtisanModule.SYSTEM_VERSION, MsQuestsArtisanModule.SYSTEM_FILES).system().build();
         assertEquals(java.util.List.of("menus/journal.yaml"), template.getPaths());
+        var withElement = net.artisanmc.modules.api.template.TemplateDeclaration.fromResources(
+                getClass().getClassLoader(), MsQuestsArtisanModule.SYSTEM_ROOT, MsQuestsArtisanModule.SYSTEM_TEMPLATE,
+                MsQuestsArtisanModule.SYSTEM_VERSION, MsQuestsArtisanModule.systemFiles(true)).system().build();
+        assertEquals(java.util.List.of("menus/journal.yaml", "hud_elements/quest_tracking.yaml"), withElement.getPaths());
+    }
+
+    /** The shipped element reads only the module's declared variables, and is valid for Artisan's reader. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theTrackingElementReadsTheTrackedQuestVariables() throws Exception {
+        String file;
+        try (java.io.InputStream in = getClass().getClassLoader().getResourceAsStream(
+                MsQuestsArtisanModule.SYSTEM_ROOT + "/" + MsQuestsArtisanModule.TRACKING_ELEMENT_FILE)) {
+            file = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+        Map<String, Object> doc = new com.fasterxml.jackson.databind.ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory())
+                .readValue(file, Map.class);
+        assertEquals("hud_element/v1", doc.get("schema"));
+        Map<String, Object> display = (Map<String, Object>) doc.get("display");
+        assertEquals("overlay", ((Map<String, Object>) display.get("textured")).get("type"));
+        assertEquals("boss_bar", ((Map<String, Object>) display.get("default")).get("type"));
+        java.util.Set<String> declared = new java.util.HashSet<>();
+        declared.add(TrackedQuestVariables.TRACKING);
+        TrackedQuestVariables.VALUES.forEach(v -> declared.add(v.name()));
+        java.util.regex.Matcher read = java.util.regex.Pattern.compile("var\\.msquests\\.([a-z_]+)").matcher(file);
+        int count = 0;
+        while (read.find()) {
+            assertTrue(declared.contains(read.group(1)), "no variable msquests." + read.group(1));
+            count++;
+        }
+        assertTrue(count > 0);
     }
 
     @Test

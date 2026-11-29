@@ -19,7 +19,7 @@ public class TrackingBossBarService {
     private final TrackingBossBarConfig config;
     private final PlayerProfileRegistry profileRegistry;
     private final Map<UUID, BossBar> bossBars = new ConcurrentHashMap<>();
-    /** Asked first: what it draws replaces the boss bar (Artisan's HUD, {@code tracking.bossbar.hud}). */
+    /** Asked first: what it draws replaces the boss bar (Artisan's HUD element {@code quest_tracking}). */
     private volatile TrackingHud hud = TrackingHud.NONE;
 
     public TrackingBossBarService(TrackingBossBarConfig config, PlayerProfileRegistry profileRegistry) {
