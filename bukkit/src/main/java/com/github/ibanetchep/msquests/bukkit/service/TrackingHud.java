@@ -5,9 +5,9 @@ import com.github.ibanetchep.msquests.core.quest.objective.QuestObjective;
 import org.bukkit.entity.Player;
 
 /**
- * The tracked quest drawn as a HUD instead of the boss bar ({@code tracking.bossbar.hud}): Artisan's
- * boss bar slot, for a player whose client has the pack. {@link TrackingBossBarService} asks it
- * first and shows its own bar when it draws nothing.
+ * The tracked quest drawn by Artisan instead of this module's boss bar (the HUD element
+ * {@code quest_tracking}, Artisan 1.16.0+). {@link TrackingBossBarService} asks it first and shows
+ * its own bar when it draws nothing.
  */
 public interface TrackingHud {
 
@@ -25,8 +25,7 @@ public interface TrackingHud {
     /**
      * Draws {@code objective} of {@code quest} for {@code player}, or replaces what it drew.
      *
-     * @return false when it drew nothing (no pack, no such HUD, an image missing from the pack): the
-     *     player gets the boss bar, and whatever the HUD showed before is gone.
+     * @return false when it draws nothing (no such element): the player gets the boss bar.
      */
     boolean show(Player player, Quest quest, QuestObjective objective);
 

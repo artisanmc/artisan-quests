@@ -54,7 +54,6 @@ tracking:
     color: WHITE
     style: PROGRESS
     show_progress: true
-    hud: ''
 
 placeholders:
   cycle_duration_seconds: 5
@@ -71,7 +70,7 @@ deliver_item:
 | `database.host`, `port`, `name`, `user`, `password` | | | Its connection, for `mysql`. |
 | `actor_type.<type>.start_actions`, `progress_actions`, `complete_actions` | list | messages, titles, action bars | What the actor sees when a quest starts, progresses or completes. `type`: `message`, `title`, `action_bar`; texts are keys of the language file. |
 | `tracking.bossbar.enabled` | boolean | `false` | Show the tracked quest in a boss bar. |
-| `tracking.bossbar.message`, `color`, `style`, `show_progress` | | | Its text, colour, style and whether it fills with progress. |
-| `tracking.bossbar.hud` | string | `''` | A `quest_hud` of the editor (`<project>:<id>` or `<id>`), drawn at the top of the screen instead of the bar for a player who has Artisan's resource pack (Artisan 1.13+). The others keep the bar. From Artisan 1.15, Artisan draws it as one of its HUDs; a HUD of the same id in `huds/` replaces it, its texts reading `{var.msquests.tracked_objective}`, `{var.msquests.tracked_progress}`… |
+| `tracking.bossbar.message`, `color`, `style`, `show_progress` | | | Its text, colour, style and whether it fills with progress (Artisan before 1.16, or no `quest_tracking` element). |
+| (HUD element `quest_tracking`) | | | With Artisan 1.16+, the tracked quest is the HUD element `quest_tracking` of ArtisanQuests' folder, edited in the editor like any element: with the resource pack, a line of the pack's layers; without it and on Bedrock, a real boss bar. The `message`, `color`, `style` and `show_progress` keys then apply only while no project has that element. The former `tracking.bossbar.hud` is no longer read. |
 | `placeholders.cycle_duration_seconds` | integer | `5` | How long `%msquests_group_<group>_active_*%` shows each active quest before the next. |
 | `deliver_item.include_shulker_boxes` | boolean | `true` | A `deliver_item` objective also takes items from shulker boxes in the inventory, once the inventory itself is empty. |

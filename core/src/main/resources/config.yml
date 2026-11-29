@@ -64,9 +64,9 @@ tracking:
     color: WHITE
     style: PROGRESS
     show_progress: true
-    # A quest_hud of the editor (Artisan 1.13+), drawn at the top of the screen instead of the bar
-    # for a player who has Artisan's resource pack: "<project>:<id>" or "<id>". Empty: the bar only.
-    hud: ''
+    # On Artisan 1.16+, the tracked quest is the HUD element "quest_tracking" of ArtisanQuests'
+    # folder, edited in the editor (with the pack: its layers; without: a boss bar). message, color,
+    # style and show_progress then only apply while no project has that element.
 
 placeholders:
   cycle_duration_seconds: 5
