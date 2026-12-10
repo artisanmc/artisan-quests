@@ -10,7 +10,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * The tracked quest on Artisan 1.16.0+: drawn by Artisan's {@code huds} module from the HUD element
- * {@code quest_tracking} this module ships ({@code hud_elements/quest_tracking.yaml}, ADR
+ * {@code quest_tracking} this module ships ({@code hud_elements/quest_tracking.yml}, ADR
  * {@code hud-workshop} §6 of Artisan), for every player: its {@code textured} display with the pack,
  * its {@code default} one (a real boss bar) without. Here, only the change notice
  * ({@code var.msquests.tracking}, which the element's texts and condition read again). While no

@@ -385,7 +385,7 @@ The bundle still declares SDK 1.10, so it loads on an older Artisan.
 **Quest journal.** `/quests` (player command `msquests:journal`, permission
 `artisanquests.journal`, granted to everyone) opens the menu `quests:journal`: the quests in
 progress from `quests:active`, the tracked one glowing, a click tracks or untracks
-(`quests:track`). The menu ships as a system file (`artisan-templates/system/menus/journal.yaml`,
+(`quests:track`). The menu ships as a system file (`artisan-templates/system/menus/journal.yml`,
 template `quests_files`): Artisan keeps it in the module's folder, where the admin edits it in the
 editor, and writes the command as `commands/quests.yml` (name, aliases, permission). An active row
 carries `objective_name`, `objective_progress` and `objective_target`, the objective to do next,
@@ -955,7 +955,7 @@ A tag with a dash (`v1.2.0-beta.1`) gives a pre-release.
 ## Tracked quest HUD
 
 **On Artisan API 1.16.0+ the tracked quest is a HUD element of Artisan's** (ADR `hud-workshop` §6 of
-Artisan): `hud_elements/quest_tracking.yaml`, one of the module's system files
+Artisan): `hud_elements/quest_tracking.yml`, one of the module's system files
 (`SYSTEM_FILES` + `TRACKING_ELEMENT_FILE`, shipped only to such an Artisan, `systemFiles`). Its
 `if` is `var.msquests.tracking`; its `textured` display is one line of pack layers under the top
 of the screen, its `default` display (players without the pack, Bedrock) a real boss bar filled

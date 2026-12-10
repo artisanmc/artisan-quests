@@ -115,7 +115,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     static final String TEMPLATE = "daily";
     static final int TEMPLATE_VERSION = 1;
     static final String TEMPLATE_ROOT = "artisan-templates/daily";
-    static final List<String> TEMPLATE_FILES = List.of("quest_groups/example_daily.yaml");
+    static final List<String> TEMPLATE_FILES = List.of("quest_groups/example_daily.yml");
 
     /**
      * The module's own menus, kept by Artisan in its folder ({@code TemplateDeclaration.system()}):
@@ -125,9 +125,9 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     static final String SYSTEM_TEMPLATE = "quests_files";
     static final int SYSTEM_VERSION = 2;
     static final String SYSTEM_ROOT = "artisan-templates/system";
-    static final List<String> SYSTEM_FILES = List.of("menus/journal.yaml");
+    static final List<String> SYSTEM_FILES = List.of("menus/journal.yml");
     /** The tracked quest's HUD element, shipped only to an Artisan that has the kind ({@link #HUD_ELEMENT_API}). */
-    static final String TRACKING_ELEMENT_FILE = "hud_elements/quest_tracking.yaml";
+    static final String TRACKING_ELEMENT_FILE = "hud_elements/quest_tracking.yml";
 
     /** The system files for an Artisan that has HUD elements or not. */
     static List<String> systemFiles(boolean hudElements) {
