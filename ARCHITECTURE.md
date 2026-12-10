@@ -191,6 +191,9 @@ is registered and declares:
   loads it for the `quest_group` kind: group view, then quest view (stages, objectives,
   `run_command` rewards, texts in the Translations panel). `EDITOR_SDK` must equal the
   SDK version the build prints;
+  The view's code in `editor/src`: `QuestGroupEditor.tsx` picks the group's page (`group/`) or one
+  quest's (`quest/`); `chains/` holds the action chains and hooks, `parts/` the small fields and
+  buttons both pages share, `editing.ts` what every part receives to edit the group.
 - **the `quests:*` actions** (`QuestActions`), usable in any Artisan chain:
 
 | Action | Arguments | Effect |
