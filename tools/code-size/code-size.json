@@ -1,0 +1,26 @@
+{
+  "maxFileLines": 400,
+  "maxFolderFiles": 25,
+  "exclude": [
+    "(^|/)src/test/",
+    "\\.test\\.(ts|tsx|mjs)$",
+    "(^|/)tests?/",
+    "(^|/)vendor/",
+    "\\.d\\.(ts|mts)$"
+  ],
+  "files": {
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/BukkitQuestsPlugin.java": 617,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/artisan/MsQuestsArtisanModule.java": 804,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/document/LegacyActions.java": 434,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/document/LegacyContentConverter.java": 413,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/document/QuestGroupDocumentReader.java": 555,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/importing/BeautyQuestsContent.java": 723,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/importing/BeautyQuestsImporter.java": 518,
+    "core/src/main/java/com/github/ibanetchep/msquests/core/quest/config/group/QuestGroupConfig.java": 525,
+    "core/src/main/java/com/github/ibanetchep/msquests/core/service/QuestLifecycleService.java": 503,
+    "editor/src/QuestGroupEditor.tsx": 1963,
+    "editor/src/model.ts": 626,
+    "editor/src/sourceRows.ts": 413
+  },
+  "folders": {}
+}

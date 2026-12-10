@@ -95,3 +95,22 @@ There are no MSQuests action types any more. A generic action belongs in Artisan
 - **JDBI 3** — SQL query mapping
 - **FoliaLib** — Folia-compatible scheduler abstraction (use instead of `Bukkit.getScheduler()`)
 - **PlaceholderAPI** — optional; placeholders live in Artisan's registry (`quests`, `QuestPlaceholders`), `QuestsPlaceholderExpansion` keeps the `msquests` PAPI alias
+
+## Code size and readability
+
+The code is read by a human. These limits are checked in CI (`node tools/code-size/check-sizes.mjs`)
+for files and folders, and are rules to follow for the rest:
+
+- A source file has at most **400 lines**; a folder holds at most **25 source files** directly.
+  What is over today is listed in `tools/code-size/code-size.json` and may only shrink: never
+  add lines to a listed file without taking at least as many out, and never raise a number there.
+- A function has at most **80 lines**, a React component at most **200**. One exported component
+  per file; a sub-component of more than 50 lines gets its own file.
+- A class takes at most **10 constructor parameters**. More means it does several jobs: split it.
+- Before adding to a big file, ask where the new code belongs. A new file in a package named
+  after what it does is the default; `utils` and the root package are not places to drop it.
+- A test lives in the same package as the class it tests.
+- Names say what a thing is in ordinary words. A comment says why, in a sentence a newcomer
+  understands without opening another document.
+- The map of the code is `ARCHITECTURE.md`: keep it to one page and update it when a package or a
+  Gradle module is added, moved or removed.
