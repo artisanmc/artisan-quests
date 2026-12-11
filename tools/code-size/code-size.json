@@ -18,7 +18,6 @@
     "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/importing/BeautyQuestsImporter.java": 518,
     "core/src/main/java/com/github/ibanetchep/msquests/core/quest/config/group/QuestGroupConfig.java": 525,
     "core/src/main/java/com/github/ibanetchep/msquests/core/service/QuestLifecycleService.java": 503,
-    "editor/src/QuestGroupEditor.tsx": 1963,
     "editor/src/model.ts": 626,
     "editor/src/sourceRows.ts": 413
   },

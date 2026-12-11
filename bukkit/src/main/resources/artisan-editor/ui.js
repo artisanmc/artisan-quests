@@ -1,6 +1,6 @@
-import { createModuleI18n as St, fieldText as Et, newTextKey as U, injectModuleStyles as Ve, useServerDocuments as At, textValue as R, useStatsRead as ae, statsQuery as Oe, StatCard as Tt, StatsPanel as fe, Funnel as $t, SortableTable as Re, statsBreakdown as Lt, useProject as Ot, useContentLang as Rt, SortableList as Ne, Button as B, ConditionsEditor as It, updateDocument as Dt, selectDocumentItem as Pt, projectLangs as Ye, LocalizedField as Je, MiniMessageInput as Ze, textValues as Xe, McText as se, useUiLang as et, useOptionList as Mt, ActionChainEditor as Kt, mcWrap as Ht, ItemInput as Qt, MaterialInput as Ft, SDK_VERSION as Ut } from "@artisan/editor-sdk";
+import { createModuleI18n as St, fieldText as Et, newTextKey as U, injectModuleStyles as Ve, useServerDocuments as At, textValue as R, useStatsRead as ae, statsQuery as Oe, StatCard as Tt, StatsPanel as fe, Funnel as $t, SortableTable as Re, statsBreakdown as Lt, useUiLang as Ye, Button as B, ActionChainEditor as Ot, projectLangs as Je, LocalizedField as Ze, MiniMessageInput as Xe, textValues as et, useOptionList as Rt, SortableList as Ne, McText as se, mcWrap as It, ItemInput as Dt, MaterialInput as Pt, ConditionsEditor as Mt, useProject as Kt, useContentLang as Ht, updateDocument as Qt, selectDocumentItem as Ft, SDK_VERSION as Ut } from "@artisan/editor-sdk";
 import { jsx as r, jsxs as h, Fragment as K } from "react/jsx-runtime";
-import { useState as D, useEffect as _e, useRef as tt } from "react";
+import { useState as D, useRef as tt, useEffect as _e } from "react";
 const X = {
   kindLabel: "Quest groups",
   collection: "Quest groups",
@@ -1074,98 +1074,100 @@ function xn(e, t, n, a, s) {
     }
   ];
 }
-const pt = {
-  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  fr: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
-}, wn = /^\d+$/;
-function ge(e, t, n) {
-  const a = String(n).padStart(2, "0");
-  return e === "fr" ? n === 0 ? `${t} h` : `${t} h ${a}` : `${String(t).padStart(2, "0")}:${a}`;
-}
-function I(e, t, n) {
-  return wn.test(e) && Number(e) >= t && Number(e) <= n;
-}
-function ve(e) {
-  return e.trim().split(/\s+/).length === 5;
-}
-function Nn(e, t) {
-  const n = t === "fr", a = e.trim().split(/\s+/);
-  if (a.length !== 5) return null;
-  const [s, i, o, l, c] = a;
-  if (l !== "*") return null;
-  const d = /^\*\/(\d+)$/;
-  if (o === "*" && c === "*") {
-    if (I(s, 0, 59) && I(i, 0, 23))
-      return n ? `tous les jours à ${ge(t, +i, +s)}` : `every day at ${ge(t, +i, +s)}`;
-    const m = d.exec(i);
-    if (I(s, 0, 59) && m)
-      return n ? `toutes les ${m[1]} h, à la minute ${s}` : `every ${m[1]} hours, at minute ${s}`;
-    if (I(s, 0, 59) && i === "*")
-      return n ? `toutes les heures, à la minute ${s}` : `every hour, at minute ${s}`;
-    const q = d.exec(s);
-    return q && i === "*" ? n ? `toutes les ${q[1]} minutes` : `every ${q[1]} minutes` : null;
-  }
-  if (!I(s, 0, 59) || !I(i, 0, 23)) return null;
-  const u = ge(t, +i, +s);
-  if (o === "*" && I(c, 0, 7)) {
-    const m = pt[n ? "fr" : "en"][Number(c) % 7];
-    return n ? `chaque ${m} à ${u}` : `every ${m} at ${u}`;
-  }
-  return c === "*" && I(o, 1, 31) ? n ? `le ${o === "1" ? "1er" : o} de chaque mois à ${u}` : `on day ${o} of each month at ${u}` : null;
-}
-function Y(e, t, n) {
-  const a = /* @__PURE__ */ new Set();
-  for (const s of e.split(",")) {
-    const i = /^(\*|(\d+)(?:-(\d+))?)(?:\/(\d+))?$/.exec(s);
-    if (!i) return null;
-    const o = i[4] ? Number(i[4]) : 1, l = i[1] === "*" ? t : Number(i[2]), c = i[1] === "*" ? n : i[3] ? Number(i[3]) : i[4] ? n : l;
-    if (o < 1 || l < t || c > n || l > c) return null;
-    for (let d = l; d <= c; d += o) a.add(d);
-  }
-  return a;
-}
-function _n(e, t) {
-  const n = e.trim().split(/\s+/);
-  if (n.length !== 5) return null;
-  const a = Y(n[0], 0, 59), s = Y(n[1], 0, 23), i = Y(n[2], 1, 31), o = Y(n[3], 1, 12), l = Y(n[4], 0, 7);
-  if (!a || !s || !i || !o || !l) return null;
-  l.has(7) && l.add(0);
-  const c = n[2] === "*", d = n[4] === "*", u = (f) => c && d ? !0 : c ? l.has(f.getDay()) : d ? i.has(f.getDate()) : i.has(f.getDate()) || l.has(f.getDay()), m = new Date(t.getTime());
-  m.setSeconds(0, 0), m.setMinutes(m.getMinutes() + 1);
-  const q = t.getTime() + 366 * 24 * 3600 * 1e3;
-  for (; m.getTime() <= q; ) {
-    if (!o.has(m.getMonth() + 1) || !u(m)) {
-      m.setDate(m.getDate() + 1), m.setHours(0, 0, 0, 0);
-      continue;
+function te({ open: e }) {
+  return /* @__PURE__ */ r(
+    "svg",
+    {
+      "aria-hidden": "true",
+      className: `aq-chevron${e ? " is-open" : ""}`,
+      width: "14",
+      height: "14",
+      viewBox: "0 0 16 16",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "2",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      children: /* @__PURE__ */ r("path", { d: "M6 3l5 5-5 5" })
     }
-    if (!s.has(m.getHours())) {
-      m.setHours(m.getHours() + 1, 0, 0, 0);
-      continue;
+  );
+}
+function A({ tone: e, title: t, children: n }) {
+  return /* @__PURE__ */ r("span", { className: `aq-chip${e ? ` is-${e}` : ""}`, title: t, children: n });
+}
+function wn() {
+  return /* @__PURE__ */ h("svg", { "aria-hidden": "true", width: "16", height: "16", viewBox: "0 0 16 16", fill: "currentColor", children: [
+    /* @__PURE__ */ r("circle", { cx: "3", cy: "8", r: "1.5" }),
+    /* @__PURE__ */ r("circle", { cx: "8", cy: "8", r: "1.5" }),
+    /* @__PURE__ */ r("circle", { cx: "13", cy: "8", r: "1.5" })
+  ] });
+}
+function pe({
+  label: e,
+  onClick: t,
+  disabled: n,
+  expanded: a,
+  children: s
+}) {
+  return /* @__PURE__ */ r(
+    "button",
+    {
+      type: "button",
+      className: "aq-icon-btn",
+      title: e,
+      "aria-label": e,
+      "aria-expanded": a,
+      onClick: t,
+      disabled: n,
+      children: s
     }
-    if (a.has(m.getMinutes())) return m;
-    m.setMinutes(m.getMinutes() + 1);
-  }
-  return null;
+  );
 }
-function Cn(e) {
-  const t = e.trim().split(/\s+/);
-  if (e.trim() === "") return { kind: "never" };
-  if (t.length !== 5) return { kind: "custom" };
-  const [n, a, s, i, o] = t;
-  if (i !== "*" || !I(n, 0, 59) || !I(a, 0, 23)) return { kind: "custom" };
-  const l = `${a.padStart(2, "0")}:${n.padStart(2, "0")}`;
-  return s === "*" && o === "*" ? { kind: "daily", time: l } : s === "*" && I(o, 0, 7) ? { kind: "weekly", time: l, day: Number(o) % 7 } : o === "*" && I(s, 1, 31) ? { kind: "monthly", time: l, day: Number(s) } : { kind: "custom" };
+function Nn({
+  label: e,
+  children: t
+}) {
+  const [n, a] = D(!1), s = tt(null);
+  return _e(() => {
+    if (!n) return;
+    const i = (l) => {
+      s.current?.contains(l.target) || a(!1);
+    }, o = (l) => {
+      l.key === "Escape" && (l.preventDefault(), a(!1));
+    };
+    return window.addEventListener("mousedown", i), window.addEventListener("keydown", o, !0), () => {
+      window.removeEventListener("mousedown", i), window.removeEventListener("keydown", o, !0);
+    };
+  }, [n]), /* @__PURE__ */ h("div", { className: "aq-menu-anchor", ref: s, children: [
+    /* @__PURE__ */ r(pe, { label: e, expanded: n, onClick: () => a(!n), children: /* @__PURE__ */ r(wn, {}) }),
+    n && /* @__PURE__ */ r("div", { className: "aq-menu", role: "menu", children: t(() => a(!1)) })
+  ] });
 }
-function jn(e) {
-  if (e.kind === "never") return "";
-  if (e.kind === "custom") return null;
-  const t = /^(\d{1,2}):(\d{2})$/.exec(e.time), n = t ? Math.min(23, Number(t[1])) : 4, a = t ? Math.min(59, Number(t[2])) : 0;
-  return e.kind === "daily" ? `${a} ${n} * * *` : e.kind === "weekly" ? `${a} ${n} * * ${e.day}` : `${a} ${n} ${Math.min(31, Math.max(1, e.day))} * *`;
+function E(e, t, n) {
+  n === void 0 || n === "" ? delete e[t] : e[t] = n;
 }
-function Sn(e) {
-  return pt[e === "fr" ? "fr" : "en"];
+function Se(e, t, n) {
+  if (n < 0 || n >= e.length) return;
+  const [a] = e.splice(t, 1);
+  e.splice(n, 0, a);
 }
-const Q = { name: "amount", kind: "int", required: !0 }, Se = [
+function pt(e) {
+  const t = /* @__PURE__ */ new Set();
+  return e.map((n, a) => {
+    const s = t.has(n) ? `${n}#${a}` : n;
+    return t.add(n), s;
+  });
+}
+function mt(e) {
+  return {
+    key: `stage_${e}`,
+    title: { key: U() },
+    flow: "parallel",
+    objectives: [],
+    rest: {}
+  };
+}
+const Q = { name: "amount", kind: "int", required: !0 }, Ee = [
   { type: "block_break", icon: "⛏", params: [{ name: "material", kind: "material" }, Q] },
   {
     type: "craft_item",
@@ -1223,42 +1225,42 @@ const Q = { name: "amount", kind: "int", required: !0 }, Se = [
   }
 ];
 function V(e) {
-  return Se.find((t) => t.type === e);
+  return Ee.find((t) => t.type === e);
 }
-function mt(e) {
+function ft(e) {
   const t = {};
   for (const n of V(e)?.params ?? [])
     n.kind === "int" && (t[n.name] = 1);
   return t;
 }
-function pe(e) {
+function me(e) {
   return e.amount ?? e.distance;
 }
-function Ee(e, t) {
+function Ae(e, t) {
   const n = e[t.name];
   if (n && typeof n == "object" && !Array.isArray(n)) return n;
   const a = t.legacy ? e[t.legacy] : void 0;
   return typeof a == "string" && a !== "" ? { material: a } : {};
 }
-function En(e, t, n, a) {
+function _n(e, t, n, a) {
   t.legacy && delete e[t.legacy];
   const s = !n || Object.keys(n).length === 0;
   s ? delete e[t.name] : e[t.name] = n, s || a === void 0 ? delete e.match : e.match = a;
 }
-function ft(e) {
+function ht(e) {
   const t = e.title;
   if (typeof t == "string" && t.trim() !== "") return t.replace(/<[^>]*>/g, "");
   const n = e.material ?? e.item;
   return typeof n == "string" ? n : "";
 }
-function Ae(e, t) {
+function Te(e, t) {
   const n = V(e);
-  return n ? n.params.filter((a) => a.kind !== "int" && a.kind !== "line").map((a) => a.kind === "item" ? ft(Ee(t, a)) : t[a.name]).filter((a) => typeof a == "string" && a !== "").join(" = ") : Object.keys(t).map((a) => t[a]).filter((a) => typeof a == "string" && a !== "").join(" = ");
+  return n ? n.params.filter((a) => a.kind !== "int" && a.kind !== "line").map((a) => a.kind === "item" ? ht(Ae(t, a)) : t[a.name]).filter((a) => typeof a == "string" && a !== "").join(" = ") : Object.keys(t).map((a) => t[a]).filter((a) => typeof a == "string" && a !== "").join(" = ");
 }
-function ht(e, t) {
+function yt(e, t) {
   return (V(e)?.params ?? []).filter((n) => n.required && (t[n.name] === void 0 || t[n.name] === "")).map((n) => n.name);
 }
-const An = [
+const Cn = [
   "ALLAY",
   "ARMADILLO",
   "AXOLOTL",
@@ -1342,46 +1344,46 @@ const An = [
   "ZOMBIE_HORSE",
   "ZOMBIE_VILLAGER",
   "ZOMBIFIED_PIGLIN"
-], Tn = "#f59e0b";
+], jn = "#f59e0b";
 function oe(e, t) {
   return V(t) ? e(`objective.${t}`) : t;
 }
 function le(e, t) {
-  const n = Ae(t.type, t.params), a = pe(t.params);
+  const n = Te(t.type, t.params), a = me(t.params);
   return `${oe(e, t.type)}${n ? ` · ${n}` : ""}${a !== void 0 ? ` · 0/${String(a)}` : ""}`;
 }
 function G(e) {
   return e.replace(/<[^<>]*>/g, "").trim();
 }
-function Te(e) {
+function $e(e) {
   const t = e.distribution?.strategy;
   return typeof t == "string" && ["sequential", "ladder"].includes(t.toLowerCase());
 }
-function $n(e, t, n) {
-  const a = nt(n), s = Te(e);
+function Sn(e, t, n) {
+  const a = nt(n), s = $e(e);
   return e.quests.map((i, o) => {
     const l = R(t, i.title.key, n);
     return {
       id: i.uid,
       label: G(l) || i.key,
       detail: i.tier || void 0,
-      caption: Ln(a, i),
+      caption: En(a, i),
       marker: s ? String(o + 1) : void 0,
       hover: {
         title: l || i.key,
         text: R(t, i.description.key, n) || void 0,
-        lines: On(a, i, t, n)
+        lines: An(a, i, t, n)
       }
     };
   });
 }
-function Ln(e, t) {
+function En(e, t) {
   const n = t.stages.flatMap((i) => i.objectives), a = n[0];
   if (!a) return;
   const s = n.length - 1;
   return s > 0 ? `${le(e, a)} +${String(s)}` : le(e, a);
 }
-function On(e, t, n, a) {
+function An(e, t, n, a) {
   const s = t.stages.length > 1;
   return t.stages.flatMap(
     (i, o) => i.objectives.map((l) => {
@@ -1390,30 +1392,30 @@ function On(e, t, n, a) {
     })
   );
 }
-function Rn(e, t) {
+function Tn(e, t) {
   const n = nt(t), a = typeof e.distribution?.strategy == "string" ? e.distribution.strategy.toLowerCase() : "", s = e.quests.length, i = s === 1 ? n("questCountOne") : n("questCount", { count: s }), o = a === "sequential" || a === "ladder" ? "ordered" : a;
   return ["none", "ordered", "random"].includes(o) ? `${i} · ${n(`strategy.${o}`).toLowerCase()}` : i;
 }
-function In(e, t) {
-  const n = pe(t.params), a = Ae(t.type, t.params), s = n !== void 0 ? String(n) : "", i = s && a ? `${s} × ${a}` : s || a;
+function $n(e, t) {
+  const n = me(t.params), a = Te(t.type, t.params), s = n !== void 0 ? String(n) : "", i = s && a ? `${s} × ${a}` : s || a;
   return i ? `${oe(e, t.type)} · ${i}` : oe(e, t.type);
 }
-function yt(e) {
+function gt(e) {
   return e.stages.flatMap((t) => t.objectives);
 }
-function Dn(e) {
-  const t = yt(e), n = t.map((a) => a.key);
+function Ln(e) {
+  const t = gt(e), n = t.map((a) => a.key);
   return t.some(
-    (a) => ht(a.type, a.params).length > 0 || n.indexOf(a.key) !== n.lastIndexOf(a.key)
+    (a) => yt(a.type, a.params).length > 0 || n.indexOf(a.key) !== n.lastIndexOf(a.key)
   );
 }
-function Pn(e) {
+function On(e) {
   return Object.values($(e.rest.actions)).reduce(
     (t, n) => t + (Array.isArray(n) ? n.length : n == null ? 0 : 1),
     0
   );
 }
-function gt(e) {
+function vt(e) {
   const t = e.completed_when;
   return Array.isArray(t) ? t : t ? [t] : [];
 }
@@ -1425,7 +1427,7 @@ function Ke(e) {
   });
   return t.every((n) => n !== null) ? t.join(" · ") : null;
 }
-function Mn(e, t, n) {
+function Rn(e, t, n) {
   const a = structuredClone(e);
   a.uid = st(), a.savedUid = void 0, a.savedKey = void 0, a.oldKeys = [], a.oldPlaces = [];
   for (const s of a.stages)
@@ -1435,18 +1437,18 @@ function Mn(e, t, n) {
   for (const [s, i] of a.stages.entries()) i.title = n(e.stages[s].title);
   return a;
 }
-const He = ["player", "global"], be = /* @__PURE__ */ new Set();
-function Kn(e, t, n) {
+const He = ["player", "global"], ge = /* @__PURE__ */ new Set();
+function In(e, t, n) {
   if (n && n.length > 0)
     return t && !n.includes(t) ? [...n, t] : [...n];
   const a = e?.documents?.[ne];
   for (const s of Array.isArray(a) ? a : []) {
     const i = s.actorType;
-    typeof i == "string" && i && be.add(i);
+    typeof i == "string" && i && ge.add(i);
   }
-  return t && be.add(t), [...He, ...[...be].filter((s) => !He.includes(s)).sort()];
+  return t && ge.add(t), [...He, ...[...ge].filter((s) => !He.includes(s)).sort()];
 }
-function vt(e, t) {
+function bt(e, t) {
   if (typeof e == "string") return e === "" ? {} : { [t]: e };
   if (!e || typeof e != "object" || Array.isArray(e)) return {};
   const n = {};
@@ -1454,92 +1456,235 @@ function vt(e, t) {
     typeof s == "string" && s !== "" && (n[a] = s);
   return n;
 }
-function Hn(e, t, n, a) {
-  const s = vt(e, t);
+function Dn(e, t, n, a) {
+  const s = bt(e, t);
   return a === "" ? delete s[n] : s[n] = a, Object.keys(s).length > 0 ? s : void 0;
 }
-const Qn = /^(\d+|(\d+[dhms])+)$/, Fn = ["actor_load", "period_reset", "quest_complete"], Un = (() => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
-  } catch {
-    return "";
-  }
-})();
-function Gn(e, t) {
-  const n = _n(e, /* @__PURE__ */ new Date());
-  if (!n) return null;
-  try {
-    return new Intl.DateTimeFormat(t, {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit"
-    }).format(n);
-  } catch {
-    return n.toLocaleString();
-  }
+const qt = {
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  fr: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
+}, Pn = /^\d+$/;
+function ve(e, t, n) {
+  const a = String(n).padStart(2, "0");
+  return e === "fr" ? n === 0 ? `${t} h` : `${t} h ${a}` : `${String(t).padStart(2, "0")}:${a}`;
 }
-function Wn({ projectId: e, documentId: t, document: n, item: a }) {
-  Ve("msquests", ut);
-  const s = n, i = Ot(e), o = Rt(), l = Ce(), [c, d] = D(a ?? null);
-  _e(() => {
-    d(a ?? null);
-  }, [a]);
-  const u = (b) => {
-    d(b), Pt({ documentId: t, item: b });
-  }, q = { projectId: e, project: i, lang: o, t: l, edit: (b, y) => {
-    const v = structuredClone(s);
-    b(v), Dt({ projectId: e, kind: ne, id: t, doc: v, texts: y });
-  } }, f = c ? s.quests.findIndex((b) => b.uid === c) : -1;
-  return /* @__PURE__ */ r("div", { className: "aq", children: f >= 0 ? /* @__PURE__ */ r(aa, { ctx: q, group: s, index: f, onLeave: () => u(null) }, c) : /* @__PURE__ */ r(Jn, { ctx: q, group: s, onOpen: u }) });
+function I(e, t, n) {
+  return Pn.test(e) && Number(e) >= t && Number(e) <= n;
 }
-function te({ open: e }) {
-  return /* @__PURE__ */ r(
-    "svg",
-    {
-      "aria-hidden": "true",
-      className: `aq-chevron${e ? " is-open" : ""}`,
-      width: "14",
-      height: "14",
-      viewBox: "0 0 16 16",
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth: "2",
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
-      children: /* @__PURE__ */ r("path", { d: "M6 3l5 5-5 5" })
+function be(e) {
+  return e.trim().split(/\s+/).length === 5;
+}
+function Mn(e, t) {
+  const n = t === "fr", a = e.trim().split(/\s+/);
+  if (a.length !== 5) return null;
+  const [s, i, o, l, c] = a;
+  if (l !== "*") return null;
+  const d = /^\*\/(\d+)$/;
+  if (o === "*" && c === "*") {
+    if (I(s, 0, 59) && I(i, 0, 23))
+      return n ? `tous les jours à ${ve(t, +i, +s)}` : `every day at ${ve(t, +i, +s)}`;
+    const m = d.exec(i);
+    if (I(s, 0, 59) && m)
+      return n ? `toutes les ${m[1]} h, à la minute ${s}` : `every ${m[1]} hours, at minute ${s}`;
+    if (I(s, 0, 59) && i === "*")
+      return n ? `toutes les heures, à la minute ${s}` : `every hour, at minute ${s}`;
+    const q = d.exec(s);
+    return q && i === "*" ? n ? `toutes les ${q[1]} minutes` : `every ${q[1]} minutes` : null;
+  }
+  if (!I(s, 0, 59) || !I(i, 0, 23)) return null;
+  const u = ve(t, +i, +s);
+  if (o === "*" && I(c, 0, 7)) {
+    const m = qt[n ? "fr" : "en"][Number(c) % 7];
+    return n ? `chaque ${m} à ${u}` : `every ${m} at ${u}`;
+  }
+  return c === "*" && I(o, 1, 31) ? n ? `le ${o === "1" ? "1er" : o} de chaque mois à ${u}` : `on day ${o} of each month at ${u}` : null;
+}
+function Y(e, t, n) {
+  const a = /* @__PURE__ */ new Set();
+  for (const s of e.split(",")) {
+    const i = /^(\*|(\d+)(?:-(\d+))?)(?:\/(\d+))?$/.exec(s);
+    if (!i) return null;
+    const o = i[4] ? Number(i[4]) : 1, l = i[1] === "*" ? t : Number(i[2]), c = i[1] === "*" ? n : i[3] ? Number(i[3]) : i[4] ? n : l;
+    if (o < 1 || l < t || c > n || l > c) return null;
+    for (let d = l; d <= c; d += o) a.add(d);
+  }
+  return a;
+}
+function Kn(e, t) {
+  const n = e.trim().split(/\s+/);
+  if (n.length !== 5) return null;
+  const a = Y(n[0], 0, 59), s = Y(n[1], 0, 23), i = Y(n[2], 1, 31), o = Y(n[3], 1, 12), l = Y(n[4], 0, 7);
+  if (!a || !s || !i || !o || !l) return null;
+  l.has(7) && l.add(0);
+  const c = n[2] === "*", d = n[4] === "*", u = (f) => c && d ? !0 : c ? l.has(f.getDay()) : d ? i.has(f.getDate()) : i.has(f.getDate()) || l.has(f.getDay()), m = new Date(t.getTime());
+  m.setSeconds(0, 0), m.setMinutes(m.getMinutes() + 1);
+  const q = t.getTime() + 366 * 24 * 3600 * 1e3;
+  for (; m.getTime() <= q; ) {
+    if (!o.has(m.getMonth() + 1) || !u(m)) {
+      m.setDate(m.getDate() + 1), m.setHours(0, 0, 0, 0);
+      continue;
     }
-  );
+    if (!s.has(m.getHours())) {
+      m.setHours(m.getHours() + 1, 0, 0, 0);
+      continue;
+    }
+    if (a.has(m.getMinutes())) return m;
+    m.setMinutes(m.getMinutes() + 1);
+  }
+  return null;
 }
-function zn() {
-  return /* @__PURE__ */ h("svg", { "aria-hidden": "true", width: "16", height: "16", viewBox: "0 0 16 16", fill: "currentColor", children: [
-    /* @__PURE__ */ r("circle", { cx: "3", cy: "8", r: "1.5" }),
-    /* @__PURE__ */ r("circle", { cx: "8", cy: "8", r: "1.5" }),
-    /* @__PURE__ */ r("circle", { cx: "13", cy: "8", r: "1.5" })
+function Hn(e) {
+  const t = e.trim().split(/\s+/);
+  if (e.trim() === "") return { kind: "never" };
+  if (t.length !== 5) return { kind: "custom" };
+  const [n, a, s, i, o] = t;
+  if (i !== "*" || !I(n, 0, 59) || !I(a, 0, 23)) return { kind: "custom" };
+  const l = `${a.padStart(2, "0")}:${n.padStart(2, "0")}`;
+  return s === "*" && o === "*" ? { kind: "daily", time: l } : s === "*" && I(o, 0, 7) ? { kind: "weekly", time: l, day: Number(o) % 7 } : o === "*" && I(s, 1, 31) ? { kind: "monthly", time: l, day: Number(s) } : { kind: "custom" };
+}
+function Qn(e) {
+  if (e.kind === "never") return "";
+  if (e.kind === "custom") return null;
+  const t = /^(\d{1,2}):(\d{2})$/.exec(e.time), n = t ? Math.min(23, Number(t[1])) : 4, a = t ? Math.min(59, Number(t[2])) : 0;
+  return e.kind === "daily" ? `${a} ${n} * * *` : e.kind === "weekly" ? `${a} ${n} * * ${e.day}` : `${a} ${n} ${Math.min(31, Math.max(1, e.day))} * *`;
+}
+function Fn(e) {
+  return qt[e === "fr" ? "fr" : "en"];
+}
+function Un(e) {
+  const t = kt(e);
+  return t !== "" && t !== "none";
+}
+function kt(e) {
+  return typeof e.strategy == "string" ? e.strategy.toLowerCase() : "";
+}
+function xt(e, t) {
+  return t === "player" || t === "global" || t === "guild" ? e(`actor.${t}`) : t;
+}
+const Gn = "quests:actor_types";
+function ke(e) {
+  const t = kt(e);
+  return t === "sequential" || t === "ladder" ? "ordered" : t === "none" || t === "random" ? t : "";
+}
+function Wn({ ctx: e, group: t }) {
+  const { t: n } = e, a = Ye(), s = typeof t.reset.cron == "string" ? t.reset.cron : "", i = ke(t.distribution), o = Object.keys($(t.rest.actions)).length, l = s ? Mn(s, a) ?? s : n("noReset");
+  return /* @__PURE__ */ h("span", { className: "aq-chips", children: [
+    /* @__PURE__ */ r(A, { children: xt(n, t.actorType) }),
+    i && /* @__PURE__ */ r(A, { children: n(`strategy.${i}`) }),
+    /* @__PURE__ */ r(A, { children: l.charAt(0).toUpperCase() + l.slice(1) }),
+    t.tiers.length > 0 && /* @__PURE__ */ r(A, { children: n("tierCount", { count: t.tiers.length }) }),
+    o > 0 && /* @__PURE__ */ r(A, { children: n("eventCount", { count: o }) })
   ] });
 }
-function A({ tone: e, title: t, children: n }) {
-  return /* @__PURE__ */ r("span", { className: `aq-chip${e ? ` is-${e}` : ""}`, title: t, children: n });
-}
-function ce({
-  label: e,
-  value: t,
-  options: n,
-  onChange: a
+function Le({
+  t: e,
+  label: t,
+  sure: n,
+  onRemove: a
 }) {
-  return /* @__PURE__ */ r("div", { className: "aq-seg", role: "radiogroup", "aria-label": e, children: n.map((s) => /* @__PURE__ */ r(
-    "button",
-    {
-      type: "button",
-      role: "radio",
-      "aria-checked": t === s.value,
-      className: `aq-opt${t === s.value ? " is-on" : ""}`,
-      onClick: () => a(s.value),
-      children: s.label
-    },
-    s.value
-  )) });
+  const [s, i] = D(!1);
+  return s ? /* @__PURE__ */ h("span", { className: "aq-confirm", children: [
+    /* @__PURE__ */ r(B, { size: "sm", variant: "ghost", onClick: () => i(!1), children: e("cancel") }),
+    /* @__PURE__ */ r("button", { type: "button", className: "aq-danger", onClick: a, children: e("remove") })
+  ] }) : /* @__PURE__ */ r(pe, { label: t, onClick: () => n ? a() : i(!0), children: "×" });
+}
+function zn({
+  ctx: e,
+  value: t,
+  onChange: n
+}) {
+  const { chain: a, legacy: s } = on(t);
+  return /* @__PURE__ */ h("div", { className: "aq-chain", children: [
+    /* @__PURE__ */ r(
+      Ot,
+      {
+        projectId: e.projectId,
+        value: a,
+        onChange: (i) => n(Pe(i, s))
+      }
+    ),
+    s.length > 0 && /* @__PURE__ */ r("div", { className: "aq-legacy", title: e.t("legacySteps"), children: s.map((i, o) => (
+      // biome-ignore lint/suspicious/noArrayIndexKey: a step has no identity
+      /* @__PURE__ */ h("div", { className: "aq-legacy-row", children: [
+        /* @__PURE__ */ r("code", { children: ln(i) }),
+        /* @__PURE__ */ r(
+          pe,
+          {
+            label: e.t("remove"),
+            onClick: () => n(Pe(a, s.filter((l, c) => c !== o))),
+            children: "×"
+          }
+        )
+      ] }, o)
+    )) })
+  ] });
+}
+function wt({
+  ctx: e,
+  title: t,
+  hooks: n,
+  label: a,
+  value: s,
+  onChange: i
+}) {
+  const { t: o } = e, l = $(s), [c, d] = D([]), [u, m] = D(null), q = n.filter((b) => l[b] != null || c.includes(b)), f = n.filter((b) => !q.includes(b));
+  return /* @__PURE__ */ h(K, { children: [
+    /* @__PURE__ */ h("div", { className: "aq-block-head", children: [
+      /* @__PURE__ */ r("span", { className: "aq-eyebrow", children: t }),
+      f.length > 0 && /* @__PURE__ */ h(
+        "select",
+        {
+          className: "select aq-event-add",
+          "aria-label": o("addEvent"),
+          value: "",
+          onChange: (b) => {
+            const y = f.find((v) => v === b.target.value);
+            y && (d((v) => [...v, y]), m(y));
+          },
+          children: [
+            /* @__PURE__ */ h("option", { value: "", children: [
+              "+ ",
+              o("addEvent")
+            ] }),
+            f.map((b) => /* @__PURE__ */ r("option", { value: b, children: a(b) }, b))
+          ]
+        }
+      )
+    ] }),
+    q.map((b) => {
+      const y = u === b, v = Array.isArray(l[b]) ? l[b].length : l[b] ? 1 : 0;
+      return /* @__PURE__ */ h("div", { className: `aq-line${y ? " is-open" : ""}`, children: [
+        /* @__PURE__ */ h("div", { className: "aq-line-head", children: [
+          /* @__PURE__ */ h(
+            "button",
+            {
+              type: "button",
+              className: "aq-line-main",
+              "aria-expanded": y,
+              onClick: () => m(y ? null : b),
+              children: [
+                /* @__PURE__ */ r(te, { open: y }),
+                /* @__PURE__ */ r("span", { className: "aq-line-text", children: a(b) }),
+                v > 0 && /* @__PURE__ */ r(A, { children: v === 1 ? o("actionCountOne") : o("actionCount", { count: v }) })
+              ]
+            }
+          ),
+          /* @__PURE__ */ r(
+            Le,
+            {
+              t: o,
+              label: o("removeEvent"),
+              sure: v === 0,
+              onRemove: () => {
+                d((k) => k.filter((x) => x !== b)), i(b, void 0);
+              }
+            }
+          )
+        ] }),
+        y && /* @__PURE__ */ r("div", { className: "aq-line-body", children: /* @__PURE__ */ r(zn, { ctx: e, value: l[b], onChange: (k) => i(b, k) }) })
+      ] }, b);
+    })
+  ] });
 }
 function O({
   label: e,
@@ -1555,71 +1700,6 @@ function O({
       n
     ] })
   );
-}
-function z({
-  ctx: e,
-  label: t,
-  node: n,
-  multiline: a,
-  rows: s,
-  bare: i,
-  placeholder: o
-}) {
-  const l = Ye(e.project);
-  return /* @__PURE__ */ r(
-    Je,
-    {
-      className: "aq-field",
-      label: t,
-      langs: l,
-      activeLang: e.lang,
-      defaultLang: l[0] ?? e.lang,
-      values: Xe(e.project, n.key),
-      onChange: (c, d) => e.edit(() => {
-      }, [{ key: n.key, lang: c, value: d }]),
-      inline: i,
-      renderEditor: (c) => /* @__PURE__ */ r(
-        Ze,
-        {
-          value: c.value,
-          onChange: c.onChange,
-          placeholder: c.fallback ?? o,
-          multiline: a,
-          rows: a ? s : void 0,
-          "aria-label": c.label
-        }
-      )
-    }
-  );
-}
-function bt({
-  ctx: e,
-  label: t,
-  value: n,
-  onChange: a
-}) {
-  const s = Ye(e.project), i = s[0] ?? e.lang;
-  return /* @__PURE__ */ r("span", { title: e.t("lineHint"), className: "aq-grow", children: /* @__PURE__ */ r(
-    Je,
-    {
-      className: "aq-field",
-      label: t,
-      langs: s,
-      activeLang: e.lang,
-      defaultLang: i,
-      values: vt(n, i),
-      onChange: (o, l) => a(Hn(n, i, o, l)),
-      renderEditor: (o) => /* @__PURE__ */ r(
-        Ze,
-        {
-          value: o.value,
-          onChange: o.onChange,
-          placeholder: o.fallback,
-          "aria-label": o.label
-        }
-      )
-    }
-  ) });
 }
 function Bn(e) {
   return typeof e == "number" ? String(e) : typeof e == "string" ? e : "";
@@ -1646,257 +1726,152 @@ function F({
     }
   ) });
 }
-function Vn(e) {
-  const t = qt(e);
-  return t !== "" && t !== "none";
-}
-function qt(e) {
-  return typeof e.strategy == "string" ? e.strategy.toLowerCase() : "";
-}
-function E(e, t, n) {
-  n === void 0 || n === "" ? delete e[t] : e[t] = n;
-}
-function $e(e, t, n) {
-  if (n < 0 || n >= e.length) return;
-  const [a] = e.splice(t, 1);
-  e.splice(n, 0, a);
-}
-function me({
+function ce({
   label: e,
-  onClick: t,
-  disabled: n,
-  expanded: a,
-  children: s
+  value: t,
+  options: n,
+  onChange: a
 }) {
-  return /* @__PURE__ */ r(
+  return /* @__PURE__ */ r("div", { className: "aq-seg", role: "radiogroup", "aria-label": e, children: n.map((s) => /* @__PURE__ */ r(
     "button",
     {
       type: "button",
-      className: "aq-icon-btn",
-      title: e,
-      "aria-label": e,
-      "aria-expanded": a,
-      onClick: t,
-      disabled: n,
-      children: s
+      role: "radio",
+      "aria-checked": t === s.value,
+      className: `aq-opt${t === s.value ? " is-on" : ""}`,
+      onClick: () => a(s.value),
+      children: s.label
+    },
+    s.value
+  )) });
+}
+function z({
+  ctx: e,
+  label: t,
+  node: n,
+  multiline: a,
+  rows: s,
+  bare: i,
+  placeholder: o
+}) {
+  const l = Je(e.project);
+  return /* @__PURE__ */ r(
+    Ze,
+    {
+      className: "aq-field",
+      label: t,
+      langs: l,
+      activeLang: e.lang,
+      defaultLang: l[0] ?? e.lang,
+      values: et(e.project, n.key),
+      onChange: (c, d) => e.edit(() => {
+      }, [{ key: n.key, lang: c, value: d }]),
+      inline: i,
+      renderEditor: (c) => /* @__PURE__ */ r(
+        Xe,
+        {
+          value: c.value,
+          onChange: c.onChange,
+          placeholder: c.fallback ?? o,
+          multiline: a,
+          rows: a ? s : void 0,
+          "aria-label": c.label
+        }
+      )
     }
   );
 }
-function Le({
-  t: e,
-  label: t,
-  sure: n,
-  onRemove: a
-}) {
-  const [s, i] = D(!1);
-  return s ? /* @__PURE__ */ h("span", { className: "aq-confirm", children: [
-    /* @__PURE__ */ r(B, { size: "sm", variant: "ghost", onClick: () => i(!1), children: e("cancel") }),
-    /* @__PURE__ */ r("button", { type: "button", className: "aq-danger", onClick: a, children: e("remove") })
-  ] }) : /* @__PURE__ */ r(me, { label: t, onClick: () => n ? a() : i(!0), children: "×" });
+const Vn = (() => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return "";
+  }
+})();
+function Yn(e, t) {
+  const n = Kn(e, /* @__PURE__ */ new Date());
+  if (!n) return null;
+  try {
+    return new Intl.DateTimeFormat(t, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(n);
+  } catch {
+    return n.toLocaleString();
+  }
 }
-function Yn({
-  label: e,
-  children: t
-}) {
-  const [n, a] = D(!1), s = tt(null);
-  return _e(() => {
-    if (!n) return;
-    const i = (l) => {
-      s.current?.contains(l.target) || a(!1);
-    }, o = (l) => {
-      l.key === "Escape" && (l.preventDefault(), a(!1));
-    };
-    return window.addEventListener("mousedown", i), window.addEventListener("keydown", o, !0), () => {
-      window.removeEventListener("mousedown", i), window.removeEventListener("keydown", o, !0);
-    };
-  }, [n]), /* @__PURE__ */ h("div", { className: "aq-menu-anchor", ref: s, children: [
-    /* @__PURE__ */ r(me, { label: e, expanded: n, onClick: () => a(!n), children: /* @__PURE__ */ r(zn, {}) }),
-    n && /* @__PURE__ */ r("div", { className: "aq-menu", role: "menu", children: t(() => a(!1)) })
-  ] });
-}
-function kt(e) {
-  const t = /* @__PURE__ */ new Set();
-  return e.map((n, a) => {
-    const s = t.has(n) ? `${n}#${a}` : n;
-    return t.add(n), s;
-  });
-}
-function Jn({
-  ctx: e,
-  group: t,
-  onOpen: n
-}) {
-  const { t: a, edit: s, project: i, lang: o } = e, [l, c] = D(t.quests.length === 0), [d, u] = D(null), m = Te(t), q = Object.keys(t.rest).filter((y) => y !== "actions"), f = () => {
-    const y = U(), v = st();
-    s(
-      (k) => {
-        k.quests.push({
-          key: ee(
-            "quest",
-            k.quests.map((x) => x.key)
-          ),
-          uid: v,
-          oldKeys: [],
-          oldPlaces: [],
-          tier: "",
-          title: { key: y },
-          description: { key: U() },
-          duration: "",
-          stages: [Nt(1)],
-          rest: {}
-        });
-      },
-      [{ key: y, lang: o, value: a("newQuestTitle") }]
-    ), n(v);
-  }, b = (y) => {
-    const v = [], k = (x) => {
-      const N = U();
-      for (const [j, S] of Object.entries(Xe(i, x.key)))
-        S !== "" && v.push({ key: N, lang: j, value: S });
-      return { key: N };
-    };
-    s((x) => {
-      x.quests.splice(
-        y + 1,
-        0,
-        Mn(
-          x.quests[y],
-          x.quests.map((N) => N.key),
-          k
-        )
-      );
-    }, v);
+function Jn({ ctx: e, group: t }) {
+  const { t: n, edit: a } = e, s = Ye(), i = typeof t.reset.cron == "string" ? t.reset.cron : "", o = Hn(i), [l, c] = D(!1), d = l && i !== "" ? { kind: "custom" } : o, u = typeof t.reset.timezone == "string" ? t.reset.timezone : "", m = i && be(i) ? Yn(i, s) : null, q = (y) => {
+    const v = Qn(y);
+    v !== null && a((k) => E(k.reset, "cron", v));
+  }, f = "time" in d ? d.time : "04:00", b = (y) => {
+    c(y === "custom"), y === "never" ? q({ kind: y }) : y === "daily" ? q({ kind: y, time: f }) : y === "weekly" ? q({ kind: y, time: f, day: 1 }) : y === "monthly" ? q({ kind: y, time: f, day: 1 }) : i === "" && a((v) => E(v.reset, "cron", "0 4 * * *"));
   };
   return /* @__PURE__ */ h(K, { children: [
-    /* @__PURE__ */ h("section", { className: "aq-card", children: [
-      /* @__PURE__ */ h(
-        "button",
+    /* @__PURE__ */ r(
+      ce,
+      {
+        label: n("reset"),
+        value: d.kind,
+        options: ["never", "daily", "weekly", "monthly", "custom"].map((y) => ({
+          value: y,
+          label: n(`reset.${y}`)
+        })),
+        onChange: b
+      }
+    ),
+    d.kind !== "never" && /* @__PURE__ */ h("div", { className: "aq-row aq-reset", children: [
+      d.kind === "weekly" && /* @__PURE__ */ r(O, { label: n("resetDay"), children: /* @__PURE__ */ r(
+        "select",
         {
-          type: "button",
-          className: "aq-fold-head",
-          "aria-expanded": l,
-          onClick: () => c(!l),
-          children: [
-            /* @__PURE__ */ r(te, { open: l }),
-            /* @__PURE__ */ r("span", { className: "aq-h", children: a("groupSettings") }),
-            !l && /* @__PURE__ */ r(Xn, { ctx: e, group: t })
-          ]
+          className: "select",
+          value: d.day,
+          onChange: (y) => q({ ...d, day: Number(y.target.value) }),
+          children: [1, 2, 3, 4, 5, 6, 0].map((y) => /* @__PURE__ */ r("option", { value: y, children: Fn(s)[y] }, y))
+        }
+      ) }),
+      d.kind === "monthly" && /* @__PURE__ */ r(
+        F,
+        {
+          label: n("resetDayOfMonth"),
+          value: d.day,
+          onChange: (y) => q({ ...d, day: y ?? 1 })
         }
       ),
-      l && /* @__PURE__ */ r(ea, { ctx: e, group: t })
+      d.kind === "custom" ? /* @__PURE__ */ r(
+        O,
+        {
+          label: n("cron"),
+          hint: be(i) ? void 0 : /* @__PURE__ */ r("span", { className: "aq-err", children: n("cronInvalid") }),
+          children: /* @__PURE__ */ r(
+            "input",
+            {
+              className: "input aq-mono",
+              value: i,
+              placeholder: "0 4 * * *",
+              onChange: (y) => a((v) => E(v.reset, "cron", y.target.value))
+            }
+          )
+        }
+      ) : /* @__PURE__ */ r(O, { label: n("resetTime"), children: /* @__PURE__ */ r(
+        "input",
+        {
+          className: "input",
+          type: "time",
+          value: d.time,
+          onChange: (y) => y.target.value && q({ ...d, time: y.target.value })
+        }
+      ) })
     ] }),
-    /* @__PURE__ */ h("section", { className: "aq-card", children: [
-      /* @__PURE__ */ h("div", { className: "aq-card-head", children: [
-        /* @__PURE__ */ r("span", { className: "aq-h", children: a("quests") }),
-        /* @__PURE__ */ r("span", { className: "aq-count", children: t.quests.length }),
-        /* @__PURE__ */ r("span", { className: "aq-grow" }),
-        /* @__PURE__ */ h(B, { size: "sm", variant: "primary", onClick: f, children: [
-          "+ ",
-          a("addQuest")
-        ] })
-      ] }),
-      t.quests.length === 0 && /* @__PURE__ */ r("div", { className: "aq-empty", children: a("noQuests") }),
-      /* @__PURE__ */ r(
-        Ne,
-        {
-          ids: t.quests.map((y) => y.uid),
-          onMove: (y, v) => s((k) => $e(k.quests, y, v)),
-          className: "aq-quests",
-          itemClassName: "aq-quest",
-          children: (y, v) => {
-            const k = t.quests[y], x = G(R(i, k.title.key, o)) || k.key, N = yt(k), j = gt(k.rest), S = t.tiers.find((p) => p.key === k.tier), L = Pn(k);
-            return /* @__PURE__ */ h(K, { children: [
-              v,
-              m && /* @__PURE__ */ r("span", { className: "aq-n", children: y + 1 }),
-              /* @__PURE__ */ h("button", { type: "button", className: "aq-quest-main", onClick: () => n(k.uid), children: [
-                /* @__PURE__ */ r("span", { className: "aq-quest-title", children: x }),
-                /* @__PURE__ */ r("span", { className: "aq-quest-sub", children: N.length === 0 ? a("noObjectivesShort") : N.map((p) => In(a, p)).join("  ·  ") })
-              ] }),
-              d === k.uid ? /* @__PURE__ */ h("span", { className: "aq-confirm", children: [
-                /* @__PURE__ */ r("span", { children: a("removeConfirm", { name: x }) }),
-                /* @__PURE__ */ r(B, { size: "sm", variant: "ghost", onClick: () => u(null), children: a("cancel") }),
-                /* @__PURE__ */ r(
-                  "button",
-                  {
-                    type: "button",
-                    className: "aq-danger",
-                    onClick: () => {
-                      u(null), s((p) => {
-                        p.quests.splice(y, 1);
-                      });
-                    },
-                    children: a("remove")
-                  }
-                )
-              ] }) : /* @__PURE__ */ h(K, { children: [
-                /* @__PURE__ */ h("span", { className: "aq-chips", children: [
-                  Dn(k) && /* @__PURE__ */ r(A, { tone: "warn", children: a("toComplete") }),
-                  m && j.length > 0 && /* @__PURE__ */ h(A, { title: a("completedWhenHint"), children: [
-                    a("completedWhen"),
-                    " ",
-                    Ke(j) !== null ? /* @__PURE__ */ r("span", { className: "aq-mono", children: Ke(j) }) : a("conditionCount", { count: j.length })
-                  ] }),
-                  k.tier && /* @__PURE__ */ r(A, { children: S && G(R(i, S.title.key, o)) || k.tier }),
-                  k.duration && /* @__PURE__ */ r(A, { children: k.duration }),
-                  L > 0 && /* @__PURE__ */ r(A, { children: L === 1 ? a("actionCountOne") : a("actionCount", { count: L }) })
-                ] }),
-                /* @__PURE__ */ r(Yn, { label: a("moreActions"), children: (p) => /* @__PURE__ */ h(K, { children: [
-                  /* @__PURE__ */ r(
-                    "button",
-                    {
-                      type: "button",
-                      role: "menuitem",
-                      onClick: () => {
-                        p(), b(y);
-                      },
-                      children: a("duplicate")
-                    }
-                  ),
-                  /* @__PURE__ */ h(
-                    "button",
-                    {
-                      type: "button",
-                      role: "menuitem",
-                      className: "is-danger",
-                      onClick: () => {
-                        p(), u(k.uid);
-                      },
-                      children: [
-                        a("remove"),
-                        "…"
-                      ]
-                    }
-                  )
-                ] }) })
-              ] })
-            ] });
-          }
-        }
-      ),
-      q.length > 0 && /* @__PURE__ */ r("div", { className: "aq-empty", children: a("kept", { fields: q.join(", ") }) })
-    ] })
+    i && be(i) && (u || m) && /* @__PURE__ */ r("span", { className: "aq-ok", children: u && u !== Vn ? u : m ? n("nextRun", { when: m }) : "" })
   ] });
 }
-function xt(e, t) {
-  return t === "player" || t === "global" || t === "guild" ? e(`actor.${t}`) : t;
-}
-const Zn = "quests:actor_types";
-function ke(e) {
-  const t = qt(e);
-  return t === "sequential" || t === "ladder" ? "ordered" : t === "none" || t === "random" ? t : "";
-}
+const Zn = ["actor_load", "period_reset", "quest_complete"];
 function Xn({ ctx: e, group: t }) {
-  const { t: n } = e, a = et(), s = typeof t.reset.cron == "string" ? t.reset.cron : "", i = ke(t.distribution), o = Object.keys($(t.rest.actions)).length, l = s ? Nn(s, a) ?? s : n("noReset");
-  return /* @__PURE__ */ h("span", { className: "aq-chips", children: [
-    /* @__PURE__ */ r(A, { children: xt(n, t.actorType) }),
-    i && /* @__PURE__ */ r(A, { children: n(`strategy.${i}`) }),
-    /* @__PURE__ */ r(A, { children: l.charAt(0).toUpperCase() + l.slice(1) }),
-    t.tiers.length > 0 && /* @__PURE__ */ r(A, { children: n("tierCount", { count: t.tiers.length }) }),
-    o > 0 && /* @__PURE__ */ r(A, { children: n("eventCount", { count: o }) })
-  ] });
-}
-function ea({ ctx: e, group: t }) {
-  const { t: n, edit: a, project: s, lang: i } = e, o = ke(t.distribution), l = o === "ordered", c = Array.isArray(t.distribution.triggers) ? t.distribution.triggers : [], d = t.distribution.tiers ?? {}, u = Mt(Zn)?.map((f) => f.value), m = Kn(s, t.actorType, u), q = !!u?.length && !!t.actorType && !u.includes(t.actorType);
+  const { t: n, edit: a, project: s, lang: i } = e, o = ke(t.distribution), l = o === "ordered", c = Array.isArray(t.distribution.triggers) ? t.distribution.triggers : [], d = t.distribution.tiers ?? {}, u = Rt(Gn)?.map((f) => f.value), m = In(s, t.actorType, u), q = !!u?.length && !!t.actorType && !u.includes(t.actorType);
   return /* @__PURE__ */ h("div", { className: "aq-settings", children: [
     /* @__PURE__ */ h("div", { className: "aq-block", children: [
       /* @__PURE__ */ r("span", { className: "aq-eyebrow", children: n("identity") }),
@@ -1958,7 +1933,7 @@ function ea({ ctx: e, group: t }) {
         ] }),
         /* @__PURE__ */ h("div", { className: "aq-field", children: [
           /* @__PURE__ */ r("span", { className: "field-label", children: n("triggers") }),
-          Fn.map((f) => /* @__PURE__ */ h("label", { className: "aq-check", children: [
+          Zn.map((f) => /* @__PURE__ */ h("label", { className: "aq-check", children: [
             /* @__PURE__ */ r(
               "input",
               {
@@ -2008,7 +1983,7 @@ function ea({ ctx: e, group: t }) {
     ] }),
     /* @__PURE__ */ h("div", { className: "aq-block", children: [
       /* @__PURE__ */ r("span", { className: "aq-eyebrow", children: n("reset") }),
-      /* @__PURE__ */ r(ta, { ctx: e, group: t })
+      /* @__PURE__ */ r(Jn, { ctx: e, group: t })
     ] }),
     /* @__PURE__ */ h("div", { className: "aq-block", children: [
       /* @__PURE__ */ h("div", { className: "aq-block-head", children: [
@@ -2099,191 +2074,528 @@ function ea({ ctx: e, group: t }) {
     ) })
   ] });
 }
-function ta({ ctx: e, group: t }) {
-  const { t: n, edit: a } = e, s = et(), i = typeof t.reset.cron == "string" ? t.reset.cron : "", o = Cn(i), [l, c] = D(!1), d = l && i !== "" ? { kind: "custom" } : o, u = typeof t.reset.timezone == "string" ? t.reset.timezone : "", m = i && ve(i) ? Gn(i, s) : null, q = (y) => {
-    const v = jn(y);
-    v !== null && a((k) => E(k.reset, "cron", v));
-  }, f = "time" in d ? d.time : "04:00", b = (y) => {
-    c(y === "custom"), y === "never" ? q({ kind: y }) : y === "daily" ? q({ kind: y, time: f }) : y === "weekly" ? q({ kind: y, time: f, day: 1 }) : y === "monthly" ? q({ kind: y, time: f, day: 1 }) : i === "" && a((v) => E(v.reset, "cron", "0 4 * * *"));
+function ea({
+  ctx: e,
+  group: t,
+  onOpen: n
+}) {
+  const { t: a, edit: s, project: i, lang: o } = e, [l, c] = D(t.quests.length === 0), [d, u] = D(null), m = $e(t), q = Object.keys(t.rest).filter((y) => y !== "actions"), f = () => {
+    const y = U(), v = st();
+    s(
+      (k) => {
+        k.quests.push({
+          key: ee(
+            "quest",
+            k.quests.map((x) => x.key)
+          ),
+          uid: v,
+          oldKeys: [],
+          oldPlaces: [],
+          tier: "",
+          title: { key: y },
+          description: { key: U() },
+          duration: "",
+          stages: [mt(1)],
+          rest: {}
+        });
+      },
+      [{ key: y, lang: o, value: a("newQuestTitle") }]
+    ), n(v);
+  }, b = (y) => {
+    const v = [], k = (x) => {
+      const N = U();
+      for (const [j, S] of Object.entries(et(i, x.key)))
+        S !== "" && v.push({ key: N, lang: j, value: S });
+      return { key: N };
+    };
+    s((x) => {
+      x.quests.splice(
+        y + 1,
+        0,
+        Rn(
+          x.quests[y],
+          x.quests.map((N) => N.key),
+          k
+        )
+      );
+    }, v);
   };
   return /* @__PURE__ */ h(K, { children: [
-    /* @__PURE__ */ r(
-      ce,
-      {
-        label: n("reset"),
-        value: d.kind,
-        options: ["never", "daily", "weekly", "monthly", "custom"].map((y) => ({
-          value: y,
-          label: n(`reset.${y}`)
-        })),
-        onChange: b
-      }
-    ),
-    d.kind !== "never" && /* @__PURE__ */ h("div", { className: "aq-row aq-reset", children: [
-      d.kind === "weekly" && /* @__PURE__ */ r(O, { label: n("resetDay"), children: /* @__PURE__ */ r(
-        "select",
+    /* @__PURE__ */ h("section", { className: "aq-card", children: [
+      /* @__PURE__ */ h(
+        "button",
         {
-          className: "select",
-          value: d.day,
-          onChange: (y) => q({ ...d, day: Number(y.target.value) }),
-          children: [1, 2, 3, 4, 5, 6, 0].map((y) => /* @__PURE__ */ r("option", { value: y, children: Sn(s)[y] }, y))
-        }
-      ) }),
-      d.kind === "monthly" && /* @__PURE__ */ r(
-        F,
-        {
-          label: n("resetDayOfMonth"),
-          value: d.day,
-          onChange: (y) => q({ ...d, day: y ?? 1 })
+          type: "button",
+          className: "aq-fold-head",
+          "aria-expanded": l,
+          onClick: () => c(!l),
+          children: [
+            /* @__PURE__ */ r(te, { open: l }),
+            /* @__PURE__ */ r("span", { className: "aq-h", children: a("groupSettings") }),
+            !l && /* @__PURE__ */ r(Wn, { ctx: e, group: t })
+          ]
         }
       ),
-      d.kind === "custom" ? /* @__PURE__ */ r(
-        O,
-        {
-          label: n("cron"),
-          hint: ve(i) ? void 0 : /* @__PURE__ */ r("span", { className: "aq-err", children: n("cronInvalid") }),
-          children: /* @__PURE__ */ r(
-            "input",
-            {
-              className: "input aq-mono",
-              value: i,
-              placeholder: "0 4 * * *",
-              onChange: (y) => a((v) => E(v.reset, "cron", y.target.value))
-            }
-          )
-        }
-      ) : /* @__PURE__ */ r(O, { label: n("resetTime"), children: /* @__PURE__ */ r(
-        "input",
-        {
-          className: "input",
-          type: "time",
-          value: d.time,
-          onChange: (y) => y.target.value && q({ ...d, time: y.target.value })
-        }
-      ) })
+      l && /* @__PURE__ */ r(Xn, { ctx: e, group: t })
     ] }),
-    i && ve(i) && (u || m) && /* @__PURE__ */ r("span", { className: "aq-ok", children: u && u !== Un ? u : m ? n("nextRun", { when: m }) : "" })
+    /* @__PURE__ */ h("section", { className: "aq-card", children: [
+      /* @__PURE__ */ h("div", { className: "aq-card-head", children: [
+        /* @__PURE__ */ r("span", { className: "aq-h", children: a("quests") }),
+        /* @__PURE__ */ r("span", { className: "aq-count", children: t.quests.length }),
+        /* @__PURE__ */ r("span", { className: "aq-grow" }),
+        /* @__PURE__ */ h(B, { size: "sm", variant: "primary", onClick: f, children: [
+          "+ ",
+          a("addQuest")
+        ] })
+      ] }),
+      t.quests.length === 0 && /* @__PURE__ */ r("div", { className: "aq-empty", children: a("noQuests") }),
+      /* @__PURE__ */ r(
+        Ne,
+        {
+          ids: t.quests.map((y) => y.uid),
+          onMove: (y, v) => s((k) => Se(k.quests, y, v)),
+          className: "aq-quests",
+          itemClassName: "aq-quest",
+          children: (y, v) => {
+            const k = t.quests[y], x = G(R(i, k.title.key, o)) || k.key, N = gt(k), j = vt(k.rest), S = t.tiers.find((p) => p.key === k.tier), L = On(k);
+            return /* @__PURE__ */ h(K, { children: [
+              v,
+              m && /* @__PURE__ */ r("span", { className: "aq-n", children: y + 1 }),
+              /* @__PURE__ */ h("button", { type: "button", className: "aq-quest-main", onClick: () => n(k.uid), children: [
+                /* @__PURE__ */ r("span", { className: "aq-quest-title", children: x }),
+                /* @__PURE__ */ r("span", { className: "aq-quest-sub", children: N.length === 0 ? a("noObjectivesShort") : N.map((p) => $n(a, p)).join("  ·  ") })
+              ] }),
+              d === k.uid ? /* @__PURE__ */ h("span", { className: "aq-confirm", children: [
+                /* @__PURE__ */ r("span", { children: a("removeConfirm", { name: x }) }),
+                /* @__PURE__ */ r(B, { size: "sm", variant: "ghost", onClick: () => u(null), children: a("cancel") }),
+                /* @__PURE__ */ r(
+                  "button",
+                  {
+                    type: "button",
+                    className: "aq-danger",
+                    onClick: () => {
+                      u(null), s((p) => {
+                        p.quests.splice(y, 1);
+                      });
+                    },
+                    children: a("remove")
+                  }
+                )
+              ] }) : /* @__PURE__ */ h(K, { children: [
+                /* @__PURE__ */ h("span", { className: "aq-chips", children: [
+                  Ln(k) && /* @__PURE__ */ r(A, { tone: "warn", children: a("toComplete") }),
+                  m && j.length > 0 && /* @__PURE__ */ h(A, { title: a("completedWhenHint"), children: [
+                    a("completedWhen"),
+                    " ",
+                    Ke(j) !== null ? /* @__PURE__ */ r("span", { className: "aq-mono", children: Ke(j) }) : a("conditionCount", { count: j.length })
+                  ] }),
+                  k.tier && /* @__PURE__ */ r(A, { children: S && G(R(i, S.title.key, o)) || k.tier }),
+                  k.duration && /* @__PURE__ */ r(A, { children: k.duration }),
+                  L > 0 && /* @__PURE__ */ r(A, { children: L === 1 ? a("actionCountOne") : a("actionCount", { count: L }) })
+                ] }),
+                /* @__PURE__ */ r(Nn, { label: a("moreActions"), children: (p) => /* @__PURE__ */ h(K, { children: [
+                  /* @__PURE__ */ r(
+                    "button",
+                    {
+                      type: "button",
+                      role: "menuitem",
+                      onClick: () => {
+                        p(), b(y);
+                      },
+                      children: a("duplicate")
+                    }
+                  ),
+                  /* @__PURE__ */ h(
+                    "button",
+                    {
+                      type: "button",
+                      role: "menuitem",
+                      className: "is-danger",
+                      onClick: () => {
+                        p(), u(k.uid);
+                      },
+                      children: [
+                        a("remove"),
+                        "…"
+                      ]
+                    }
+                  )
+                ] }) })
+              ] })
+            ] });
+          }
+        }
+      ),
+      q.length > 0 && /* @__PURE__ */ r("div", { className: "aq-empty", children: a("kept", { fields: q.join(", ") }) })
+    ] })
   ] });
 }
-function na({
+function Nt({
   ctx: e,
-  value: t,
-  onChange: n
+  label: t,
+  value: n,
+  onChange: a
 }) {
-  const { chain: a, legacy: s } = on(t);
-  return /* @__PURE__ */ h("div", { className: "aq-chain", children: [
-    /* @__PURE__ */ r(
-      Kt,
-      {
-        projectId: e.projectId,
-        value: a,
-        onChange: (i) => n(Pe(i, s))
-      }
-    ),
-    s.length > 0 && /* @__PURE__ */ r("div", { className: "aq-legacy", title: e.t("legacySteps"), children: s.map((i, o) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: a step has no identity
-      /* @__PURE__ */ h("div", { className: "aq-legacy-row", children: [
-        /* @__PURE__ */ r("code", { children: ln(i) }),
-        /* @__PURE__ */ r(
-          me,
+  const s = Je(e.project), i = s[0] ?? e.lang;
+  return /* @__PURE__ */ r("span", { title: e.t("lineHint"), className: "aq-grow", children: /* @__PURE__ */ r(
+    Ze,
+    {
+      className: "aq-field",
+      label: t,
+      langs: s,
+      activeLang: e.lang,
+      defaultLang: i,
+      values: bt(n, i),
+      onChange: (o, l) => a(Dn(n, i, o, l)),
+      renderEditor: (o) => /* @__PURE__ */ r(
+        Xe,
+        {
+          value: o.value,
+          onChange: o.onChange,
+          placeholder: o.fallback,
+          "aria-label": o.label
+        }
+      )
+    }
+  ) });
+}
+const ta = 170, Qe = { color: "#aaaaaa", italic: !1 }, Fe = { color: "#ffffff", italic: !1 };
+function na({ ctx: e, quest: t }) {
+  const { t: n, project: a, lang: s } = e, i = (d) => d.split(`
+`).flatMap((u) => u === "" ? [""] : It(u, ta)), o = R(a, t.title.key, s) || t.key, l = R(a, t.description.key, s), c = t.stages.length > 1;
+  return /* @__PURE__ */ r("div", { className: "aq-preview", children: /* @__PURE__ */ h("div", { className: "aq-preview-frame", children: [
+    /* @__PURE__ */ r(se, { source: i(o).join(`
+`), defaults: Fe, scale: 2 }),
+    l && /* @__PURE__ */ r(se, { source: i(l).join(`
+`), defaults: Qe, scale: 2 }),
+    t.stages.map((d, u) => (
+      // biome-ignore lint/suspicious/noArrayIndexKey: stages are listed in order
+      /* @__PURE__ */ h("div", { className: "aq-preview-stage", children: [
+        c && /* @__PURE__ */ r(
+          se,
           {
-            label: e.t("remove"),
-            onClick: () => n(Pe(a, s.filter((l, c) => c !== o))),
-            children: "×"
+            source: i(R(a, d.title.key, s) || n("stage", { n: u + 1 })).join(`
+`),
+            defaults: Fe,
+            scale: 2
+          }
+        ),
+        d.objectives.length > 0 && /* @__PURE__ */ r(
+          se,
+          {
+            source: d.objectives.flatMap((m) => i(`• ${le(n, m)}`)).join(`
+`),
+            defaults: Qe,
+            scale: 2
           }
         )
-      ] }, o)
-    )) })
+      ] }, u)
+    ))
+  ] }) });
+}
+function aa({
+  t: e,
+  projectId: t,
+  spec: n,
+  params: a,
+  onChange: s
+}) {
+  const i = Ae(a, n), o = Array.isArray(a.match) ? a.match : void 0, l = (c, d) => s((u) => _n(u, n, c, d));
+  return /* @__PURE__ */ r(O, { label: e(`param.${n.name}`), children: /* @__PURE__ */ r(
+    Dt,
+    {
+      projectId: t,
+      value: i,
+      match: o,
+      onChange: (c) => l(c, o),
+      onMatchChange: (c) => l(i, c)
+    }
+  ) });
+}
+function sa({
+  t: e,
+  spec: t,
+  value: n,
+  onChange: a
+}) {
+  const s = e(`param.${t.name}`), i = typeof n == "string" || typeof n == "number" ? String(n) : "";
+  if (t.kind === "int")
+    return /* @__PURE__ */ r(F, { label: s, value: n, onChange: a });
+  if (t.kind === "material")
+    return /* @__PURE__ */ r(O, { label: s, children: /* @__PURE__ */ r(
+      Pt,
+      {
+        value: i,
+        placeholder: e("any"),
+        "aria-label": s,
+        onChange: (l) => a(l.toUpperCase().replace(/\s+/g, "_"))
+      }
+    ) });
+  const o = t.kind === "entity";
+  return /* @__PURE__ */ h(O, { label: s, children: [
+    /* @__PURE__ */ r(
+      "input",
+      {
+        className: `input${o ? " aq-mono" : ""}`,
+        list: o ? "aq-entities" : void 0,
+        value: i,
+        placeholder: o ? e("any") : "",
+        onChange: (l) => a(o ? l.target.value.toUpperCase().replace(/\s+/g, "_") : l.target.value)
+      }
+    ),
+    o && /* @__PURE__ */ r("datalist", { id: "aq-entities", children: Cn.map((l) => /* @__PURE__ */ r("option", { value: l }, l)) })
   ] });
 }
-function wt({
+function ia({
   ctx: e,
-  title: t,
-  hooks: n,
-  label: a,
-  value: s,
-  onChange: i
+  t,
+  projectId: n,
+  n: a,
+  objective: s,
+  open: i,
+  onToggle: o,
+  keyTaken: l,
+  handle: c,
+  onChange: d,
+  onRename: u,
+  onRemove: m
 }) {
-  const { t: o } = e, l = $(s), [c, d] = D([]), [u, m] = D(null), q = n.filter((b) => l[b] != null || c.includes(b)), f = n.filter((b) => !q.includes(b));
-  return /* @__PURE__ */ h(K, { children: [
-    /* @__PURE__ */ h("div", { className: "aq-block-head", children: [
-      /* @__PURE__ */ r("span", { className: "aq-eyebrow", children: t }),
-      f.length > 0 && /* @__PURE__ */ h(
-        "select",
+  const q = V(s.type), f = q ? q.params : Object.keys(s.params).map((p) => ({ name: p, kind: "text" })), b = me(s.params), y = Te(s.type, s.params), v = yt(s.type, s.params), k = l || v.length > 0, x = f.filter((p) => p.advanced), [N, j] = D(!1), S = N || l, L = (p) => p.kind === "item" ? /* @__PURE__ */ r(
+    aa,
+    {
+      t,
+      projectId: n,
+      spec: p,
+      params: s.params,
+      onChange: (_) => d((g) => _(g.params))
+    },
+    p.name
+  ) : p.kind === "line" ? /* @__PURE__ */ r(
+    Nt,
+    {
+      ctx: e,
+      label: t(`param.${p.name}`),
+      value: s.params[p.name],
+      onChange: (_) => d((g) => E(g.params, p.name, _))
+    },
+    p.name
+  ) : /* @__PURE__ */ r(
+    sa,
+    {
+      t,
+      spec: p,
+      value: s.params[p.name],
+      onChange: (_) => d((g) => E(g.params, p.name, _))
+    },
+    p.name
+  );
+  return /* @__PURE__ */ h("div", { className: `aq-obj${i ? " is-open" : ""}${k ? " has-problem" : ""}`, children: [
+    /* @__PURE__ */ h("div", { className: "aq-obj-line", children: [
+      c,
+      /* @__PURE__ */ h("button", { type: "button", className: "aq-obj-main", onClick: o, "aria-expanded": i, children: [
+        a && /* @__PURE__ */ r("span", { className: "aq-obj-n", children: a }),
+        /* @__PURE__ */ r("span", { className: "aq-obj-icon", "aria-hidden": !0, children: q?.icon ?? "?" }),
+        /* @__PURE__ */ h("span", { className: "aq-obj-text", children: [
+          oe(t, s.type),
+          b !== void 0 && /* @__PURE__ */ h("strong", { children: [
+            " · ",
+            String(b)
+          ] }),
+          y ? ` × ${y}` : b !== void 0 && q ? ` × ${t("any")}` : ""
+        ] }),
+        k && /* @__PURE__ */ r(A, { tone: "warn", children: l ? t("objectiveKeyTaken") : t("missing", {
+          fields: v.map((p) => t(`param.${p}`)).join(", ")
+        }) }),
+        /* @__PURE__ */ r(te, { open: i })
+      ] }),
+      /* @__PURE__ */ r(pe, { label: t("remove"), onClick: m, children: "×" })
+    ] }),
+    i && /* @__PURE__ */ h("div", { className: "aq-obj-form", children: [
+      /* @__PURE__ */ h("div", { className: "aq-row aq-top aq-wrap", children: [
+        /* @__PURE__ */ r(O, { label: t("type"), children: /* @__PURE__ */ h(
+          "select",
+          {
+            className: "select",
+            value: s.type,
+            onChange: (p) => d((_) => {
+              _.type = p.target.value, _.params = ft(_.type);
+            }),
+            children: [
+              Ee.map((p) => /* @__PURE__ */ h("option", { value: p.type, children: [
+                p.icon,
+                " ",
+                t(`objective.${p.type}`)
+              ] }, p.type)),
+              !q && /* @__PURE__ */ r("option", { value: s.type, children: s.type })
+            ]
+          }
+        ) }),
+        f.filter((p) => !p.advanced).map(L)
+      ] }),
+      /* @__PURE__ */ h(
+        "button",
         {
-          className: "select aq-event-add",
-          "aria-label": o("addEvent"),
-          value: "",
-          onChange: (b) => {
-            const y = f.find((v) => v === b.target.value);
-            y && (d((v) => [...v, y]), m(y));
-          },
+          type: "button",
+          className: "aq-fold-head is-inner",
+          "aria-expanded": S,
+          onClick: () => j(!S),
           children: [
-            /* @__PURE__ */ h("option", { value: "", children: [
-              "+ ",
-              o("addEvent")
-            ] }),
-            f.map((b) => /* @__PURE__ */ r("option", { value: b, children: a(b) }, b))
+            /* @__PURE__ */ r(te, { open: S }),
+            /* @__PURE__ */ r("span", { className: "aq-fold-title", children: t("more") }),
+            !S && /* @__PURE__ */ r(A, { children: /* @__PURE__ */ r("span", { className: "aq-mono", children: s.key }) })
           ]
+        }
+      ),
+      S && /* @__PURE__ */ h("div", { className: "aq-row aq-top aq-wrap", children: [
+        x.map(L),
+        /* @__PURE__ */ r(
+          O,
+          {
+            label: t("key"),
+            title: t("objectiveKeyHint"),
+            hint: l ? /* @__PURE__ */ r("span", { className: "aq-err", children: t("objectiveKeyTaken") }) : void 0,
+            children: /* @__PURE__ */ r(
+              "input",
+              {
+                className: "input aq-mono",
+                value: s.key,
+                onChange: (p) => {
+                  const _ = it(p.target.value);
+                  d((g) => {
+                    g.key = _;
+                  }), u(_);
+                },
+                onBlur: () => {
+                  const p = ue(s.key);
+                  p !== s.key && (d((_) => {
+                    _.key = p;
+                  }), u(p));
+                }
+              }
+            )
+          }
+        )
+      ] })
+    ] })
+  ] });
+}
+function ra({
+  ctx: e,
+  quest: t,
+  stage: n,
+  si: a,
+  handle: s,
+  editQuest: i
+}) {
+  const { t: o } = e, [l, c] = D(null), [d, u] = D(!1), m = (v) => i((k) => v(k.stages[a])), q = n.flow || "parallel", f = t.stages.flatMap((v) => v.objectives.map((k) => k.key)), b = d || n.objectives.length === 0, y = (v) => {
+    const k = Bt(v, f);
+    i((x) => {
+      x.stages[a].objectives.push({ key: k, type: v, params: ft(v) });
+    }), c(k), u(!1);
+  };
+  return /* @__PURE__ */ h("div", { className: "aq-card aq-stage", children: [
+    /* @__PURE__ */ h("div", { className: "aq-stage-head", children: [
+      s,
+      /* @__PURE__ */ r("span", { className: "aq-eyebrow aq-stage-label", children: o("stage", { n: a + 1 }) }),
+      /* @__PURE__ */ r("div", { className: "aq-stage-title", children: /* @__PURE__ */ r(
+        z,
+        {
+          ctx: e,
+          bare: !0,
+          label: o("stageName"),
+          node: n.title,
+          placeholder: o("stageNameDefault", { n: a + 1 })
+        }
+      ) }),
+      n.objectives.length > 1 && /* @__PURE__ */ r(
+        ce,
+        {
+          label: o("flow"),
+          value: q,
+          options: ["parallel", "sequential"].map((v) => ({
+            value: v,
+            label: o(`flow.${v}`)
+          })),
+          onChange: (v) => m((k) => {
+            k.flow = v;
+          })
+        }
+      ),
+      /* @__PURE__ */ r(
+        Le,
+        {
+          t: o,
+          label: o("remove"),
+          sure: n.objectives.length === 0,
+          onRemove: () => i((v) => {
+            v.stages.splice(a, 1);
+          })
         }
       )
     ] }),
-    q.map((b) => {
-      const y = u === b, v = Array.isArray(l[b]) ? l[b].length : l[b] ? 1 : 0;
-      return /* @__PURE__ */ h("div", { className: `aq-line${y ? " is-open" : ""}`, children: [
-        /* @__PURE__ */ h("div", { className: "aq-line-head", children: [
-          /* @__PURE__ */ h(
-            "button",
+    /* @__PURE__ */ h("span", { className: "aq-eyebrow", children: [
+      o("objectives"),
+      " ",
+      /* @__PURE__ */ r("span", { className: "aq-count", children: n.objectives.length })
+    ] }),
+    /* @__PURE__ */ r(
+      Ne,
+      {
+        ids: pt(n.objectives.map((v) => v.key)),
+        onMove: (v, k) => m((x) => Se(x.objectives, v, k)),
+        className: "aq-objectives",
+        children: (v, k) => {
+          const x = n.objectives[v];
+          return /* @__PURE__ */ r(
+            ia,
             {
-              type: "button",
-              className: "aq-line-main",
-              "aria-expanded": y,
-              onClick: () => m(y ? null : b),
-              children: [
-                /* @__PURE__ */ r(te, { open: y }),
-                /* @__PURE__ */ r("span", { className: "aq-line-text", children: a(b) }),
-                v > 0 && /* @__PURE__ */ r(A, { children: v === 1 ? o("actionCountOne") : o("actionCount", { count: v }) })
-              ]
-            }
-          ),
-          /* @__PURE__ */ r(
-            Le,
-            {
+              ctx: e,
               t: o,
-              label: o("removeEvent"),
-              sure: v === 0,
-              onRemove: () => {
-                d((k) => k.filter((x) => x !== b)), i(b, void 0);
-              }
+              projectId: e.projectId,
+              n: q === "sequential" ? `${a + 1}.${v + 1}` : "",
+              objective: x,
+              open: l === x.key,
+              onToggle: () => c(l === x.key ? null : x.key),
+              keyTaken: f.filter((N) => N === x.key).length > 1,
+              handle: k,
+              onChange: (N) => m((j) => N(j.objectives[v])),
+              onRename: (N) => {
+                l === x.key && c(N);
+              },
+              onRemove: () => m((N) => {
+                N.objectives.splice(v, 1);
+              })
             }
-          )
-        ] }),
-        y && /* @__PURE__ */ r("div", { className: "aq-line-body", children: /* @__PURE__ */ r(na, { ctx: e, value: l[b], onChange: (k) => i(b, k) }) })
-      ] }, b);
-    })
+          );
+        }
+      }
+    ),
+    b ? /* @__PURE__ */ h("div", { className: "aq-types", children: [
+      /* @__PURE__ */ r("span", { className: "aq-eyebrow", children: o("addObjective") }),
+      /* @__PURE__ */ r("div", { className: "aq-seg", children: Ee.map((v) => /* @__PURE__ */ h("button", { type: "button", className: "aq-opt", onClick: () => y(v.type), children: [
+        /* @__PURE__ */ r("span", { "aria-hidden": !0, children: v.icon }),
+        " ",
+        o(`objective.${v.type}`)
+      ] }, v.type)) })
+    ] }) : /* @__PURE__ */ h(B, { size: "sm", variant: "ghost", className: "aq-add", onClick: () => u(!0), children: [
+      "+ ",
+      o("addObjective")
+    ] })
   ] });
 }
-function Nt(e) {
-  return {
-    key: `stage_${e}`,
-    title: { key: U() },
-    flow: "parallel",
-    objectives: [],
-    rest: {}
-  };
-}
-function aa({
+const oa = /^(\d+|(\d+[dhms])+)$/;
+function la({
   ctx: e,
   group: t,
   index: n,
   onLeave: a
 }) {
-  const { t: s, edit: i, project: o, lang: l } = e, c = t.quests[n], d = (g, w) => i((C) => g(C.quests[n]), w), u = t.quests.some((g, w) => w !== n && g.key === c.key), m = tt(c.key), q = u ? null : Zt(c), f = ct(c, new Set(t.quests.map((g) => g.key))), b = c.duration !== "" && !Qn.test(c.duration.replace(/\s/g, "").toLowerCase()), y = Object.keys(c.rest).filter(
+  const { t: s, edit: i, project: o, lang: l } = e, c = t.quests[n], d = (g, w) => i((C) => g(C.quests[n]), w), u = t.quests.some((g, w) => w !== n && g.key === c.key), m = tt(c.key), q = u ? null : Zt(c), f = ct(c, new Set(t.quests.map((g) => g.key))), b = c.duration !== "" && !oa.test(c.duration.replace(/\s/g, "").toLowerCase()), y = Object.keys(c.rest).filter(
     (g) => g !== "actions" && g !== "giver" && g !== "completed_when"
-  ), v = Te(t), k = c.rest.giver && typeof c.rest.giver == "object" ? c.rest.giver : {}, x = (g, w) => d((C) => {
+  ), v = $e(t), k = c.rest.giver && typeof c.rest.giver == "object" ? c.rest.giver : {}, x = (g, w) => d((C) => {
     const M = { ...k };
     E(M, g, w.trim()), typeof M.npc == "string" && M.npc !== "" ? C.rest.giver = M : delete C.rest.giver;
-  }), N = typeof k.npc == "string" ? k.npc : "", j = Vn(t.distribution), S = t.tiers.find((g) => g.key === c.tier), [L, p] = D(!1), _ = L || u || b;
+  }), N = typeof k.npc == "string" ? k.npc : "", j = Un(t.distribution), S = t.tiers.find((g) => g.key === c.tier), [L, p] = D(!1), _ = L || u || b;
   return _e(() => {
     const g = (w) => {
       w.key !== "Escape" || w.defaultPrevented || w.target?.closest("input, textarea, select, [contenteditable='true']") || window.document.querySelector('[role="dialog"], [role="menu"], [role="listbox"]') || (w.preventDefault(), a());
@@ -2447,7 +2759,7 @@ function aa({
             ) })
           ] }),
           N && /* @__PURE__ */ r(
-            bt,
+            Nt,
             {
               ctx: e,
               label: s("giverLine"),
@@ -2464,11 +2776,11 @@ function aa({
       /* @__PURE__ */ r(
         Ne,
         {
-          ids: kt(c.stages.map((g) => g.key)),
-          onMove: (g, w) => d((C) => $e(C.stages, g, w)),
+          ids: pt(c.stages.map((g) => g.key)),
+          onMove: (g, w) => d((C) => Se(C.stages, g, w)),
           className: "aq-stages",
           children: (g, w) => /* @__PURE__ */ r(
-            sa,
+            ra,
             {
               ctx: e,
               quest: c,
@@ -2491,7 +2803,7 @@ function aa({
               `stage_${g.stages.length + 1}`,
               g.stages.map((C) => C.key)
             );
-            g.stages.push({ ...Nt(g.stages.length + 1), key: w });
+            g.stages.push({ ...mt(g.stages.length + 1), key: w });
           }),
           children: [
             "+ ",
@@ -2505,10 +2817,10 @@ function aa({
           /* @__PURE__ */ r("span", { className: "aq-help", tabIndex: 0, role: "note", "aria-label": s("completedWhenHint"), "data-tip": s("completedWhenHint"), children: "?" })
         ] }),
         /* @__PURE__ */ r(
-          It,
+          Mt,
           {
             projectId: e.projectId,
-            value: gt(c.rest),
+            value: vt(c.rest),
             emptyHint: s("completedWhenEmpty"),
             onChange: (g) => d((w) => E(w.rest, "completed_when", g.length > 0 ? g : void 0))
           },
@@ -2536,333 +2848,23 @@ function aa({
     ] }),
     /* @__PURE__ */ h("aside", { className: "aq-card aq-pad aq-aside", children: [
       /* @__PURE__ */ r("span", { className: "aq-eyebrow", children: s("preview") }),
-      /* @__PURE__ */ r(ca, { ctx: e, quest: c })
+      /* @__PURE__ */ r(na, { ctx: e, quest: c })
     ] })
   ] });
 }
-function sa({
-  ctx: e,
-  quest: t,
-  stage: n,
-  si: a,
-  handle: s,
-  editQuest: i
-}) {
-  const { t: o } = e, [l, c] = D(null), [d, u] = D(!1), m = (v) => i((k) => v(k.stages[a])), q = n.flow || "parallel", f = t.stages.flatMap((v) => v.objectives.map((k) => k.key)), b = d || n.objectives.length === 0, y = (v) => {
-    const k = Bt(v, f);
-    i((x) => {
-      x.stages[a].objectives.push({ key: k, type: v, params: mt(v) });
-    }), c(k), u(!1);
-  };
-  return /* @__PURE__ */ h("div", { className: "aq-card aq-stage", children: [
-    /* @__PURE__ */ h("div", { className: "aq-stage-head", children: [
-      s,
-      /* @__PURE__ */ r("span", { className: "aq-eyebrow aq-stage-label", children: o("stage", { n: a + 1 }) }),
-      /* @__PURE__ */ r("div", { className: "aq-stage-title", children: /* @__PURE__ */ r(
-        z,
-        {
-          ctx: e,
-          bare: !0,
-          label: o("stageName"),
-          node: n.title,
-          placeholder: o("stageNameDefault", { n: a + 1 })
-        }
-      ) }),
-      n.objectives.length > 1 && /* @__PURE__ */ r(
-        ce,
-        {
-          label: o("flow"),
-          value: q,
-          options: ["parallel", "sequential"].map((v) => ({
-            value: v,
-            label: o(`flow.${v}`)
-          })),
-          onChange: (v) => m((k) => {
-            k.flow = v;
-          })
-        }
-      ),
-      /* @__PURE__ */ r(
-        Le,
-        {
-          t: o,
-          label: o("remove"),
-          sure: n.objectives.length === 0,
-          onRemove: () => i((v) => {
-            v.stages.splice(a, 1);
-          })
-        }
-      )
-    ] }),
-    /* @__PURE__ */ h("span", { className: "aq-eyebrow", children: [
-      o("objectives"),
-      " ",
-      /* @__PURE__ */ r("span", { className: "aq-count", children: n.objectives.length })
-    ] }),
-    /* @__PURE__ */ r(
-      Ne,
-      {
-        ids: kt(n.objectives.map((v) => v.key)),
-        onMove: (v, k) => m((x) => $e(x.objectives, v, k)),
-        className: "aq-objectives",
-        children: (v, k) => {
-          const x = n.objectives[v];
-          return /* @__PURE__ */ r(
-            ia,
-            {
-              ctx: e,
-              t: o,
-              projectId: e.projectId,
-              n: q === "sequential" ? `${a + 1}.${v + 1}` : "",
-              objective: x,
-              open: l === x.key,
-              onToggle: () => c(l === x.key ? null : x.key),
-              keyTaken: f.filter((N) => N === x.key).length > 1,
-              handle: k,
-              onChange: (N) => m((j) => N(j.objectives[v])),
-              onRename: (N) => {
-                l === x.key && c(N);
-              },
-              onRemove: () => m((N) => {
-                N.objectives.splice(v, 1);
-              })
-            }
-          );
-        }
-      }
-    ),
-    b ? /* @__PURE__ */ h("div", { className: "aq-types", children: [
-      /* @__PURE__ */ r("span", { className: "aq-eyebrow", children: o("addObjective") }),
-      /* @__PURE__ */ r("div", { className: "aq-seg", children: Se.map((v) => /* @__PURE__ */ h("button", { type: "button", className: "aq-opt", onClick: () => y(v.type), children: [
-        /* @__PURE__ */ r("span", { "aria-hidden": !0, children: v.icon }),
-        " ",
-        o(`objective.${v.type}`)
-      ] }, v.type)) })
-    ] }) : /* @__PURE__ */ h(B, { size: "sm", variant: "ghost", className: "aq-add", onClick: () => u(!0), children: [
-      "+ ",
-      o("addObjective")
-    ] })
-  ] });
-}
-function ia({
-  ctx: e,
-  t,
-  projectId: n,
-  n: a,
-  objective: s,
-  open: i,
-  onToggle: o,
-  keyTaken: l,
-  handle: c,
-  onChange: d,
-  onRename: u,
-  onRemove: m
-}) {
-  const q = V(s.type), f = q ? q.params : Object.keys(s.params).map((p) => ({ name: p, kind: "text" })), b = pe(s.params), y = Ae(s.type, s.params), v = ht(s.type, s.params), k = l || v.length > 0, x = f.filter((p) => p.advanced), [N, j] = D(!1), S = N || l, L = (p) => p.kind === "item" ? /* @__PURE__ */ r(
-    ra,
-    {
-      t,
-      projectId: n,
-      spec: p,
-      params: s.params,
-      onChange: (_) => d((g) => _(g.params))
-    },
-    p.name
-  ) : p.kind === "line" ? /* @__PURE__ */ r(
-    bt,
-    {
-      ctx: e,
-      label: t(`param.${p.name}`),
-      value: s.params[p.name],
-      onChange: (_) => d((g) => E(g.params, p.name, _))
-    },
-    p.name
-  ) : /* @__PURE__ */ r(
-    oa,
-    {
-      t,
-      spec: p,
-      value: s.params[p.name],
-      onChange: (_) => d((g) => E(g.params, p.name, _))
-    },
-    p.name
-  );
-  return /* @__PURE__ */ h("div", { className: `aq-obj${i ? " is-open" : ""}${k ? " has-problem" : ""}`, children: [
-    /* @__PURE__ */ h("div", { className: "aq-obj-line", children: [
-      c,
-      /* @__PURE__ */ h("button", { type: "button", className: "aq-obj-main", onClick: o, "aria-expanded": i, children: [
-        a && /* @__PURE__ */ r("span", { className: "aq-obj-n", children: a }),
-        /* @__PURE__ */ r("span", { className: "aq-obj-icon", "aria-hidden": !0, children: q?.icon ?? "?" }),
-        /* @__PURE__ */ h("span", { className: "aq-obj-text", children: [
-          oe(t, s.type),
-          b !== void 0 && /* @__PURE__ */ h("strong", { children: [
-            " · ",
-            String(b)
-          ] }),
-          y ? ` × ${y}` : b !== void 0 && q ? ` × ${t("any")}` : ""
-        ] }),
-        k && /* @__PURE__ */ r(A, { tone: "warn", children: l ? t("objectiveKeyTaken") : t("missing", {
-          fields: v.map((p) => t(`param.${p}`)).join(", ")
-        }) }),
-        /* @__PURE__ */ r(te, { open: i })
-      ] }),
-      /* @__PURE__ */ r(me, { label: t("remove"), onClick: m, children: "×" })
-    ] }),
-    i && /* @__PURE__ */ h("div", { className: "aq-obj-form", children: [
-      /* @__PURE__ */ h("div", { className: "aq-row aq-top aq-wrap", children: [
-        /* @__PURE__ */ r(O, { label: t("type"), children: /* @__PURE__ */ h(
-          "select",
-          {
-            className: "select",
-            value: s.type,
-            onChange: (p) => d((_) => {
-              _.type = p.target.value, _.params = mt(_.type);
-            }),
-            children: [
-              Se.map((p) => /* @__PURE__ */ h("option", { value: p.type, children: [
-                p.icon,
-                " ",
-                t(`objective.${p.type}`)
-              ] }, p.type)),
-              !q && /* @__PURE__ */ r("option", { value: s.type, children: s.type })
-            ]
-          }
-        ) }),
-        f.filter((p) => !p.advanced).map(L)
-      ] }),
-      /* @__PURE__ */ h(
-        "button",
-        {
-          type: "button",
-          className: "aq-fold-head is-inner",
-          "aria-expanded": S,
-          onClick: () => j(!S),
-          children: [
-            /* @__PURE__ */ r(te, { open: S }),
-            /* @__PURE__ */ r("span", { className: "aq-fold-title", children: t("more") }),
-            !S && /* @__PURE__ */ r(A, { children: /* @__PURE__ */ r("span", { className: "aq-mono", children: s.key }) })
-          ]
-        }
-      ),
-      S && /* @__PURE__ */ h("div", { className: "aq-row aq-top aq-wrap", children: [
-        x.map(L),
-        /* @__PURE__ */ r(
-          O,
-          {
-            label: t("key"),
-            title: t("objectiveKeyHint"),
-            hint: l ? /* @__PURE__ */ r("span", { className: "aq-err", children: t("objectiveKeyTaken") }) : void 0,
-            children: /* @__PURE__ */ r(
-              "input",
-              {
-                className: "input aq-mono",
-                value: s.key,
-                onChange: (p) => {
-                  const _ = it(p.target.value);
-                  d((g) => {
-                    g.key = _;
-                  }), u(_);
-                },
-                onBlur: () => {
-                  const p = ue(s.key);
-                  p !== s.key && (d((_) => {
-                    _.key = p;
-                  }), u(p));
-                }
-              }
-            )
-          }
-        )
-      ] })
-    ] })
-  ] });
-}
-function ra({
-  t: e,
-  projectId: t,
-  spec: n,
-  params: a,
-  onChange: s
-}) {
-  const i = Ee(a, n), o = Array.isArray(a.match) ? a.match : void 0, l = (c, d) => s((u) => En(u, n, c, d));
-  return /* @__PURE__ */ r(O, { label: e(`param.${n.name}`), children: /* @__PURE__ */ r(
-    Qt,
-    {
-      projectId: t,
-      value: i,
-      match: o,
-      onChange: (c) => l(c, o),
-      onMatchChange: (c) => l(i, c)
-    }
-  ) });
-}
-function oa({
-  t: e,
-  spec: t,
-  value: n,
-  onChange: a
-}) {
-  const s = e(`param.${t.name}`), i = typeof n == "string" || typeof n == "number" ? String(n) : "";
-  if (t.kind === "int")
-    return /* @__PURE__ */ r(F, { label: s, value: n, onChange: a });
-  if (t.kind === "material")
-    return /* @__PURE__ */ r(O, { label: s, children: /* @__PURE__ */ r(
-      Ft,
-      {
-        value: i,
-        placeholder: e("any"),
-        "aria-label": s,
-        onChange: (l) => a(l.toUpperCase().replace(/\s+/g, "_"))
-      }
-    ) });
-  const o = t.kind === "entity";
-  return /* @__PURE__ */ h(O, { label: s, children: [
-    /* @__PURE__ */ r(
-      "input",
-      {
-        className: `input${o ? " aq-mono" : ""}`,
-        list: o ? "aq-entities" : void 0,
-        value: i,
-        placeholder: o ? e("any") : "",
-        onChange: (l) => a(o ? l.target.value.toUpperCase().replace(/\s+/g, "_") : l.target.value)
-      }
-    ),
-    o && /* @__PURE__ */ r("datalist", { id: "aq-entities", children: An.map((l) => /* @__PURE__ */ r("option", { value: l }, l)) })
-  ] });
-}
-const la = 170, Qe = { color: "#aaaaaa", italic: !1 }, Fe = { color: "#ffffff", italic: !1 };
-function ca({ ctx: e, quest: t }) {
-  const { t: n, project: a, lang: s } = e, i = (d) => d.split(`
-`).flatMap((u) => u === "" ? [""] : Ht(u, la)), o = R(a, t.title.key, s) || t.key, l = R(a, t.description.key, s), c = t.stages.length > 1;
-  return /* @__PURE__ */ r("div", { className: "aq-preview", children: /* @__PURE__ */ h("div", { className: "aq-preview-frame", children: [
-    /* @__PURE__ */ r(se, { source: i(o).join(`
-`), defaults: Fe, scale: 2 }),
-    l && /* @__PURE__ */ r(se, { source: i(l).join(`
-`), defaults: Qe, scale: 2 }),
-    t.stages.map((d, u) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: stages are listed in order
-      /* @__PURE__ */ h("div", { className: "aq-preview-stage", children: [
-        c && /* @__PURE__ */ r(
-          se,
-          {
-            source: i(R(a, d.title.key, s) || n("stage", { n: u + 1 })).join(`
-`),
-            defaults: Fe,
-            scale: 2
-          }
-        ),
-        d.objectives.length > 0 && /* @__PURE__ */ r(
-          se,
-          {
-            source: d.objectives.flatMap((m) => i(`• ${le(n, m)}`)).join(`
-`),
-            defaults: Qe,
-            scale: 2
-          }
-        )
-      ] }, u)
-    ))
-  ] }) });
+function ca({ projectId: e, documentId: t, document: n, item: a }) {
+  Ve("msquests", ut);
+  const s = n, i = Kt(e), o = Ht(), l = Ce(), [c, d] = D(a ?? null);
+  _e(() => {
+    d(a ?? null);
+  }, [a]);
+  const u = (b) => {
+    d(b), Ft({ documentId: t, item: b });
+  }, q = { projectId: e, project: i, lang: o, t: l, edit: (b, y) => {
+    const v = structuredClone(s);
+    b(v), Qt({ projectId: e, kind: ne, id: t, doc: v, texts: y });
+  } }, f = c ? s.quests.findIndex((b) => b.uid === c) : -1;
+  return /* @__PURE__ */ r("div", { className: "aq", children: f >= 0 ? /* @__PURE__ */ r(la, { ctx: q, group: s, index: f, onLeave: () => u(null) }, c) : /* @__PURE__ */ r(ea, { ctx: q, group: s, onOpen: u }) });
 }
 function da({ className: e }) {
   return /* @__PURE__ */ h(
@@ -2898,7 +2900,7 @@ const ua = {
   label: Ie.en,
   labels: Ie,
   icon: da,
-  component: Wn,
+  component: ca,
   // The view is a page of its own: its cards, and the quest beside what the player sees.
   ownHeader: !0,
   wide: !0,
@@ -2925,10 +2927,10 @@ const ua = {
   ltextSites: (e) => rn(e),
   board: {
     size: { width: 300, height: 48 },
-    accent: Tn,
+    accent: jn,
     // The group's quests, one selectable row each: the Properties panel opens the one clicked.
-    items: (e, { project: t, lang: n }) => $n(e, t, n),
-    summary: (e, { lang: t }) => Rn(e, t)
+    items: (e, { project: t, lang: n }) => Sn(e, t, n),
+    summary: (e, { lang: t }) => Tn(e, t)
   }
 }, Ue = "quests:groups", Ge = "quests:quests", pa = "quests:active";
 function ma(e) {
@@ -3152,13 +3154,13 @@ function re(e, t) {
 function Be(e) {
   const t = V(e.type)?.params.find((i) => i.kind === "item");
   if (!t) return "";
-  const n = Ee(e.params, t), a = n.title;
+  const n = Ae(e.params, t), a = n.title;
   if (typeof a == "string" && a.trim() !== "") return a;
   const s = P(n.material);
-  return /^(minecraft:)?[a-z_0-9]+$/i.test(s) && !s.includes(":") ? re("item", s) : s || ft(n);
+  return /^(minecraft:)?[a-z_0-9]+$/i.test(s) && !s.includes(":") ? re("item", s) : s || ht(n);
 }
 function wa(e) {
-  const t = pe(e.params);
+  const t = me(e.params);
   if (t === void 0) return 1;
   const n = Number(t);
   return Number.isFinite(n) ? n : 1;
