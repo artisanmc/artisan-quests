@@ -9,13 +9,12 @@
     "\\.d\\.(ts|mts)$"
   ],
   "files": {
-    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/BukkitQuestsPlugin.java": 617,
-    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/artisan/MsQuestsArtisanModule.java": 804,
-    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/document/LegacyActions.java": 434,
-    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/document/LegacyContentConverter.java": 413,
-    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/document/QuestGroupDocumentReader.java": 555,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/BukkitQuestsPlugin.java": 571,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/artisan/MsQuestsArtisanModule.java": 800,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/document/LegacyActions.java": 433,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/document/QuestGroupDocumentReader.java": 554,
     "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/importing/BeautyQuestsContent.java": 723,
-    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/importing/BeautyQuestsImporter.java": 518,
+    "bukkit/src/main/java/com/github/ibanetchep/msquests/bukkit/importing/BeautyQuestsImporter.java": 512,
     "core/src/main/java/com/github/ibanetchep/msquests/core/quest/config/group/QuestGroupConfig.java": 525,
     "core/src/main/java/com/github/ibanetchep/msquests/core/service/QuestLifecycleService.java": 503,
     "editor/src/model.ts": 626,
