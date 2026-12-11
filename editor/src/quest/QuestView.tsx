@@ -1,35 +1,16 @@
-import { Button, ConditionsEditor, SortableList, type TextWrite, textValue } from "@artisan/editor-sdk";
-import { useEffect, useRef, useState } from "react";
+import { Button, ConditionsEditor, SortableList } from "@artisan/editor-sdk";
 import { EventsSection } from "../chains/EventsSection";
-import { type Ctx } from "../editing";
-import { givesAlone } from "../group/distribution";
-import {
-  type Quest,
-  type QuestGroup,
-  type Raw,
-  QUEST_HOOKS,
-  asMap,
-  freeKey,
-  keepOldKey,
-  chooseKeyChange,
-  oldKeysOf,
-  undecidedKey,
-  slugKey,
-  typedKey,
-} from "../model";
-import { Chevron } from "../parts/Chevron";
-import { Chip } from "../parts/Chip";
-import { Field } from "../parts/Field";
-import { LineField } from "../parts/LineField";
+import { type Ctx, type EditQuest } from "../editing";
+import { type QuestGroup, QUEST_HOOKS, asMap, freeKey } from "../model";
 import { TextField } from "../parts/TextField";
 import { setOrDelete, move, rowIds } from "../parts/lists";
-import { isOrdered, plainText } from "../questBoard";
+import { isOrdered } from "../questBoard";
 import { completedWhen } from "../questList";
 import { Preview } from "./Preview";
+import { QuestSettings } from "./QuestSettings";
 import { StageCard } from "./StageCard";
 import { newStage } from "./stages";
-
-const DURATION = /^(\d+|(\d+[dhms])+)$/;
+import { useLeaveOnEscape } from "./useLeaveOnEscape";
 
 export function QuestView({
   ctx,
@@ -37,52 +18,15 @@ export function QuestView({
   index,
   onLeave,
 }: { ctx: Ctx; group: QuestGroup; index: number; onLeave: () => void }) {
-  const { t, edit, project, lang } = ctx;
+  const { t, edit } = ctx;
   const quest = group.quests[index]!;
-  const editQuest = (recipe: (q: Quest) => void, texts?: TextWrite[]) =>
-    edit((g) => recipe(g.quests[index]!), texts);
-  const keyTaken = group.quests.some((q, i) => i !== index && q.key === quest.key);
-  // The key the field had when it took the focus: the key the quest is leaving.
-  const keyBefore = useRef(quest.key);
-  const undecided = keyTaken ? null : undecidedKey(quest);
-  const formerKeys = oldKeysOf(quest, new Set(group.quests.map((q) => q.key)));
-  const durationBad =
-    quest.duration !== "" && !DURATION.test(quest.duration.replace(/\s/g, "").toLowerCase());
+  const editQuest: EditQuest = (recipe, texts) => edit((g) => recipe(g.quests[index]!), texts);
   const kept = Object.keys(quest.rest).filter(
     (k) => k !== "actions" && k !== "giver" && k !== "completed_when",
   );
   // In an ordered group, the current quest is the first one not done: each may say when it is.
   const ordered = isOrdered(group);
-  const giver = (
-    quest.rest.giver && typeof quest.rest.giver === "object" ? quest.rest.giver : {}
-  ) as Raw;
-  const setGiver = (field: "npc" | "conversation", value: string) =>
-    editQuest((q) => {
-      const next = { ...giver };
-      setOrDelete(next, field, value.trim());
-      if (typeof next.npc === "string" && next.npc !== "") q.rest.giver = next;
-      else delete q.rest.giver;
-    });
-  const giverNpc = typeof giver.npc === "string" ? giver.npc : "";
-  const distributed = givesAlone(group.distribution);
-  const tier = group.tiers.find((x) => x.key === quest.tier);
-  // A problem in the settings shows them: the fold never hides an error.
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const showSettings = settingsOpen || keyTaken || durationBad;
-  // Escape leaves the quest for its group, as the breadcrumb's group level does; the page's own
-  // Escape (back to the collection) then applies from the group.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-      if (window.document.querySelector('[role="dialog"], [role="menu"], [role="listbox"]')) return;
-      e.preventDefault();
-      onLeave();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onLeave]);
+  useLeaveOnEscape(onLeave);
 
   return (
     <div className="aq-quest-page">
@@ -100,173 +44,7 @@ export function QuestView({
               node={quest.description}
             />
           </div>
-          <button
-            type="button"
-            className="aq-fold-head is-inner"
-            aria-expanded={showSettings}
-            onClick={() => setSettingsOpen(!showSettings)}
-          >
-            <Chevron open={showSettings} />
-            <span className="aq-fold-title">{t("questSettings")}</span>
-            {!showSettings && (
-              <span className="aq-chips">
-                {quest.tier && (
-                  <Chip>
-                    {(tier && plainText(textValue(project, tier.title.key, lang))) || quest.tier}
-                  </Chip>
-                )}
-                <Chip>{quest.duration || t("noTimeLimit")}</Chip>
-                {giverNpc && <Chip>{t("givenBy", { npc: giverNpc })}</Chip>}
-                <Chip>
-                  <span className="aq-mono">{quest.key}</span>
-                </Chip>
-              </span>
-            )}
-          </button>
-          {showSettings && (
-            <div className="aq-fold-body">
-              <div className="aq-row aq-top aq-wrap">
-                {group.tiers.length > 0 || quest.tier ? (
-                  <Field label={t("tier")}>
-                    <select
-                      className="select"
-                      value={quest.tier}
-                      onChange={(e) =>
-                        editQuest((q) => {
-                          q.tier = e.target.value;
-                        })
-                      }
-                    >
-                      <option value="">{t("noTier")}</option>
-                      {group.tiers.map((x) => (
-                        <option key={x.key} value={x.key}>
-                          {plainText(textValue(project, x.title.key, lang)) || x.key}
-                        </option>
-                      ))}
-                      {quest.tier && !tier && <option value={quest.tier}>{quest.tier}</option>}
-                    </select>
-                  </Field>
-                ) : null}
-                <Field
-                  label={t("duration")}
-                  hint={durationBad ? <span className="aq-err">{t("durationInvalid")}</span> : undefined}
-                >
-                  <input
-                    className="input"
-                    value={quest.duration}
-                    placeholder="24h"
-                    onChange={(e) =>
-                      editQuest((q) => {
-                        q.duration = e.target.value.trim();
-                      })
-                    }
-                  />
-                </Field>
-                <Field
-                  label={t("key")}
-                  hint={
-                    keyTaken ? (
-                      <span className="aq-err">{t("keyTaken")}</span>
-                    ) : undecided ? (
-                      <span className="aq-keychange" role="group" aria-label={t("keyChangeAsk")}>
-                        <span className="aq-warn">
-                          {t("keyChanged", { from: undecided, to: quest.key })} {t("keyChangeAsk")}
-                        </span>
-                        <span className="aq-row aq-wrap">
-                          <button
-                            type="button"
-                            className="btn btn-sm"
-                            title={t("keyChangeKeepHint", { from: undecided })}
-                            onClick={() => editQuest((q) => chooseKeyChange(q, "keep"))}
-                          >
-                            {t("keyChangeKeep")}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm"
-                            title={t("keyChangeResetHint", { from: undecided })}
-                            onClick={() => editQuest((q) => chooseKeyChange(q, "reset"))}
-                          >
-                            {t("keyChangeReset")}
-                          </button>
-                        </span>
-                        <span>{t("keyChangeUnanswered")}</span>
-                      </span>
-                    ) : formerKeys.length > 0 ? (
-                      <span>
-                        {t("formerKeys", { keys: formerKeys.join(", ") })}{" "}
-                        <button
-                          type="button"
-                          className="aq-forget"
-                          title={t("keyChangeResetHint", { from: formerKeys.join(", ") })}
-                          onClick={() => editQuest((q) => chooseKeyChange(q, "reset"))}
-                        >
-                          {t("forgetFormerKeys")}
-                        </button>
-                      </span>
-                    ) : undefined
-                  }
-                >
-                  <input
-                    className="input aq-mono"
-                    value={quest.key}
-                    onFocus={() => {
-                      keyBefore.current = quest.key;
-                    }}
-                    onChange={(e) =>
-                      editQuest((q) => {
-                        q.key = typedKey(e.target.value);
-                      })
-                    }
-                    onBlur={() => {
-                      const final = slugKey(quest.key);
-                      const from = keyBefore.current;
-                      if (final !== quest.key || from !== final)
-                        editQuest((q) => {
-                          q.key = final;
-                          // The key the file has: the view asks what becomes of its progress
-                          // (`undecidedKey`). One left while open may have been published.
-                          if (from !== q.savedKey) keepOldKey(q, from);
-                        });
-                    }}
-                  />
-                </Field>
-              </div>
-              <div className="aq-row aq-top aq-wrap">
-                <Field label={t("giverNpc")}>
-                  <input
-                    className="input aq-mono"
-                    value={giverNpc}
-                    onChange={(e) => setGiver("npc", e.target.value)}
-                  />
-                </Field>
-                {giverNpc && (
-                  <Field label={t("giverConversation")}>
-                    <input
-                      className="input aq-mono"
-                      value={typeof giver.conversation === "string" ? giver.conversation : ""}
-                      onChange={(e) => setGiver("conversation", e.target.value)}
-                    />
-                  </Field>
-                )}
-              </div>
-              {giverNpc && (
-                <LineField
-                  ctx={ctx}
-                  label={t("giverLine")}
-                  value={giver.line}
-                  onChange={(next) =>
-                    editQuest((q) => {
-                      const g = { ...giver };
-                      setOrDelete(g, "line", next);
-                      q.rest.giver = g;
-                    })
-                  }
-                />
-              )}
-              {giverNpc && distributed && <span className="aq-warn">{t("giverDistributed")}</span>}
-            </div>
-          )}
+          <QuestSettings ctx={ctx} group={group} index={index} editQuest={editQuest} />
         </section>
 
         <SortableList
