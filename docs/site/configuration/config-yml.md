@@ -5,16 +5,12 @@ sidebar:
   order: 1
 ---
 
-`plugins/ArtisanQuests/config.yml`. Restart after a change of `content_source` or `database`;
+`plugins/ArtisanQuests/config.yml`. Restart after a change of `database`;
 `/artisanquests reload` re-reads the rest.
 
 ```yaml
-config_version: 3
+config_version: 5
 language: en_EN
-
-# legacy  — quests/*.yml and the msquests_* tables.
-# artisan — the quest_group Documents of every Artisan project and the artisan_quests_* tables.
-content_source: legacy
 
 database:
   type: h2 # mysql or h2
@@ -65,7 +61,6 @@ deliver_item:
 | Key | Type | Default | Effect |
 |---|---|---|---|
 | `language` | `en_EN`, `fr_FR` | `en_EN` | The messages' language. |
-| `content_source` | `legacy`, `artisan` | `legacy` | `legacy`: `quests/*.yml` and the `msquests_*` tables. `artisan`: [quest groups](../quest-groups/) written in the editor and the `artisan_quests_*` tables. Read at start only. |
 | `database.type` | `mysql`, `h2` | `h2` | The quests' own database. |
 | `database.host`, `port`, `name`, `user`, `password` | | | Its connection, for `mysql`. |
 | `actor_type.<type>.start_actions`, `progress_actions`, `complete_actions` | list | messages, titles, action bars | What the actor sees when a quest starts, progresses or completes. `type`: `message`, `title`, `action_bar`; texts are keys of the language file. |

@@ -16,9 +16,8 @@ import java.util.regex.Pattern;
 /**
  * Turns MSQuests actions and conditions (the {@code quests/*.yml} format: {@code type: command},
  * {@code type: permission}…) into Artisan's keyed wire (ADR {@code structured-action-wire}), which
- * is all the plugin runs since the house actions and conditions are gone. Three readers use it:
- * {@code quests/*.yml} at every load, the migration that writes the Documents, and the Document
- * reader for steps an earlier migration left in the MSQuests format.
+ * is all the plugin runs since the house actions and conditions are gone. The Document reader
+ * uses it for steps a conversion left in the MSQuests format.
  *
  * <table>
  *   <caption>Actions</caption>

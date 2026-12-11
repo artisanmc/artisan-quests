@@ -5,7 +5,6 @@ import com.github.ibanetchep.msquests.core.quest.actor.QuestStatus;
 import com.github.ibanetchep.msquests.core.repository.KeyChange;
 import com.github.ibanetchep.msquests.database.DbAccess;
 import com.github.ibanetchep.msquests.database.DbCredentials;
-import com.github.ibanetchep.msquests.database.SqlTables;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +38,7 @@ class KeyChangeSqlRepositoryTest {
         db.getJdbi().useHandle(h -> h.execute(
                 "INSERT INTO artisan_quests_actor (id, actor_type) VALUES (?, 'player')", actor.toString()));
         quests = new ArtisanQuestSqlRepository(db);
-        rotations = new RotationSqlRepository(db, SqlTables.ARTISAN);
+        rotations = new RotationSqlRepository(db);
         changes = new KeyChangeSqlRepository(db);
     }
 

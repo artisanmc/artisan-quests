@@ -91,9 +91,9 @@ Root package: `com.github.ibanetchep.msquests.database`
 | `DbCredentials` | Configuration record (H2 or MySQL) |
 | `MigrationManager` | Sequential migration system with a `schema_version` table |
 | `migrations/` | `CreateTablesMigration` (v1), `AddRotationTableMigration` (v2), `CreateArtisanTablesMigration` (v3, `artisan_quests_*` tables), `CreateImportMapMigration` (v4, `artisan_quests_import_map`), `AddReachedStageMigration` (v5, `artisan_quests_quest.reached_stage`), `CreateKeyChangeLedgerMigration` (v6, `artisan_quests_key_change`) |
-| `SqlTables` | Table names of a layout: `LEGACY` (`msquests_*`) or `ARTISAN` (`artisan_quests_*`) |
-| `LegacyDataCopier` | One-time transactional copy from `msquests_*` to `artisan_quests_*` (see *Content source*) |
-| `repository/` | `SqlRepository` (async base), SQL implementations for Quest, PlayerProfile, Actor, Rotation; `ArtisanQuestSqlRepository` for `artisan_quests_quest/objective` |
+| `SqlTables` | Names of the `artisan_quests_*` tables the profile, actor and rotation repositories write to |
+| `UnconvertedProgress` | Rows left in `msquests_*` by a version that read `quests/*.yml`, never copied: the plugin refuses to start on them (see *Content source*) |
+| `repository/` | `SqlRepository` (async base), SQL implementations for PlayerProfile, Actor, Rotation; `ArtisanQuestSqlRepository` for `artisan_quests_quest/objective` |
 | `RecordRowMapper` | Generic JDBI mapper for Java records |
 | `ImportLedger` | `artisan_quests_import_map`: what an import wrote, and the quest rows it writes and a rollback removes (see *Imports*) |
 
@@ -105,7 +105,7 @@ msquests_quest          (id, quest_key, group_key, status, actor_id FK, timestam
 msquests_objective      (objective_key, quest_id FK, status, type, progress) -- composite PK
 msquests_rotation       (actor_id, group_key, rotated_at)
 
--- v3, used with content_source: artisan (the msquests_* tables stay untouched)
+-- v3, the tables in use (the msquests_* tables above are created and left empty)
 artisan_quests_profile   (like msquests_player_profile)
 artisan_quests_actor     (like msquests_actor)
 artisan_quests_quest     (id, quest_uid, quest_key, group_key, status, actor_id FK, timestamps)
@@ -141,9 +141,8 @@ Root package: `com.github.ibanetchep.msquests.bukkit`
 | `quest/objective/` | 10 objective handlers (one sub-package per type) |
 | `quest/actor/` | `BukkitQuestPlayerActor`, `BukkitQuestGlobalActor` |
 | `config/` | `GlobalConfig`, `GlobalConfigLoaderService` |
-| `repository/` | `QuestConfigYamlRepository` (Jackson YAML, `quests/*.yml`) |
-| `document/` | `quest_group` Documents: `QuestGroupDocumentReader`/`Writer`, `QuestGroupDocumentRepository`, `LegacyContentConverter`, `MigrationMapFile` |
-| `migration/` | `ContentMigration` (`/msquests migrate`) |
+| `document/` | `quest_group` Documents: `QuestGroupDocumentReader`/`Writer`, `QuestGroupDocumentRepository` |
+| `migration/` | `LegacyDataFolderMigration` (the `MSQuests` data folder copied on first start) |
 | `service/` | `QuestPlayerService` (player loading) |
 | `lang/` | `BukkitTranslator` (file kept up to date by BoostedYAML, keys served by Artisan's translations, `msquests` bundle) |
 | `text/` | `PlaceholderEngine`, `MessageBuilder` |
@@ -180,8 +179,7 @@ is registered and declares:
   one Document per group, named after the group key, in **any Artisan
   project** (`ArtisanProjectFiles` on `api.getProject()`), not only the module's. A group's
   action chains run in the project that holds its Document, so that its menu
-  references resolve there. Quests are loaded from there with
-  `content_source: artisan` (see *Content source*); otherwise from `quests/*.yml`.
+  references resolve there. Quests are loaded from there (see *Content source*).
   `onReload` (publish, `/artisan reload`) reloads the quests when these Documents have
   changed (SHA-256 fingerprint), and does nothing otherwise;
 - **its editor view** `artisan-editor/ui.js`: the repository's `editor/` folder (TypeScript + React, against `@artisan/editor-sdk`, taken
@@ -210,8 +208,7 @@ is registered and declares:
 
 `group` is a `document_ref` to `quest_group`: the editor offers a picker, draws
 the edge and follows a rename. Its value is the group key (a qualified reference
-`project:daily` is reduced to `daily`), so it also works for a group still read from
-`quests/*.yml`, but the picker stays empty as long as no `quest_group` Document exists.
+`project:daily` is reduced to `daily`).
 `quest` is the quest key in the group. Both go through `ActionRuntime.text`,
 so the `{key}` of an iterated line is interpolated. The targeted actor is the one of the actor type
 of the group that the player belongs to; unknown data logs a warning and the chain
@@ -258,8 +255,8 @@ They are stored per hour and row by row (`BOTH`). A quest whose actor names no m
 `global` actor) is not recorded: a Stat event of a player needs one. The dimensions are the keys
 an author writes: a renamed quest starts a new line.
 
-**Figures computed on demand** (`StatsApi.declareQuery`, 60 s of cache, parameter `group`), only
-with `content_source: artisan`, from the quest tables (`QuestFiguresSqlSource` reads,
+**Figures computed on demand** (`StatsApi.declareQuery`, 60 s of cache, parameter `group`),
+from the quest tables (`QuestFiguresSqlSource` reads,
 `QuestFigures` in `core/stats` computes, pure and tested):
 
 - `quests:progress`: per quest, how many rows were started, are in progress, completed, expired or
@@ -316,8 +313,7 @@ load, and errors are logged.
 
 The in-house actions and conditions (`command`, `message`, `title`, `boss_bar`,
 `permission`, `placeholder`...) no longer exist. `LegacyActions` converts them on the fly
-(`quests/*.yml` on every load, migration to Documents, legacy steps left
-in a Document): `command` → `run_command` (console), `message` → `send_message`
+(the steps a Document still writes in that form): `command` → `run_command` (console), `message` → `send_message`
 (`objective_template` → `objective_line`), `title` → `show_title`, `give_item` →
 `give_item`, `action_bar`/`boss_bar` → `quests:*`, `%quest_name%` → `{quest_name}`,
 `%msquests_x%` → `%quests_x%`, conditions → `has_permission`, `placeholder_equals`,
@@ -644,26 +640,26 @@ All actions support dynamic placeholders via `PlaceholderEngine`.
 
 | File | Content |
 |---------|---------|
-| `core/src/main/resources/config.yml` | Global config (DB, language, `content_source`) |
-| `bukkit/src/main/resources/quests/*.yml` | Quest group definitions (Jackson YAML) |
+| `core/src/main/resources/config.yml` | Global config (DB, language) |
 | `core/src/main/resources/lang/*.yml` | Translation files |
 | `plugin.yml` | Plugin descriptor (Paper, Folia, Spigot) |
 
-Quest configs are loaded by `QuestConfigYamlRepository` with Jackson (`SNAKE_CASE` naming strategy),
-or by `QuestGroupDocumentRepository` with `content_source: artisan`.
+Quest configs are loaded by `QuestGroupDocumentRepository`.
 
-### Content source (`content_source`) and migration
+### Content source
 
-Read at startup only; a change requires a restart (`/msquests reload` points it out).
+Quests are the `quest_group/v1` Documents `<project>/quest_groups/<group>.yml` (or `.yaml`, the
+`.yml` copy wins) of all Artisan projects; progress is in the `artisan_quests_*` tables, by
+`(group key, quest key)`.
 
-| `content_source` | Content | Progress |
-|---|---|---|
-| `legacy` (default) | `quests/*.yml` | `msquests_*`, by `(group_key, quest_key)` |
-| `artisan` | `<project>/quest_groups/<group>.yml` (or `.yaml`, the `.yml` copy wins) of all Artisan projects (`quest_group/v1` Documents) | `artisan_quests_*`, by `(group key, quest key)` |
+A server whose quests were read from `quests/*.yml` (progress in `msquests_*`) converts on
+ArtisanQuests 1.0.0-dev.19 or earlier before it updates. `UnconvertedProgress` finds rows in
+`msquests_quest` that were never copied: the plugin then logs what to do and disables itself,
+where starting would show every player an empty journal.
 
 The group key is the file name and a quest is identified by its key in the group: a file
 written by hand needs nothing else (see *Identity and key changes* below).
-`QuestGroupDocumentReader` produces the same `QuestGroupConfigDTO` as the YAML reader (`ltext`
+`QuestGroupDocumentReader` produces a `QuestGroupConfigDTO` (`ltext`
 texts resolved in the manifest's `default_lang`, `duration` as `24h`/`90m`, cron with
 `reset.timezone`) and rejects the whole file on an error, with the path of the faulty value first:
 a `uid` already taken (server-wide), an `old_key` that is still a key, repeated objective key in a
@@ -710,8 +706,7 @@ to progress it cannot find.
 `uid` is what identified groups and quests before: optional now, and read as one more former
 key, so a server whose rows were keyed by uid moves them onto the keys at its first load,
 with no step to run. The editor no longer writes one (it keeps those a file has) and writes
-`old_key` when a quest's key changes. `/msquests migrate` writes none either, and
-`LegacyDataCopier` copies the rows under their keys. The BeautyQuests import still writes
+`old_key` when a quest's key changes. The BeautyQuests import still writes
 uids (derived from the BeautyQuests id), which load like any older Document.
 
 The reader refuses a Document whose `old_key` is still the key of a quest of the group (or,
@@ -721,24 +716,6 @@ quest. A group key holds at most 64 characters, the width of `artisan_quests_rot
 Not covered: the statistics events already recorded keep the former key (`group`, `quest`
 dimensions), and going back to a jar that resolves rows by uid loses the rotations counted
 since (their uid was replaced by the key) and the rows of Documents without a uid.
-
-Moving a server over (no step touches `quests/*.yml` or `msquests_*`):
-
-1. `/msquests migrate` (dry run): converts in memory, re-reads each produced Document and
-   compares it with the original group, counts what the database copy will do, and writes
-   `migration/report-<date>.txt`. Nothing else is written.
-2. `/msquests migrate --confirm`: writes the missing Documents into the `quests` module folder
-   (`plugins/Artisan/modules/quests/`, created if missing; never over
-   an existing Document), reloads Artisan's projects, and writes `migration/map.yaml` (the groups and quests converted, `objective -> stage`).
-   The Documents carry no `uid`; a `uid` an earlier version of the migration wrote (in the map or in
-   a Document) is kept and copied along, so that run still matches. Re-run, it finds a Document
-   whose file name changed since by its `old_key`.
-3. `content_source: artisan` then restart: before any loading, `LegacyDataCopier`
-   copies `msquests_*` into `artisan_quests_*` in one transaction (counts verified, otherwise
-   rollback), only once. Without `map.yaml` while `msquests_quest` has rows, the
-   plugin refuses to start.
-4. `/msquests stats` before and after to compare. Rollback: `content_source: legacy`
-   or the old jar; progress made in the meantime stays in `artisan_quests_*`.
 
 #### Content changed under a quest in progress
 
@@ -828,7 +805,7 @@ written) or start from zero (the quest counts as new). Unanswered, the file is w
 | `BeautyQuestsContent` | quest files → `quest_group/v1` Documents (`beautyquests`, `beautyquests_repeatable`), pure; each quest keeps its BeautyQuests id (`quest_<id>`, uid derived from it) |
 | `BeautyQuestsProgress` | players' data, `players/*.yml` or BeautyQuests' database, 1.0 and 2.x layouts |
 | `BeautyQuestsRows` | one player's progress → the `QuestDTO` row written, pure |
-| `BeautyQuestsImporter` | plan / apply / rollback; blocks unless `content_source: artisan` |
+| `BeautyQuestsImporter` | plan / apply / rollback |
 
 Before writing, each converted group is read back by `QuestGroupDocumentReader` and each objective
 built by the objective factory, as the quest reload does. Files go to the `quests` module folder; the

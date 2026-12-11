@@ -22,7 +22,6 @@ sidebar:
 |---|---|---|
 | `/artisanquests reload` | Reloads the config and the quests. | |
 | `/artisanquests stats` | Loaded groups, quests and progress; compare before and after a migration. | |
-| `/artisanquests migrate [--dry-run\|--confirm]` | Converts `quests/*.yml` to `quest_group` Documents; a dry run writes only a report. See [the recipe](../recipes/migrate-to-editor/). | `/artisanquests migrate --confirm` |
 | `/artisanquests actor <type> <actor> list <group>` | An actor's quests in a group. | `/artisanquests actor player Steve list daily` |
 | `/artisanquests actor <type> <actor> start <group> <quest>` | Starts a quest. | `… start daily miner` |
 | `/artisanquests actor <type> <actor> startRandom <group> <amount>` | Starts random quests of the group. | `… startRandom daily 3` |

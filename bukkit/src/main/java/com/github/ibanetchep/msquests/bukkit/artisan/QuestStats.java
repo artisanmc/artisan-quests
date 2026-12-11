@@ -40,7 +40,7 @@ import java.util.function.LongSupplier;
  * <p><b>Figures computed on demand</b> for the editor's Quests tab, from the quest tables
  * ({@link QuestFigures}): {@link #PROGRESS} (where every quest of a group stands) and
  * {@link #STUCK} (the stages the quests in progress stand on, and for how long). Both take the
- * {@code group} key and are only declared with {@code content_source: artisan}.
+ * {@code group} key and are declared once the database is open.
  */
 public final class QuestStats implements Consumer<CoreEvent> {
 

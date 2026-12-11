@@ -7,6 +7,11 @@ sidebar:
 
 ## Unreleased
 
+- Quests are read from the editor's quest groups only: `content_source`, `quests/*.yml` and
+  `/artisanquests migrate` are gone. A server still on `quests/*.yml` converts on 1.0.0-dev.19
+  before it updates ([Coming from MSQuests](../install/#coming-from-msquests)); a newer version
+  that finds progress never converted stops at start and changes nothing.
+
 - Artisan's Deploy review now says what a change to a quest group does to the players who have its
   quests in progress, with how many are concerned: who loses progress, who moves on, who is not asked
   for the new content. A change that makes players lose something asks for a confirmation. Needs

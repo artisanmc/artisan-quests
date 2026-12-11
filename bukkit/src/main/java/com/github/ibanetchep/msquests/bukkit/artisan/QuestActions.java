@@ -36,7 +36,7 @@ import java.util.UUID;
  * picker, draws an edge and follows a rename, and a quest by its key inside that group.
  *
  * <p>The group value is the group key: a {@code quest_group} Document is named after the group it
- * holds, and a group still read from {@code quests/*.yml} has the same key. A qualified reference
+ * holds. A qualified reference
  * from another project ({@code quests:daily}) resolves to its last segment.
  *
  * <p>Handlers run on the clicking player's thread and act on the actor of the group's actor type

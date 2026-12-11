@@ -574,7 +574,7 @@ export function* questGroupTextSites(group: QuestGroup): Iterable<LTextSiteContr
  * A reward is a step of an Artisan action chain (L3), in the file's keyed wire
  * (`{run_command: {command, as}}`, `{if, do, else}`…), edited with the editor's chain editor.
  * A step still in the MSQuests format (`{type: command, command}`) is converted by the
- * server when it loads the group (`LegacyActions`) and by `/msquests migrate`: the view keeps
+ * server when it loads the group (`LegacyActions`): the view keeps
  * it apart, as it is, since the chain editor does not read that format.
  */
 export function rewardSteps(rewards: unknown): Raw[] {

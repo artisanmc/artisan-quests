@@ -6,7 +6,7 @@ import java.util.concurrent.CompletableFuture;
 /** Moves the stored rows onto the keys the loaded quest groups have now. */
 public interface KeyChangeRepository {
 
-    /** Storage whose rows never need moving ({@code quests/*.yml}, tests). */
+    /** Storage whose rows never need moving (tests). */
     KeyChangeRepository NONE = changes -> CompletableFuture.completedFuture(Applied.NOTHING);
 
     /**
