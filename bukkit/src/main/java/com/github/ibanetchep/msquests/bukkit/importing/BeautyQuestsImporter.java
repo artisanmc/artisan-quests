@@ -2,7 +2,6 @@ package com.github.ibanetchep.msquests.bukkit.importing;
 
 import com.github.ibanetchep.msquests.bukkit.BukkitQuestsPlugin;
 import com.github.ibanetchep.msquests.bukkit.artisan.EditorProject;
-import com.github.ibanetchep.msquests.bukkit.config.ContentSource;
 import com.github.ibanetchep.msquests.bukkit.document.DocumentException;
 import com.github.ibanetchep.msquests.bukkit.document.DocumentYaml;
 import com.github.ibanetchep.msquests.bukkit.document.QuestGroupDocumentReader;
@@ -47,8 +46,7 @@ import java.util.stream.Stream;
  * writes what is not in the ledger yet; a rollback removes what a batch wrote and nobody touched
  * since.
  *
- * <p>Needs {@code content_source: artisan} (the Documents and rows are what that mode reads).
- * BeautyQuests is read only, from its folder and, when its {@code config.yml} enables one, its
+ * <p>BeautyQuests is read only, from its folder and, when its {@code config.yml} enables one, its
  * database. A player online during the run is left for a later run: their quests are in memory.
  */
 public final class BeautyQuestsImporter implements Importer {
@@ -88,10 +86,6 @@ public final class BeautyQuestsImporter implements Importer {
         DbAccess db = plugin.getDbAccess();
 
         List<String> blockers = new ArrayList<>();
-        if (plugin.getContentSource() != ContentSource.ARTISAN) {
-            blockers.add(fr ? "content_source n'est pas « artisan » dans config.yml : passe-le à artisan et redémarre, puis relance l'import."
-                    : "content_source is not \"artisan\" in config.yml: set it to artisan and restart, then run the import again.");
-        }
         if (db == null) blockers.add(fr ? "La base d'ArtisanQuests n'est pas ouverte." : "ArtisanQuests' database is not open.");
         if (!Files.isDirectory(bq.resolve("quests"))) {
             blockers.add((fr ? "Dossier introuvable : " : "Folder not found: ") + bq.resolve("quests"));

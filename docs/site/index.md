@@ -24,5 +24,4 @@ a player, to the whole server, or to a guild with ArtisanGuildQuests.
 - [Install it](install/), or [move from MSQuests](install/#coming-from-msquests).
 - [config.yml](configuration/config-yml/) and [quest groups](configuration/quest-groups/).
 - [Commands and permissions](commands/), [placeholders](placeholders/).
-- Worked cases: [daily quests](recipes/daily-quests/), [a tracked quest in a boss bar](recipes/tracking-bossbar/),
-  [move quests/*.yml to the editor](recipes/migrate-to-editor/).
+- Worked cases: [daily quests](recipes/daily-quests/), [a tracked quest in a boss bar](recipes/tracking-bossbar/).

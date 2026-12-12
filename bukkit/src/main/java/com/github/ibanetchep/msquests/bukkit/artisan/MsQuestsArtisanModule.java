@@ -1,7 +1,6 @@
 package com.github.ibanetchep.msquests.bukkit.artisan;
 
 import com.github.ibanetchep.msquests.bukkit.BukkitQuestsPlugin;
-import com.github.ibanetchep.msquests.bukkit.config.ContentSource;
 import com.github.ibanetchep.msquests.bukkit.event.BukkitEventDispatcher;
 import com.github.ibanetchep.msquests.bukkit.placeholder.QuestPlaceholders;
 import com.github.ibanetchep.msquests.bukkit.quest.objective.ContributableObjective;
@@ -63,8 +62,7 @@ import java.util.logging.Level;
  *   <li>an example template, {@code daily} ({@link #TEMPLATE}): quests any project can copy from
  *       the editor, seeded once into the module's folder {@code quests} ({@link EditorProject});</li>
  *   <li>the {@code quest_group} Document kind ({@code quest_groups/}, {@code quest_group/v1}): one
- *       Document per group, which the quests load from with {@code content_source: artisan}
- *       ({@code /msquests migrate} converts {@code quests/*.yml} into them);</li>
+ *       Document per group, which the quests load from;</li>
  *   <li>its editor view, {@code artisan-editor/ui.js} built from {@code editor/}, which the Artisan
  *       editor loads for the {@code quest_group} kind;</li>
  *   <li>the {@code quests:*} actions ({@link QuestActions});</li>
@@ -429,7 +427,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
             return null;
         }
         DbAccess db = plugin.getDbAccess();
-        if (plugin.getContentSource() == ContentSource.ARTISAN && db != null) {
+        if (db != null) {
             questStats.declareQueries(plugin.getQuestConfigRegistry(), new QuestFiguresSqlSource(db));
         }
         return questStats;
@@ -459,9 +457,8 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         if (!api.isCompatibleWith(CHANGE_CHECK_API)) return kind;
         try {
             DbAccess db = plugin.getDbAccess();
-            // Without the artisan_quests_* tables there is nothing to count: the reader's refusals only.
-            ImpactSource source = plugin.getContentSource() == ContentSource.ARTISAN && db != null
-                    ? new QuestImpactSqlSource(db) : ImpactSource.EMPTY;
+            // Without the database there is nothing to count: the reader's refusals only.
+            ImpactSource source = db != null ? new QuestImpactSqlSource(db) : ImpactSource.EMPTY;
             return QuestGroupDeployCheck.on(kind, new QuestGroupChangeCheck(source));
         } catch (RuntimeException | LinkageError e) {
             plugin.getLogger().warning("The Deploy review will not say what a quest change does to players: " + e);
@@ -499,9 +496,8 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     }
 
     /**
-     * Fires when Artisan reloads its projects (a publish, {@code /artisan reload}). With
-     * {@code content_source: artisan} the quests are read from this module's
-     * {@code quest_group} Documents, and reload when those changed; otherwise nothing to do.
+     * Fires when Artisan reloads its projects (a publish, {@code /artisan reload}). The quests
+     * are read from the {@code quest_group} Documents, and reload when those changed.
      */
     @Override
     public void onReload() {

@@ -25,5 +25,8 @@ What keeps working:
 | `depend: [MSQuests]` in other plugins | Still resolves |
 | Module `msquests`, data sources `msquests:*`, zMenu button `MSQUESTS_QUEST_GROUP`, tables `msquests_*` | Unchanged |
 
-Your quests stay in `quests/*.yml` (`content_source: legacy`) until you [move them to the
-editor](../recipes/migrate-to-editor/).
+Quests written in `quests/*.yml` are no longer read. If your server still runs on them, install
+Artisan Quests 1.0.0-dev.19 first, run `/artisanquests migrate --confirm`, set
+`content_source: artisan` in `config.yml` and restart once: your quests become quest groups of the
+editor and the players keep their progress. Then update. A later version that finds progress never
+converted stops at start and says so, without changing anything.

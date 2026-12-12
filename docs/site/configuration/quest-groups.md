@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-With `content_source: artisan`, quests are `quest_group` Documents: `<project>/quest_groups/<key>.yaml`
+Quests are `quest_group` Documents: `<project>/quest_groups/<key>.yaml`
 in any Artisan project, edited in the editor (group view, then quest view). Group keys must be unique on
 the server. A publish reloads the quests that changed.
 

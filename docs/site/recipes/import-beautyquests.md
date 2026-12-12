@@ -6,7 +6,7 @@ sidebar:
 ---
 
 Artisan's `/artisan import` reads BeautyQuests (1.0 and 2.x) and writes Artisan Quests content and progress.
-It needs Artisan 1.7.0 or later and `content_source: artisan`.
+It needs Artisan 1.7.0 or later.
 
 1. Leave BeautyQuests' folder in `plugins/BeautyQuests` (the plugin itself can be removed). If its
    `config.yml` has `database.enabled: true`, its database must be reachable: progress is read there.

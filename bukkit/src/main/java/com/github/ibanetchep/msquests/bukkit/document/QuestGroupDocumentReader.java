@@ -27,9 +27,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Reads a {@code quest_group/v1} Document into the same {@link QuestGroupConfigDTO} the
- * {@code quests/*.yml} reader produces, so everything after it (mapper, registries, services) is
- * shared. The group key is the Document's id (its file name).
+ * Reads a {@code quest_group/v1} Document into the {@link QuestGroupConfigDTO} the mapper,
+ * registries and services work on. The group key is the Document's id (its file name).
  *
  * <p>A group and a quest are identified by their key, which is also what the database stores.
  * A key is an identifier, not a name (that is the title): changing one is rare, and keeps the

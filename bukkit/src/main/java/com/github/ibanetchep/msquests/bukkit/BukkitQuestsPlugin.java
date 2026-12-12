@@ -22,10 +22,7 @@ import com.github.ibanetchep.msquests.bukkit.artisan.ArtisanIntegration;
 import com.github.ibanetchep.msquests.bukkit.artisan.ArtisanProjectFiles;
 import net.artisanmc.modules.api.item.ItemStackApi;
 import com.github.ibanetchep.msquests.bukkit.artisan.EditorProject;
-import com.github.ibanetchep.msquests.bukkit.config.ContentSource;
-import com.github.ibanetchep.msquests.bukkit.document.MigrationMapFile;
 import com.github.ibanetchep.msquests.bukkit.document.QuestGroupDocumentRepository;
-import com.github.ibanetchep.msquests.bukkit.migration.ContentMigration;
 import com.github.ibanetchep.msquests.bukkit.zmenu.ZMenuIntegration;
 import com.github.ibanetchep.msquests.bukkit.quest.actor.BukkitQuestGlobalActor;
 import com.github.ibanetchep.msquests.bukkit.quest.actor.BukkitQuestPlayerActor;
@@ -62,7 +59,6 @@ import com.github.ibanetchep.msquests.bukkit.quest.objective.killentity.KillEnti
 import com.github.ibanetchep.msquests.bukkit.quest.objective.travel.TravelObjective;
 import com.github.ibanetchep.msquests.bukkit.quest.objective.travel.TravelObjectiveConfig;
 import com.github.ibanetchep.msquests.bukkit.quest.objective.travel.TravelObjectiveHandler;
-import com.github.ibanetchep.msquests.bukkit.repository.QuestConfigYamlRepository;
 import com.github.ibanetchep.msquests.bukkit.service.GlobalConfigLoaderService;
 import com.github.ibanetchep.msquests.bukkit.service.QuestPlayerService;
 import com.github.ibanetchep.msquests.bukkit.service.TrackingBossBarService;
@@ -86,21 +82,18 @@ import com.github.ibanetchep.msquests.core.quest.config.group.QuestGroupConfig;
 import com.github.ibanetchep.msquests.core.quest.executor.AtomicLocalQuestExecutor;
 import com.github.ibanetchep.msquests.core.quest.executor.AtomicQuestExecutor;
 import com.github.ibanetchep.msquests.core.registry.*;
-import com.github.ibanetchep.msquests.core.migration.MigrationMap;
 import com.github.ibanetchep.msquests.core.repository.PlayerProfileRepository;
 import com.github.ibanetchep.msquests.core.repository.QuestConfigRepository;
 import com.github.ibanetchep.msquests.core.repository.QuestRepository;
 import com.github.ibanetchep.msquests.core.service.*;
 import com.github.ibanetchep.msquests.database.DbAccess;
+import com.github.ibanetchep.msquests.database.UnconvertedProgress;
 import com.github.ibanetchep.msquests.database.DbCredentials;
-import com.github.ibanetchep.msquests.database.LegacyDataCopier;
-import com.github.ibanetchep.msquests.database.SqlTables;
 import com.github.ibanetchep.msquests.core.repository.KeyChangeRepository;
 import com.github.ibanetchep.msquests.database.repository.ArtisanQuestSqlRepository;
 import com.github.ibanetchep.msquests.database.repository.KeyChangeSqlRepository;
 import com.github.ibanetchep.msquests.database.repository.ActorSqlRepository;
 import com.github.ibanetchep.msquests.database.repository.PlayerProfileSqlRepository;
-import com.github.ibanetchep.msquests.database.repository.QuestSqlRepository;
 import com.github.ibanetchep.msquests.database.repository.RotationSqlRepository;
 import com.tcoded.folialib.FoliaLib;
 import com.tcoded.folialib.impl.PlatformScheduler;
@@ -160,7 +153,9 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
 
     private ArtisanIntegration artisanIntegration;
 
-    private ContentSource contentSource;
+    /** A build that still converts {@code quests/*.yml} and the {@code msquests_*} tables. */
+    private static final String LAST_VERSION_READING_QUEST_FILES = "1.0.0-dev.19";
+
     private @Nullable QuestGroupDocumentRepository documentRepository;
     /** Fingerprint of the Documents the loaded groups come from; null until the first load. */
     private volatile @Nullable String loadedFingerprint;
@@ -204,32 +199,16 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
         questFactory = new QuestFactory(questObjectiveFactory);
         QuestMapper questMapper = new QuestMapper();
 
-        // Read once: the repositories below are bound to it until the next start.
-        contentSource = globalConfig.contentSource();
-        QuestConfigRepository questConfigRepository;
-        QuestRepository questRepository;
-        SqlTables tables;
-        KeyChangeRepository keyChangeRepository = KeyChangeRepository.NONE;
-        if (contentSource == ContentSource.ARTISAN) {
-            if (!prepareArtisanStorage()) {
-                return;
-            }
-            documentRepository = new QuestGroupDocumentRepository(
-                    new ArtisanProjectFiles(artisanIntegration.getApi().getProject()));
-            questConfigRepository = documentRepository;
-            questRepository = new ArtisanQuestSqlRepository(dbAccess);
-            keyChangeRepository = new KeyChangeSqlRepository(dbAccess);
-            tables = SqlTables.ARTISAN;
-        } else {
-            questConfigRepository = new QuestConfigYamlRepository(Path.of(getDataFolder().toPath() + "/quests"), getLogger(), this::langText);
-            questRepository = new QuestSqlRepository(dbAccess);
-            tables = SqlTables.LEGACY;
+        if (leftOnTheQuestFiles()) {
+            return;
         }
-        getLogger().info("Quests are read from " + (contentSource == ContentSource.ARTISAN
-                ? "the quest_groups/ of every Artisan project and the artisan_quests_* tables." : "quests/ and the msquests_* tables."));
-        ActorSqlRepository actorRepository = new ActorSqlRepository(dbAccess, tables);
-        RotationSqlRepository rotationRepository = new RotationSqlRepository(dbAccess, tables);
-        PlayerProfileRepository playerProfileRepository = new PlayerProfileSqlRepository(dbAccess, tables);
+        documentRepository = new QuestGroupDocumentRepository(
+                new ArtisanProjectFiles(artisanIntegration.getApi().getProject()));
+        QuestRepository questRepository = new ArtisanQuestSqlRepository(dbAccess);
+        KeyChangeRepository keyChangeRepository = new KeyChangeSqlRepository(dbAccess);
+        ActorSqlRepository actorRepository = new ActorSqlRepository(dbAccess);
+        RotationSqlRepository rotationRepository = new RotationSqlRepository(dbAccess);
+        PlayerProfileRepository playerProfileRepository = new PlayerProfileSqlRepository(dbAccess);
 
         QuestConfigMapper questConfigMapper = new QuestConfigMapper(questObjectiveFactory);
         QuestGroupMapper questGroupMapper = new QuestGroupMapper(questConfigMapper);
@@ -237,7 +216,7 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
         AtomicQuestExecutor atomicQuestExecutor = new AtomicLocalQuestExecutor(questRegistry);
 
         questService = new QuestService(getLogger(), questConfigRegistry, questRepository, rotationRepository, questFactory, questRegistry, questMapper);
-        questConfigService = new QuestConfigService(getLogger(), questConfigRegistry, questConfigRepository, questGroupMapper, conditionChecker, keyChangeRepository);
+        questConfigService = new QuestConfigService(getLogger(), questConfigRegistry, documentRepository, questGroupMapper, conditionChecker, keyChangeRepository);
         playerProfileService = new PlayerProfileService(getLogger(), playerProfileRepository, playerProfileRegistry, questActorRegistry);
         questDistributionService = new QuestDistributionService(conditionChecker);
         questLifecycleService = new QuestLifecycleService(eventDispatcher, questService, questFactory, questRegistry, questConfigRegistry, atomicQuestExecutor, questDistributionService, rotationRepository, this, chainRunner);
@@ -263,40 +242,21 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
     }
 
     /**
-     * First start with {@code content_source: artisan}: copies {@code msquests_*} into
-     * {@code artisan_quests_*} (once) with the uids of {@code migration/map.yaml}. Nothing writes
-     * to the old tables at this point, so no progress made before the restart is missed. Refuses
-     * to start rather than run with empty progress on a server that has some.
+     * A server whose quests were still read from {@code quests/*.yml}: this version would start
+     * with every journal empty, so it stops instead.
      *
-     * @return false when the plugin is being disabled
+     * @return true when the plugin is being disabled
      */
-    private boolean prepareArtisanStorage() {
-        LegacyDataCopier copier = new LegacyDataCopier(dbAccess.getJdbi());
-        try {
-            if (copier.isCopied()) {
-                return true;
-            }
-            MigrationMap map = MigrationMapFile.read(ContentMigration.mapFile(getDataFolder().toPath()));
-            if (map == null) {
-                if (copier.legacyQuestRows() > 0) {
-                    getLogger().severe("content_source is artisan, but the quests were never converted: run"
-                            + " /msquests migrate --confirm with content_source: legacy first. Disabling MSQuests;"
-                            + " quests/ and the msquests_* tables are untouched.");
-                    disableFor("no migration/map.yaml");
-                    return false;
-                }
-                map = MigrationMap.empty(); // a server without saved progress has nothing to copy
-            }
-            LegacyDataCopier.Result result = copier.copy(map);
-            getLogger().info("Saved progress copied into artisan_quests_*: " + result.summary());
-            result.notes().forEach(note -> getLogger().warning("Not copied: " + note));
-            return true;
-        } catch (Exception e) {
-            getLogger().log(Level.SEVERE, "Copying the saved progress into artisan_quests_* failed and was rolled back;"
-                    + " the msquests_* tables are untouched. Set content_source: legacy to run as before.", e);
-            disableFor("progress copy failed");
+    private boolean leftOnTheQuestFiles() {
+        if (!new UnconvertedProgress(dbAccess.getJdbi()).exists()) {
             return false;
         }
+        getLogger().severe("The players' progress is still in the msquests_* tables: this version no longer reads"
+                + " quests/*.yml nor those tables. Install ArtisanQuests " + LAST_VERSION_READING_QUEST_FILES
+                + ", run /artisanquests migrate --confirm, set content_source: artisan, restart once, then update."
+                + " Nothing was changed.");
+        disableFor("progress never converted");
+        return true;
     }
 
     private void disableFor(String reason) {
@@ -326,13 +286,12 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
     }
 
     /**
-     * Artisan reloaded its projects (a publish, {@code /artisan reload}). With
-     * {@code content_source: artisan} the groups are reloaded when their Documents changed;
-     * a reload of anything else leaves the quests alone.
+     * Artisan reloaded its projects (a publish, {@code /artisan reload}). The groups
+     * are reloaded when their Documents changed; a reload of anything else leaves the quests alone.
      */
     public void onArtisanProjectsReloaded() {
         if (documentRepository == null || loadedFingerprint == null) {
-            return; // legacy content, or the startup load has not happened yet
+            return; // the startup load has not happened yet
         }
         if (documentRepository.fingerprint().equals(loadedFingerprint)) {
             return;
@@ -573,11 +532,6 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
     public @Nullable String langText(String key) {
         String text = getTranslator().getRaw(key);
         return text == null || text.startsWith("Missing translation: ") ? null : text;
-    }
-
-    /** The content source this run was started with (config changes apply at the next start). */
-    public ContentSource getContentSource() {
-        return contentSource;
     }
 
     /** Null when the database pool could not be opened. */

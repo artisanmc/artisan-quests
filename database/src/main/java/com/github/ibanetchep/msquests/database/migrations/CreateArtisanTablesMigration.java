@@ -9,9 +9,9 @@ import org.jdbi.v3.core.Jdbi;
  * {@code quest_uid} (immutable) instead of {@code (group_key, quest_key)} (renamable in the
  * editor), and an objective row carries its {@code stage_key}.
  *
- * <p>The tables start empty. {@link com.github.ibanetchep.msquests.database.LegacyDataCopier}
- * fills them from {@code msquests_*} once, with the uids chosen by the content conversion, the
- * first time the plugin starts with {@code content_source: artisan}.
+ * <p>The tables start empty. {@code artisan_quests_data_copy} holds one row on a server whose
+ * {@code msquests_*} rows were copied here by a version that still read them
+ * ({@link com.github.ibanetchep.msquests.database.UnconvertedProgress}).
  */
 public class CreateArtisanTablesMigration extends Migration {
 

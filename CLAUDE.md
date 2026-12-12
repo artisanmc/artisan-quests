@@ -49,7 +49,7 @@ The platform abstraction (`MSQuestsPlatform`) decouples core logic from Bukkit. 
 - `QuestLifecycleService` — start, complete, expire quests
 - `QuestProgressService` — advance objective progress, trigger stage transitions
 - `QuestDistributionService` — assign quests to actors (player or global)
-- `QuestConfigService` — load/reload YAML quest configs
+- `QuestConfigService` — load/reload the quest groups
 - `QuestActorService`, `PlayerProfileService`, `QuestService` — CRUD via repositories
 
 **Persistence is async:** All repository methods return `CompletableFuture`. Repositories in `database/` use JDBI. `QuestRegistry.markDirty()` flags quests that need to be persisted.
@@ -74,8 +74,7 @@ There are no MSQuests action types any more. A generic action belongs in Artisan
 ## Configuration
 
 - `core/src/main/resources/config.yml` — database settings, language, actor type action hooks
-- Quest YAML configs live in `bukkit/src/main/resources/quests/` and are loaded via `QuestConfigYamlRepository`
-- With `content_source: artisan`, quests load from the `quest_group` Documents of `<project>/quest_groups/` in every Artisan project (`QuestGroupDocumentRepository`, group keys unique on the server) and progress from the `artisan_quests_*` tables, keyed by `(group key, quest key)`: a hand-written file needs no id, a key is an identifier (the name is the title), a changed key keeps its progress through `old_key`, and the `uid` of older Documents is read as a former key (`KeyChange`, applied before the groups are published); `/msquests migrate` converts (see `ARCHITECTURE.md`, *Content source*)
+- Quests load from the `quest_group` Documents of `<project>/quest_groups/` in every Artisan project (`QuestGroupDocumentRepository`, group keys unique on the server) and progress from the `artisan_quests_*` tables, keyed by `(group key, quest key)`: a hand-written file needs no id, a key is an identifier (the name is the title), a changed key keeps its progress through `old_key`, and the `uid` of older Documents is read as a former key (`KeyChange`, applied before the groups are published); a server whose progress is still in `msquests_*` is refused at start (`UnconvertedProgress`; see `ARCHITECTURE.md`, *Content source*)
 - Content changed under a quest in progress: what the actor did or passed stays theirs (objective completed once, `reached_stage`, `settleLoadedQuests`, held slots, `old_key` on an objective, `old_key: {group, key}` for a quest moved between groups); one test per kind of change in `QuestContentChangeTest`, mirrored by the editor's preview in `editor/src/sourceRows.ts`; see `ARCHITECTURE.md`, *Content changed under a quest in progress*
 - What a change does is said before it is published: `core/impact` (`ContentImpact`, one `Impact` code per kind of change, sentences in `ImpactMessages`, counts by `QuestImpactSqlSource`), wrapped by `QuestGroupChangeCheck` for Artisan's Deploy review (API 1.9.0). A new rule in *Content changed under a quest in progress* gets its code here and its test in `ContentImpactTest`. A change of key is applied once per database (`artisan_quests_key_change`, `KeyChangeSqlRepository`)
 - `/artisan import msquests:beautyquests` (Artisan API 1.7.0) converts BeautyQuests' quests and progress, code in `bukkit/.../importing/`, ledger `artisan_quests_import_map` (`ImportLedger`); see `ARCHITECTURE.md`, *Imports from other quest plugins*

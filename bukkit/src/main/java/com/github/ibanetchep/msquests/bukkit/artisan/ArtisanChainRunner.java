@@ -58,7 +58,7 @@ public final class ArtisanChainRunner implements ChainRunner {
 
     /**
      * The project the chain runs in, so its menu references resolve: the one holding the group's
-     * Document, else the module's own (a group read from {@code quests/*.yml}).
+     * Document, else the module's own.
      */
     static String projectOf(ChainContext context) {
         String source = context.group() != null ? context.group().getSourceProject() : null;

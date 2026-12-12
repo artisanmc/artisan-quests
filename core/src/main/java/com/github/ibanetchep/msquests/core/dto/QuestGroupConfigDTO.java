@@ -25,8 +25,7 @@ public record QuestGroupConfigDTO(
         DistributionConfigDTO distribution,
         // Renders one objective of the {objectives} chain binding; null: the default line.
         String objectiveLine,
-        // Only quest_group Documents carry these (null otherwise); quests/*.yml never does, so a
-        // legacy file cannot smuggle in an id the database would then key rows by.
+        // The uid an older Document carries, read as a former key; null otherwise.
         @JsonIgnore String uid,
         @JsonIgnore String resetTimezone,
         // The Artisan project the Document was read from; set by the reader of every project.
