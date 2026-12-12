@@ -74,7 +74,7 @@ const J = {
   "questHook.complete": "The quest is completed",
   addEvent: "Add an event…",
   removeEvent: "Remove this event and its actions",
-  legacySteps: "Old MSQuests format, kept as is: the server converts it on load, /msquests migrate rewrites it.",
+  legacySteps: "Old MSQuests format, kept as is: the server converts it on load.",
   hooks: "Group events",
   "hook.distribution": "Quests are handed out",
   "hook.actor_load": "A player is loaded",
@@ -179,7 +179,7 @@ const J = {
   "stats.nobodyStuck": "No quest of this group is in progress.",
   "stats.noQuestYet": "Nothing recorded for this group over the period.",
   "stats.offline": "The server must be online to compute these numbers.",
-  "stats.notComputed": "These numbers need ArtisanQuests reading its quests from Artisan (content_source: artisan).",
+  "stats.notComputed": "These numbers need the database of ArtisanQuests, which is not open.",
   "stats.day": "d"
 }, ce = {
   kindLabel: "Groupes de quêtes",
@@ -254,7 +254,7 @@ const J = {
   "questHook.complete": "La quête est terminée",
   addEvent: "Ajouter un événement…",
   removeEvent: "Retirer cet événement et ses actions",
-  legacySteps: "Ancien format MSQuests, conservé tel quel : le serveur le convertit au chargement, /msquests migrate le réécrit.",
+  legacySteps: "Ancien format MSQuests, conservé tel quel : le serveur le convertit au chargement.",
   hooks: "Événements du groupe",
   "hook.distribution": "Les quêtes sont distribuées",
   "hook.actor_load": "Un joueur est chargé",
@@ -359,7 +359,7 @@ const J = {
   "stats.nobodyStuck": "Aucune quête de ce groupe n'est en cours.",
   "stats.noQuestYet": "Rien d'enregistré pour ce groupe sur la période.",
   "stats.offline": "Le serveur doit être en ligne pour calculer ces chiffres.",
-  "stats.notComputed": "Ces chiffres demandent qu'ArtisanQuests lise ses quêtes dans Artisan (content_source: artisan).",
+  "stats.notComputed": "Ces chiffres demandent la base de données d'ArtisanQuests, qui n'est pas ouverte.",
   "stats.day": "j"
 }, Re = { en: J.kindLabel, fr: ce.kindLabel }, Wt = { en: J.collection, fr: ce.collection }, _e = Et({ en: J, fr: ce });
 function tt(e) {

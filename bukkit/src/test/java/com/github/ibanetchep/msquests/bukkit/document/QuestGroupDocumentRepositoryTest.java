@@ -1,6 +1,5 @@
 package com.github.ibanetchep.msquests.bukkit.document;
 
-import com.github.ibanetchep.msquests.bukkit.repository.QuestConfigYamlRepository;
 import com.github.ibanetchep.msquests.core.dto.QuestConfigDTO;
 import com.github.ibanetchep.msquests.core.dto.QuestGroupConfigDTO;
 import com.github.ibanetchep.msquests.core.repository.QuestConfigLoad;
@@ -496,25 +495,5 @@ class QuestGroupDocumentRepositoryTest {
         Files.writeString(guilds.resolve("quest_groups/levels.yaml"), group("G2", "Q2", ""));
 
         assertNotEquals(before, repository.fingerprint());
-    }
-
-    @Test
-    void aLegacyFileCannotCarryAUid() throws Exception {
-        Path quests = project.resolve("legacy");
-        Files.createDirectories(quests);
-        Files.writeString(quests.resolve("g.yml"), """
-                key: g
-                uid: SMUGGLED
-                name: G
-                actor_type: PLAYER
-                quests:
-                  - { key: q, uid: ALSO, stages: [] }
-                """);
-
-        QuestGroupConfigDTO group = new QuestConfigYamlRepository(quests, Logger.getAnonymousLogger())
-                .loadAllGroups().join().groups().get("g");
-
-        assertNull(group.uid());
-        assertNull(group.quests().getFirst().uid());
     }
 }

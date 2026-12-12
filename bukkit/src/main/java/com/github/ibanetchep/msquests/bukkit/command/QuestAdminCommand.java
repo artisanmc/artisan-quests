@@ -2,9 +2,6 @@ package com.github.ibanetchep.msquests.bukkit.command;
 
 import com.github.ibanetchep.msquests.bukkit.BukkitQuestsPlugin;
 import com.github.ibanetchep.msquests.bukkit.command.annotations.QuestActorType;
-import com.github.ibanetchep.msquests.bukkit.migration.ContentMigration;
-import com.github.ibanetchep.msquests.database.DbAccess;
-import com.github.ibanetchep.msquests.database.LegacyDataCopier;
 import com.github.ibanetchep.msquests.core.lang.TranslationKey;
 import com.github.ibanetchep.msquests.bukkit.text.MessageBuilder;
 import com.github.ibanetchep.msquests.core.quest.actor.Quest;
@@ -20,10 +17,6 @@ import revxrsal.commands.annotation.*;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
 
-import java.io.IOException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 
 @Command({"artisanquests", "msquests"})
@@ -31,7 +24,6 @@ import java.util.logging.Level;
 public class QuestAdminCommand {
 
     private final BukkitQuestsPlugin plugin;
-    private final AtomicBoolean migrationRunning = new AtomicBoolean();
 
     public QuestAdminCommand(BukkitQuestsPlugin plugin) {
         this.plugin = plugin;
@@ -42,13 +34,6 @@ public class QuestAdminCommand {
     public void reload(CommandSender sender) {
         plugin.loadConfig();
         plugin.getTranslator().load();
-
-        if (plugin.getGlobalConfig().contentSource() != plugin.getContentSource()) {
-            MessageBuilder.send(sender, "<yellow>content_source changed to "
-                    + plugin.getGlobalConfig().contentSource().name().toLowerCase()
-                    + ": it applies at the next restart. Reloading from "
-                    + plugin.getContentSource().name().toLowerCase() + ".</yellow>");
-        }
 
         plugin.reloadQuestContent()
                 .thenRun(() -> {
@@ -63,66 +48,8 @@ public class QuestAdminCommand {
                 });
     }
 
-    @Subcommand("migrate")
-    @Description("Converts quests/*.yml into quest_group Documents (dry run unless --confirm)")
-    public void migrate(CommandSender sender, @Switch("dry-run") boolean dryRun, @Switch("confirm") boolean confirm) {
-        if (dryRun && confirm) {
-            MessageBuilder.send(sender, "<red>Pick one: --dry-run or --confirm.</red>");
-            return;
-        }
-        if (!migrationRunning.compareAndSet(false, true)) {
-            MessageBuilder.send(sender, "<red>A migration is already running.</red>");
-            return;
-        }
-        DbAccess db = plugin.getDbAccess();
-        ContentMigration migration = new ContentMigration(plugin.getDataFolder().toPath(),
-                plugin.getArtisanIntegration().questsProject().toPath(),
-                plugin.getGlobalConfig().language(), plugin.getContentSource(),
-                db != null ? new LegacyDataCopier(db.getJdbi()) : null, plugin.getLogger(), plugin::langText);
-
-        CompletableFuture.supplyAsync(() -> {
-            try {
-                return migration.run(confirm);
-            } catch (IOException e) {
-                throw new CompletionException(e);
-            }
-        }).whenComplete((outcome, error) -> {
-            migrationRunning.set(false);
-            if (error != null) {
-                plugin.getLogger().log(Level.SEVERE, "Quest migration failed", error);
-                MessageBuilder.send(sender,
-                        "<red>Migration failed, nothing was switched. Check console for details.</red>");
-                return;
-            }
-            // Artisan serves what it read at load: the new Documents reach the editor on a reload.
-            if (outcome.confirmed() && outcome.documentsToWrite() > 0) {
-                plugin.getArtisanIntegration().getApi().getProject().reload();
-            }
-            MessageBuilder.send(sender, migrationSummary(outcome));
-        });
-    }
-
-    private static String migrationSummary(ContentMigration.Outcome outcome) {
-        StringBuilder text = new StringBuilder("<gold>Quest migration " + (outcome.confirmed() ? "done" : "(dry run)")
-                + ":</gold> " + outcome.groups() + " group(s), " + outcome.quests() + " quest(s), "
-                + outcome.documentsToWrite() + " Document(s) " + (outcome.confirmed() ? "written" : "to write") + ", "
-                + (outcome.warnings() == 0 ? "<green>no warning</green>" : "<yellow>" + outcome.warnings() + " warning(s)</yellow>")
-                + ".");
-        LegacyDataCopier.Result db = outcome.database();
-        if (db != null && db.alreadyCopied()) {
-            text.append("<newline>Saved progress: already copied into artisan_quests_*.");
-        } else if (db != null) {
-            text.append("<newline>Saved progress to copy at the switch: ").append(db.summary()).append(".");
-        }
-        text.append("<newline>Report: <white>").append(outcome.report()).append("</white>");
-        text.append(outcome.confirmed()
-                ? "<newline>Next: content_source: artisan in config.yml, then restart."
-                : "<newline>Next: /msquests migrate --confirm to write the Documents.");
-        return text.toString();
-    }
-
     @Subcommand("stats")
-    @Description("Counts the loaded groups, quests and progress, to compare before and after a migration")
+    @Description("Counts the loaded groups, quests and progress")
     public void stats(CommandSender sender) {
         int groups = plugin.getQuestConfigRegistry().getQuestGroupConfigs().size();
         int quests = plugin.getQuestConfigRegistry().getQuestGroupConfigs().values().stream()
@@ -139,8 +66,7 @@ public class QuestAdminCommand {
                 startedObjectives += (int) quest.getObjectives().stream().filter(o -> o.getProgress() > 0).count();
             }
         }
-        MessageBuilder.send(sender, "<gold>Quests (" + plugin.getContentSource().name()
-                .toLowerCase() + "):</gold> " + groups + " group(s), " + quests + " quest(s); " + actors
+        MessageBuilder.send(sender, "<gold>Quests:</gold> " + groups + " group(s), " + quests + " quest(s); " + actors
                 + " loaded actor(s) holding " + instances + " instance(s) this period, " + inProgress
                 + " in progress, " + startedObjectives + " objective(s) with progress.");
     }

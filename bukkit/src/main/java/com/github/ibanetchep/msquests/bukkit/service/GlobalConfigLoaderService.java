@@ -1,7 +1,6 @@
 package com.github.ibanetchep.msquests.bukkit.service;
 
 import com.github.ibanetchep.msquests.bukkit.BukkitQuestsPlugin;
-import com.github.ibanetchep.msquests.bukkit.config.ContentSource;
 import com.github.ibanetchep.msquests.bukkit.config.GlobalConfig;
 import com.github.ibanetchep.msquests.bukkit.config.PlaceholdersConfig;
 import com.github.ibanetchep.msquests.bukkit.config.TrackingBossBarConfig;
@@ -63,7 +62,6 @@ public class GlobalConfigLoaderService {
     public GlobalConfig load() {
         loadYamlDocument();
         String language = config.getString("language", "en_EN");
-        ContentSource contentSource = ContentSource.parse(config.getString("content_source", "legacy"));
 
         GlobalConfig.DatabaseConfig database = new GlobalConfig.DatabaseConfig(
                 config.getString("database.type", "mysql"),
@@ -90,6 +88,6 @@ public class GlobalConfigLoaderService {
 
         boolean deliverFromShulkerBoxes = config.getBoolean("deliver_item.include_shulker_boxes", true);
 
-        return new GlobalConfig(language, contentSource, database, trackingBossBarConfig, placeholdersConfig, deliverFromShulkerBoxes);
+        return new GlobalConfig(language, database, trackingBossBarConfig, placeholdersConfig, deliverFromShulkerBoxes);
     }
 }

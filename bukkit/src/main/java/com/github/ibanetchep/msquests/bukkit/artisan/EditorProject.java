@@ -12,8 +12,7 @@ import java.util.Locale;
 /**
  * The folder {@code quests}, the module's own ({@code plugins/Artisan/modules/quests/}, registered
  * with {@code ProjectRootRegistry.moduleFolder}): the editor lists it under the installed module
- * Quests, the example template seeds it once ({@link MsQuestsArtisanModule#TEMPLATE}) and
- * {@code /msquests migrate} writes the converted {@code quests/*.yml} there. Its name is the one
+ * Quests and the example template seeds it once ({@link MsQuestsArtisanModule#TEMPLATE}). Its name is the one
  * the ordinary project had before, so an existing folder becomes the module's as it is. Quest
  * groups still load from every folder.
  */

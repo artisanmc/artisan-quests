@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class LadderDocumentTest {
 
     @Test
-    void aStepsCompletedWhenSurvivesAReadAndAWrite() {
+    void aLadderStepKeepsWhatCompletesIt() {
         List<Object> completedWhen = List.of(Map.of("expression", "guild_level >= 1"));
         Map<String, Object> quest = new LinkedHashMap<>();
         quest.put("key", "level_01");
@@ -32,12 +32,5 @@ class LadderDocumentTest {
         QuestGroupConfigDTO read = QuestGroupDocumentReader.read("guild_levels", doc, "fr");
         assertEquals("LADDER", read.distribution().strategy());
         assertEquals(completedWhen, read.quests().get(0).completedWhen());
-
-        Map<String, Object> written = QuestGroupDocumentWriter.write(read, "01M5440VEJ1YN73PQM8W3Z9CM5",
-                key -> "01M5440VEJWXEXTKMBZ8PT2X7E", q -> q.stages(), "fr", null);
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> quests = (List<Map<String, Object>>) written.get("quests");
-        assertEquals(completedWhen, quests.get(0).get("completed_when"));
-        assertEquals("ladder", ((Map<?, ?>) written.get("distribution")).get("strategy"));
     }
 }

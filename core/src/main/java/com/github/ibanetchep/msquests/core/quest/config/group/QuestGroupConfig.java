@@ -109,8 +109,8 @@ public class QuestGroupConfig implements PlaceholderProvider {
 
     /**
      * The Artisan project whose {@code quest_groups/} holds this group's Document: its action
-     * chains run in that project, so their menu references resolve there. Null for a group read
-     * from {@code quests/*.yml}.
+     * chains run in that project, so their menu references resolve there. Null for a group built
+     * outside a project (tests).
      */
     public @Nullable String getSourceProject() {
         return sourceProject;

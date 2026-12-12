@@ -28,7 +28,7 @@ import java.util.concurrent.CompletableFuture;
  * A module loaded on the server is usable in any project, so a group lives wherever its author
  * put it. Texts are loaded in the {@code default_lang} of the group's own project.
  *
- * <p>Reports a failure per file, like the {@code quests/*.yml} reader, plus:
+ * <p>Reports a failure per file, plus:
  * <ul>
  *   <li>one per group key held by two projects: commands and placeholders name a group by its
  *       key alone, so it must be unique on the server. Neither copy loads, whatever the order the
