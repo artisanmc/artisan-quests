@@ -1,0 +1,144 @@
+# MSQuests - сообщения на русском (формат MiniMessage).
+# %плейсхолдеры% подставляются до разбора MiniMessage.
+file_version: 2
+
+quest_admin:
+  reload: "<green>Конфигурация, языки и квесты MSQuests перезагружены.</green>"
+  quest:
+    started: "<green>Квест начат.</green>"
+    could_not_start: "<red>Не удалось начать квест.</red>"
+    rotated: "<green>Квест заменён.</green>"
+    force_completed: "<green>Квест <white>%quest_name%</white> <gray>(%quest_key%)</gray> принудительно завершён для <white>%actor_name%</white>.</green>"
+  list:
+    page_out_of_bounds: "<red>Страницы <white>%page%</white> нет. Последняя страница: <white>%last_page%</white>.</red>"
+    body: |-
+      <gold><bold>%group_name%</bold></gold> <gray>(%group_key%) - %actor%</gray>
+      <gray>Страница %page%/%last_page%</gray>%quests%
+      <click:run_command:'/msquests actor %actor_type% %actor% list %group_key% %previous_page%'><hover:show_text:'Предыдущая страница'><yellow>« Назад</yellow></hover></click> <gray>|</gray> <click:run_command:'/msquests actor %actor_type% %actor% list %group_key% %next_page%'><hover:show_text:'Следующая страница'><yellow>Далее »</yellow></hover></click>
+    quest_template: "<newline>%quest_status_prefix%%quest_name%%quest_status_suffix% <dark_gray>%quest_key% · %quest_status% · этап %quest_stage_index%/%quest_stage_count%</dark_gray>%objectives%"
+    objective_template: "<newline>  %objective_status_prefix%%objective_name%%objective_status_suffix% <gray>%objective_progress%/%objective_target% (%objective_progress_percent%%)</gray>"
+  group:
+    distributed_quests: "<green>Начато квестов из <white>%group_name%</white> для <white>%actor_name%</white>: <white>%amount%</white>.</green>"
+
+quest:
+  command:
+    started: "<green>Квест начат: <white>%quest_name%</white>.</green>"
+    tracked: "<green>Теперь вы отслеживаете <white>%quest_name%</white>.</green>"
+    untracked: "<yellow>Вы больше не отслеживаете квест.</yellow>"
+    rotated: "<green>Ваш квест заменён новым.</green>"
+    abandoned: "<yellow>Вы отказались от <white>%quest_name%</white>.</yellow>"
+  status:
+    in_progress: "В процессе"
+    completed: "Выполнен"
+    expired: "Истёк"
+    failed: "Провален"
+  status_prefix:
+    in_progress: "<yellow>⌛ "
+    completed: "<green>✔ "
+    expired: "<gray>⌚ "
+    failed: "<red>✘ "
+  status_suffix:
+    in_progress: "</yellow>"
+    completed: "</green>"
+    expired: "</gray>"
+    failed: "</red>"
+  start:
+    result:
+      success: "<green>Квест начат.</green>"
+      invalid_actor_type: "<red>Этот квест нельзя начать для этого типа участника.</red>"
+      group_not_found: "<red>Такой группы квестов нет.</red>"
+      group_inactive: "<red>Эта группа квестов сейчас неактивна.</red>"
+      already_active: "<red>Этот квест уже в процессе.</red>"
+      already_completed: "<red>Этот квест уже выполнен.</red>"
+      max_active_reached: "<red>Достигнуто максимальное число активных квестов.</red>"
+      period_limit_reached: "<red>Достигнут лимит квестов на этот период.</red>"
+      conditions_not_met: "<red>Условия для начала этого квеста не выполнены.</red>"
+      locked: "<red>Этот квест пока недоступен.</red>"
+      cancelled_by_event: "<red>Начало этого квеста отменено.</red>"
+  rotate:
+    result:
+      success: "<green>Квест заменён новым.</green>"
+      not_rotatable: "<red>Этот квест нельзя заменить.</red>"
+      max_rotations_reached: "<red>Вы больше не можете заменять квесты.</red>"
+      quest_not_active: "<red>Заменить можно только активный квест.</red>"
+      no_alternative_available: "<red>Нет другого квеста, чтобы заменить этот.</red>"
+      group_not_found: "<red>Такой группы квестов нет.</red>"
+
+objective:
+  status:
+    pending: "Ожидает"
+    in_progress: "В процессе"
+    completed: "Выполнена"
+    failed: "Провалена"
+  status_prefix:
+    pending: "<gray>○ "
+    in_progress: "<yellow>◐ "
+    completed: "<green>✔ "
+    failed: "<red>✘ "
+  status_suffix:
+    pending: "</gray>"
+    in_progress: "</yellow>"
+    completed: "</green>"
+    failed: "</red>"
+  progress:
+    default: "%objective_progress%/%objective_target%"
+  block_break: "Добыть %material%: %amount%"
+  breed_animal: "Вывести %entity_type%: %amount%"
+  craft_item: "Создать %material%: %amount%"
+  harvest_crop: "Собрать %crop%: %amount%"
+  deliver_item: "Доставить %material%: %amount%"
+  kill_entity: "Убить %entity_type%: %amount%"
+  execute_command: "Выполнить команду %command%"
+  talk_npc: "Поговорить с %npc%"
+  fishing: "Поймать %fish_type%: %amount%"
+  placeholder: "Достичь %value%"
+  travel: "Пройти %distance% блоков"
+
+zmenu:
+  quest:
+    status:
+      available: "Доступен"
+    progress:
+      completed: "Цели выполнены!"
+
+placeholder:
+  quest: "%quest_status_prefix%%quest_name%%quest_status_suffix%"
+  stage: "%stage_name%"
+  stage_default_name: "Этап %stage_number%"
+  objective: "%objective_status_prefix%%objective_name%%objective_status_suffix% <gray>%objective_progress%/%objective_target%</gray>"
+
+player_quest:
+  started:
+    message:
+      body: "<gold>✦</gold> <white>Новый квест: <gold>%quest_name%</gold></white><newline><gray>%quest_description%</gray>%objectives%"
+      objective: "<newline> <gray>-</gray> %objective_name%"
+    title:
+      title: "<gold>Новый квест</gold>"
+      subtitle: "<white>%quest_name%</white>"
+    action_bar: "<gold>Квест начат: <white>%quest_name%</white></gold>"
+  progress:
+    action_bar: "<yellow>%quest_name%</yellow> <gray>- этап %quest_stage_index%/%quest_stage_count%</gray>"
+  complete:
+    message:
+      body: "<green>✔</green> <white>Квест выполнен: <green>%quest_name%</green></white>"
+    title:
+      title: "<green>Квест выполнен!</green>"
+      subtitle: "<white>%quest_name%</white>"
+
+global_quest:
+  started:
+    message:
+      body: "<aqua>✦</aqua> <white>Новый квест сервера: <aqua>%quest_name%</aqua></white><newline><gray>%quest_description%</gray>%objectives%"
+      objective: "<newline> <gray>-</gray> %objective_name%"
+    title:
+      title: "<aqua>Новый квест сервера</aqua>"
+      subtitle: "<white>%quest_name%</white>"
+    action_bar: "<aqua>Квест сервера начат: <white>%quest_name%</white></aqua>"
+  progress:
+    action_bar: "<aqua>%quest_name%</aqua> <gray>- этап %quest_stage_index%/%quest_stage_count%</gray>"
+  complete:
+    message:
+      body: "<green>✔</green> <white>Квест сервера выполнен: <green>%quest_name%</green></white>"
+    title:
+      title: "<green>Квест сервера выполнен!</green>"
+      subtitle: "<white>%quest_name%</white>"

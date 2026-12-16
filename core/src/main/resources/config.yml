@@ -1,5 +1,6 @@
 config_version: 5
 
+# en_EN, fr_FR, es_ES, pt_BR, de_DE, ru_RU or pl_PL (or a lang/<code>.yml of your own)
 language: en_EN
 
 database:

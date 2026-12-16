@@ -111,7 +111,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
 
     /** The example quests: raise {@link #TEMPLATE_VERSION} whenever its files change. */
     static final String TEMPLATE = "daily";
-    static final int TEMPLATE_VERSION = 1;
+    static final int TEMPLATE_VERSION = 2;
     static final String TEMPLATE_ROOT = "artisan-templates/daily";
     static final List<String> TEMPLATE_FILES = List.of("quest_groups/example_daily.yml");
 
@@ -121,7 +121,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
      * {@link #SYSTEM_VERSION} whenever one of the files changes.
      */
     static final String SYSTEM_TEMPLATE = "quests_files";
-    static final int SYSTEM_VERSION = 2;
+    static final int SYSTEM_VERSION = 3;
     static final String SYSTEM_ROOT = "artisan-templates/system";
     static final List<String> SYSTEM_FILES = List.of("menus/journal.yml");
     /** The tracked quest's HUD element, shipped only to an Artisan that has the kind ({@link #HUD_ELEMENT_API}). */
