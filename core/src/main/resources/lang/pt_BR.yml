@@ -1,0 +1,144 @@
+# MSQuests - mensagens em português do Brasil (formato MiniMessage).
+# Os %placeholders% são substituídos antes da leitura MiniMessage.
+file_version: 2
+
+quest_admin:
+  reload: "<green>Configuração, idiomas e missões do MSQuests recarregados.</green>"
+  quest:
+    started: "<green>Missão iniciada.</green>"
+    could_not_start: "<red>Não foi possível iniciar a missão.</red>"
+    rotated: "<green>Missão trocada.</green>"
+    force_completed: "<green>Missão <white>%quest_name%</white> <gray>(%quest_key%)</gray> concluída à força para <white>%actor_name%</white>.</green>"
+  list:
+    page_out_of_bounds: "<red>A página <white>%page%</white> não existe. Última página: <white>%last_page%</white>.</red>"
+    body: |-
+      <gold><bold>%group_name%</bold></gold> <gray>(%group_key%) - %actor%</gray>
+      <gray>Página %page%/%last_page%</gray>%quests%
+      <click:run_command:'/msquests actor %actor_type% %actor% list %group_key% %previous_page%'><hover:show_text:'Página anterior'><yellow>« Anterior</yellow></hover></click> <gray>|</gray> <click:run_command:'/msquests actor %actor_type% %actor% list %group_key% %next_page%'><hover:show_text:'Próxima página'><yellow>Próxima »</yellow></hover></click>
+    quest_template: "<newline>%quest_status_prefix%%quest_name%%quest_status_suffix% <dark_gray>%quest_key% · %quest_status% · etapa %quest_stage_index%/%quest_stage_count%</dark_gray>%objectives%"
+    objective_template: "<newline>  %objective_status_prefix%%objective_name%%objective_status_suffix% <gray>%objective_progress%/%objective_target% (%objective_progress_percent%%)</gray>"
+  group:
+    distributed_quests: "<green><white>%amount%</white> missão(ões) de <white>%group_name%</white> iniciada(s) para <white>%actor_name%</white>.</green>"
+
+quest:
+  command:
+    started: "<green>Missão iniciada: <white>%quest_name%</white>.</green>"
+    tracked: "<green>Agora você acompanha <white>%quest_name%</white>.</green>"
+    untracked: "<yellow>Você não acompanha mais nenhuma missão.</yellow>"
+    rotated: "<green>Sua missão foi trocada por uma nova.</green>"
+    abandoned: "<yellow>Você abandonou <white>%quest_name%</white>.</yellow>"
+  status:
+    in_progress: "Em andamento"
+    completed: "Concluída"
+    expired: "Expirada"
+    failed: "Falhou"
+  status_prefix:
+    in_progress: "<yellow>⌛ "
+    completed: "<green>✔ "
+    expired: "<gray>⌚ "
+    failed: "<red>✘ "
+  status_suffix:
+    in_progress: "</yellow>"
+    completed: "</green>"
+    expired: "</gray>"
+    failed: "</red>"
+  start:
+    result:
+      success: "<green>Missão iniciada.</green>"
+      invalid_actor_type: "<red>Esta missão não pode ser iniciada para este tipo de ator.</red>"
+      group_not_found: "<red>Este grupo de missões não existe.</red>"
+      group_inactive: "<red>Este grupo de missões não está ativo agora.</red>"
+      already_active: "<red>Esta missão já está em andamento.</red>"
+      already_completed: "<red>Esta missão já foi concluída.</red>"
+      max_active_reached: "<red>Número máximo de missões ativas atingido.</red>"
+      period_limit_reached: "<red>Limite de missões atingido para este período.</red>"
+      conditions_not_met: "<red>As condições para iniciar esta missão não foram cumpridas.</red>"
+      locked: "<red>Esta missão ainda não está disponível.</red>"
+      cancelled_by_event: "<red>O início desta missão foi cancelado.</red>"
+  rotate:
+    result:
+      success: "<green>Missão trocada por uma nova.</green>"
+      not_rotatable: "<red>Esta missão não pode ser trocada.</red>"
+      max_rotations_reached: "<red>Você não pode trocar mais missões.</red>"
+      quest_not_active: "<red>Só uma missão ativa pode ser trocada.</red>"
+      no_alternative_available: "<red>Nenhuma outra missão disponível para substituir esta.</red>"
+      group_not_found: "<red>Este grupo de missões não existe.</red>"
+
+objective:
+  status:
+    pending: "Pendente"
+    in_progress: "Em andamento"
+    completed: "Concluído"
+    failed: "Falhou"
+  status_prefix:
+    pending: "<gray>○ "
+    in_progress: "<yellow>◐ "
+    completed: "<green>✔ "
+    failed: "<red>✘ "
+  status_suffix:
+    pending: "</gray>"
+    in_progress: "</yellow>"
+    completed: "</green>"
+    failed: "</red>"
+  progress:
+    default: "%objective_progress%/%objective_target%"
+  block_break: "Minere %amount% %material%"
+  breed_animal: "Crie %amount% %entity_type%"
+  craft_item: "Fabrique %amount% %material%"
+  harvest_crop: "Colha %amount% %crop%"
+  deliver_item: "Entregue %amount% %material%"
+  kill_entity: "Mate %amount% %entity_type%"
+  execute_command: "Execute o comando %command%"
+  talk_npc: "Fale com %npc%"
+  fishing: "Pesque %amount% %fish_type%"
+  placeholder: "Alcance %value%"
+  travel: "Percorra %distance% blocos"
+
+zmenu:
+  quest:
+    status:
+      available: "Disponível"
+    progress:
+      completed: "Objetivos concluídos!"
+
+placeholder:
+  quest: "%quest_status_prefix%%quest_name%%quest_status_suffix%"
+  stage: "%stage_name%"
+  stage_default_name: "Etapa %stage_number%"
+  objective: "%objective_status_prefix%%objective_name%%objective_status_suffix% <gray>%objective_progress%/%objective_target%</gray>"
+
+player_quest:
+  started:
+    message:
+      body: "<gold>✦</gold> <white>Nova missão: <gold>%quest_name%</gold></white><newline><gray>%quest_description%</gray>%objectives%"
+      objective: "<newline> <gray>-</gray> %objective_name%"
+    title:
+      title: "<gold>Nova missão</gold>"
+      subtitle: "<white>%quest_name%</white>"
+    action_bar: "<gold>Missão iniciada: <white>%quest_name%</white></gold>"
+  progress:
+    action_bar: "<yellow>%quest_name%</yellow> <gray>- etapa %quest_stage_index%/%quest_stage_count%</gray>"
+  complete:
+    message:
+      body: "<green>✔</green> <white>Missão concluída: <green>%quest_name%</green></white>"
+    title:
+      title: "<green>Missão concluída!</green>"
+      subtitle: "<white>%quest_name%</white>"
+
+global_quest:
+  started:
+    message:
+      body: "<aqua>✦</aqua> <white>Nova missão do servidor: <aqua>%quest_name%</aqua></white><newline><gray>%quest_description%</gray>%objectives%"
+      objective: "<newline> <gray>-</gray> %objective_name%"
+    title:
+      title: "<aqua>Nova missão do servidor</aqua>"
+      subtitle: "<white>%quest_name%</white>"
+    action_bar: "<aqua>Missão do servidor iniciada: <white>%quest_name%</white></aqua>"
+  progress:
+    action_bar: "<aqua>%quest_name%</aqua> <gray>- etapa %quest_stage_index%/%quest_stage_count%</gray>"
+  complete:
+    message:
+      body: "<green>✔</green> <white>Missão do servidor concluída: <green>%quest_name%</green></white>"
+    title:
+      title: "<green>Missão do servidor concluída!</green>"
+      subtitle: "<white>%quest_name%</white>"
