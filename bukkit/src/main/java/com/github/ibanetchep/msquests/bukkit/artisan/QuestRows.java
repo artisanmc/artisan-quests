@@ -69,8 +69,8 @@ public final class QuestRows {
                                                Translator translator) {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("key", group.getKey());
-        row.put("name", nullToEmpty(group.getName()));
-        row.put("description", nullToEmpty(group.getDescription()));
+        row.put("name", nullToEmpty(group.getName(translator)));
+        row.put("description", nullToEmpty(group.getDescription(translator)));
         row.put("actor_type", nullToEmpty(group.getActorType()));
         row.put("max_active", group.getMaxActive());
         row.put("max_per_period", group.getMaxPerPeriod() != null ? group.getMaxPerPeriod() : 0);
@@ -146,14 +146,14 @@ public final class QuestRows {
         row.put("id", group.getKey() + ":" + questKey);
         row.put("group", group.getKey());
         row.put("key", questKey);
-        row.put("name", nullToEmpty(config.getName()));
-        row.put("description", nullToEmpty(config.getDescription()));
+        row.put("name", nullToEmpty(config.getName(translator)));
+        row.put("description", nullToEmpty(config.getDescription(translator)));
         row.put("duration", config.getDuration());
 
         String tier = nullToEmpty(config.getTier());
         QuestTierConfig tierConfig = tier.isEmpty() ? null : group.getTier(tier);
         row.put("tier", tier);
-        row.put("tier_name", tierConfig != null ? nullToEmpty(tierConfig.getName()) : "");
+        row.put("tier_name", tierConfig != null ? nullToEmpty(tierConfig.getName(translator)) : "");
 
         // Status of the player's CURRENT attempt, in the domain's own vocabulary
         // (`QuestStatus`) plus NOT_STARTED for "no attempt". Deliberately not merged with
@@ -214,7 +214,7 @@ public final class QuestRows {
 
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("key", stageConfig.getKey());
-            row.put("name", QuestStage.displayName(stageConfig.getName(), index + 1, translator));
+            row.put("name", QuestStage.displayName(stageConfig.getName(translator), index + 1, translator));
             row.put("flow", stageConfig.getFlow().name());
             row.put("index", index++);
             row.put("completed", stage != null && stage.isCompleted());
@@ -245,8 +245,8 @@ public final class QuestRows {
         row.put("id", quest.getId().toString());
         row.put("quest_key", config.getKey());
         row.put("group", group != null ? group.getKey() : "");
-        row.put("name", nullToEmpty(config.getName()));
-        row.put("description", nullToEmpty(config.getDescription()));
+        row.put("name", nullToEmpty(config.getName(translator)));
+        row.put("description", nullToEmpty(config.getDescription(translator)));
         row.put("status_key", quest.getStatus().name());
         row.put("status", translator.getRaw(quest.getStatus()));
         row.put("tracked", trackedQuestId != null && trackedQuestId.equals(quest.getId()));

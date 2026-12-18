@@ -53,8 +53,12 @@ final class QuestNpcs {
      * @param npc    one NPC, or null for every NPC
      */
     List<Map<String, Object>> rows(UUID playerId, @Nullable Player player, @Nullable String npc) {
+        return rows(playerId, player, npc, player);
+    }
+
+    List<Map<String, Object>> rows(UUID playerId, @Nullable Player player, @Nullable String npc, @Nullable Player viewer) {
         PlayerProfile profile = plugin.getPlayerProfileRegistry().getPlayerProfile(playerId);
-        Translator translator = plugin.getTranslator();
+        Translator translator = plugin.getTranslator().forViewer(viewer);
         List<Map<String, Object>> rows = new ArrayList<>();
 
         List<Quest> quests = plugin.getQuestActorRegistry().getActors().values().stream()
@@ -84,7 +88,7 @@ final class QuestNpcs {
                 if (actor == null) break; // no guild, not loaded yet: this group offers nothing
                 if (!plugin.getQuestDistributionService()
                         .canStartQuest(actor, config, group.getDistributionStrategy(), profile).isSuccess()) continue;
-                rows.add(offerRow(group, config, giver));
+                rows.add(offerRow(group, config, giver, translator));
             }
         }
         return rows;
@@ -144,7 +148,7 @@ final class QuestNpcs {
         String groupKey = group != null ? group.getKey() : "";
         String conversation = ready ? bound.getConversation() : bound.getMissingConversation();
 
-        Map<String, Object> row = base(OBJECTIVE, groupKey, quest.getQuestConfig(), bound.getNpc());
+        Map<String, Object> row = base(OBJECTIVE, groupKey, quest.getQuestConfig(), bound.getNpc(), translator);
         row.put("id", groupKey + ":" + quest.getQuestConfig().getKey() + ":" + objective.getObjectiveConfig().getKey());
         row.put("objective", objective.getObjectiveConfig().getKey());
         row.put("objective_type", objective.getObjectiveConfig().getType());
@@ -159,8 +163,8 @@ final class QuestNpcs {
         return row;
     }
 
-    static Map<String, Object> offerRow(QuestGroupConfig group, QuestConfig config, QuestGiver giver) {
-        Map<String, Object> row = base(OFFER, group.getKey(), config, giver.npc());
+    static Map<String, Object> offerRow(QuestGroupConfig group, QuestConfig config, QuestGiver giver, Translator translator) {
+        Map<String, Object> row = base(OFFER, group.getKey(), config, giver.npc(), translator);
         row.put("id", group.getKey() + ":" + config.getKey());
         row.put("objective", "");
         row.put("objective_type", "");
@@ -173,14 +177,14 @@ final class QuestNpcs {
         return row;
     }
 
-    private static Map<String, Object> base(String kind, String group, QuestConfig config, @Nullable String npc) {
+    private static Map<String, Object> base(String kind, String group, QuestConfig config, @Nullable String npc, Translator translator) {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("id", "");
         row.put("kind", kind);
         row.put("npc", npc != null ? npc : "");
         row.put("group", group);
         row.put("quest", config.getKey());
-        row.put("quest_name", config.getName() != null ? config.getName() : "");
+        row.put("quest_name", java.util.Objects.toString(config.getName(translator), ""));
         return row;
     }
 }

@@ -1,6 +1,7 @@
 package com.github.ibanetchep.msquests.core.quest.config;
 
-public class QuestTierConfig {
+
+public class QuestTierConfig extends NamedQuestConfig {
 
     private final String key;
     private final String name;

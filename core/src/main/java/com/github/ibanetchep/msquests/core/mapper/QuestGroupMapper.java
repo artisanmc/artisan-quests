@@ -39,7 +39,7 @@ public class QuestGroupMapper {
         if (!entity.getTiers().isEmpty()) {
             tierDtos = new HashMap<>();
             for (Map.Entry<String, QuestTierConfig> entry : entity.getTiers().entrySet()) {
-                tierDtos.put(entry.getKey(), new QuestTierConfigDTO(entry.getValue().getName()));
+                tierDtos.put(entry.getKey(), new QuestTierConfigDTO(entry.getValue().getName(), entry.getValue().getTexts()));
             }
         }
 
@@ -81,7 +81,7 @@ public class QuestGroupMapper {
                 QuestGroupConfig.DEFAULT_OBJECTIVE_LINE.equals(entity.getObjectiveLine()) ? null : entity.getObjectiveLine(),
                 entity.getUid(),
                 entity.getUid() != null || entity.getSourceProject() != null ? entity.getResetZone().getId() : null,
-                entity.getSourceProject()
+                entity.getSourceProject(), entity.getTexts()
         );
     }
 
@@ -103,7 +103,9 @@ public class QuestGroupMapper {
         if (dto.tiers() != null) {
             tiers = new HashMap<>();
             for (Map.Entry<String, QuestTierConfigDTO> entry : dto.tiers().entrySet()) {
-                tiers.put(entry.getKey(), new QuestTierConfig(entry.getKey(), entry.getValue().name()));
+                QuestTierConfig tier = new QuestTierConfig(entry.getKey(), entry.getValue().name());
+                tier.setTexts(entry.getValue().texts());
+                tiers.put(entry.getKey(), tier);
             }
         }
 
@@ -145,6 +147,7 @@ public class QuestGroupMapper {
                 .resetZone(dto.resetTimezone() != null ? ZoneId.of(dto.resetTimezone()) : null)
                 .build();
 
+        questGroupConfig.setTexts(dto.texts());
         for (QuestConfigDTO questConfigDTO : dto.quests()) {
             QuestConfig questConfig = questConfigMapper.toEntity(questConfigDTO);
             questGroupConfig.addQuest(questConfig);

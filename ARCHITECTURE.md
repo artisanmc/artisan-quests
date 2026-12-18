@@ -659,10 +659,12 @@ where starting would show every player an empty journal.
 
 The group key is the file name and a quest is identified by its key in the group: a file
 written by hand needs nothing else (see *Identity and key changes* below).
-`QuestGroupDocumentReader` produces a `QuestGroupConfigDTO` (`ltext`
+`QuestGroupDocumentReader` produces a `QuestGroupConfigDTO` with `ltext`
 texts read by Artisan's rule (`ProjectContentApi.text`, through `DocumentTexts`: plain, `{i18n:key}`
-of the project's lang files, or per language) in the manifest's `source_lang`, `duration` as `24h`/`90m`, cron with
-`reset.timezone`) and rejects the whole file on an error, with the path of the faulty value first:
+of the project's lang files, or per language). The DTOs keep the source strings for offline use
+and a `QuestTexts` resolver for translated fields. Rendering uses the viewer's Artisan language,
+with the project's `source_lang` as fallback. The reader parses `duration` as `24h`/`90m`, cron with
+`reset.timezone` and rejects the whole file on an error, with the path of the faulty value first:
 a `uid` already taken (server-wide), an `old_key` that is still a key, repeated objective key in a
 quest, etc. A group key is unique on the server, since commands and placeholders
 name a group by its key alone: two projects carrying `daily.yaml` are reported with both

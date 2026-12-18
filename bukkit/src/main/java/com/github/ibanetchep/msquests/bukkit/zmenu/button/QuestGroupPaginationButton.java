@@ -82,6 +82,7 @@ public class QuestGroupPaginationButton extends PaginateButton {
                     .toList();
         }
 
+        var translator = plugin.getTranslator().forViewer(player);
         slotPlaceholders.clear();
         completedSlots.clear();
         this.paginate(quests, inventoryEngine, (slot, questConfig) -> {
@@ -93,8 +94,8 @@ public class QuestGroupPaginationButton extends PaginateButton {
             boolean isCompleted = attempt != null && !isActive;
 
             Placeholders placeholders = new Placeholders();
-            placeholders.register("quest_name", questConfig.getName());
-            placeholders.register("quest_description", questConfig.getDescription());
+            placeholders.register("quest_name", questConfig.getName(translator));
+            placeholders.register("quest_description", questConfig.getDescription(translator));
             placeholders.register("quest_key", questKey);
             placeholders.register("quest_status", getQuestStatus(actorGroup, questConfig));
             placeholders.register("quest_status_key", getQuestStatusKey(actorGroup, questConfig));
@@ -103,7 +104,7 @@ public class QuestGroupPaginationButton extends PaginateButton {
                 placeholders.register("quest_tier", questConfig.getTier());
                 QuestTierConfig tierConfig = groupConfig.getTier(questConfig.getTier());
                 if (tierConfig != null) {
-                    placeholders.register("quest_tier_name", tierConfig.getName());
+                    placeholders.register("quest_tier_name", tierConfig.getName(translator));
                 }
             }
 

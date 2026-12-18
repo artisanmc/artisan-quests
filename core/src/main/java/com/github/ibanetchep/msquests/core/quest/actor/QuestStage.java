@@ -101,7 +101,7 @@ public class QuestStage implements PlaceholderProvider {
 
     /** The stage's name as a player reads it: its own, or "Stage 2" when the quest gives it none. */
     public String getDisplayName(Translator translator) {
-        return displayName(stageConfig.getName(), quest.getStagesList().indexOf(this) + 1, translator);
+        return displayName(stageConfig.getName(translator), quest.getStagesList().indexOf(this) + 1, translator);
     }
 
     /** A stage's own name, or the default one of its place in the quest ({@code number} from 1). */

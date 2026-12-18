@@ -10,7 +10,6 @@ import net.artisanmc.modules.api.action.ModuleActionsApi;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -44,13 +43,12 @@ public final class ArtisanChainRunner implements ChainRunner {
     }
 
     private void runForMembers(ActionChain chain, ChainContext context) {
-        Map<String, Object> args = context.args(plugin.getTranslator());
         Quest quest = context.quest();
         String project = projectOf(context);
         for (PlayerProfile profile : context.actor().getProfiles()) {
             Player player = Bukkit.getPlayer(profile.getId());
             if (player == null) continue;
-            Map<String, Object> playerArgs = new LinkedHashMap<>(args);
+            Map<String, Object> playerArgs = context.args(plugin.getTranslator().forViewer(player));
             playerArgs.put("tracked", quest != null && quest.getId().equals(profile.getTrackedQuestId()));
             actions.run(player, chain.steps(), playerArgs, project);
         }

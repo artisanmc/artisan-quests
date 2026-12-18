@@ -21,6 +21,15 @@ import com.github.ibanetchep.msquests.core.quest.config.QuestConfig;
 import com.github.ibanetchep.msquests.core.quest.config.group.QuestGroupConfig;
 import com.github.ibanetchep.msquests.core.quest.objective.QuestObjectiveHandler;
 import com.github.ibanetchep.msquests.core.quest.objective.QuestObjectiveStatus;
+import com.github.ibanetchep.msquests.bukkit.document.ProjectFiles;
+import com.github.ibanetchep.msquests.bukkit.document.QuestGroupDocumentRepository;
+import com.github.ibanetchep.msquests.bukkit.lang.BukkitTranslator;
+import com.github.ibanetchep.msquests.core.quest.config.action.ChainContext;
+import net.artisanmc.modules.api.translation.TranslationsApi;
+import org.bukkit.entity.Player;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Files;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
@@ -35,6 +44,7 @@ import java.util.UUID;
 import static com.github.ibanetchep.msquests.bukkit.artisan.ArtisanFixtures.TRANSLATOR;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * The vectors of {@code testdata/sources/}: a quest group as the editor writes it, and the
@@ -48,6 +58,75 @@ class QuestSourceVectorsTest {
 
     private static final File VECTORS = new File("../testdata/sources");
     private static final ObjectMapper JSON = new ObjectMapper();
+
+    @Test
+    void oneLoadedQuestRendersForEachViewer(@TempDir java.nio.file.Path project) throws Exception {
+        Files.writeString(project.resolve("manifest.yaml"), "schema: manifest/v1\nsource_lang: fr\n");
+        Files.createDirectory(project.resolve("quest_groups"));
+        Files.writeString(project.resolve("quest_groups/routes.yml"), """
+                schema: quest_group/v1
+                actor_type: player
+                title: {en: Routes, fr: Chemins}
+                description: {fr: Exploration}
+                objective_line: {fr: "But : {objective_name}", en: "Goal: {objective_name}"}
+                tiers:
+                  easy: {title: {fr: Facile, en: Easy}}
+                quests:
+                  - key: walk
+                    title: "{i18n:walk}"
+                    description: {fr: Voyage, en: Journey}
+                    tier: easy
+                    stages:
+                      - key: start
+                        title: {fr: Départ, en: Start}
+                        objectives:
+                          - key: travel
+                            type: travel
+                            distance: 10
+                            title: {fr: "Marcher %distance%", en: "Walk %distance%"}
+                """);
+        DocumentTexts texts = (id, value, language) -> {
+            assertEquals("roads", id);
+            if ("{i18n:walk}".equals(value)) return switch (language) {
+                case "fr" -> "Promenade";
+                case "en" -> "Stroll";
+                default -> null;
+            };
+            return value instanceof Map<?, ?> map ? (String) map.get(language) : value.toString();
+        };
+        var load = new QuestGroupDocumentRepository(ProjectFiles.directory("roads", project), texts)
+                .loadAllGroups().join();
+        assertEquals(List.of(), load.failures());
+        QuestObjectiveFactory factory = objectiveFactory();
+        QuestGroupConfig group = new QuestGroupMapper(new QuestConfigMapper(factory)).toEntity(load.groups().get("routes"));
+        QuestConfig config = group.getOrderedQuests().getFirst();
+        Quest quest = new QuestFactory(factory).createQuest(config,
+                new ArtisanFixtures.TestActor(UUID.randomUUID(), "Steve", "player"));
+        TranslationsApi languages = mock(TranslationsApi.class);
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        when(languages.langOf(alice)).thenReturn("en", "de");
+        when(languages.langOf(bob)).thenReturn("fr");
+        BukkitTranslator translator = new BukkitTranslator(project.toFile(), "en", ignored -> null,
+                java.util.logging.Logger.getAnonymousLogger(), null, languages);
+        var english = translator.forViewer(alice);
+        var french = translator.forViewer(bob);
+        assertEquals("Routes", QuestRows.groupRow(group, null, english).get("name"));
+        assertEquals("Exploration", group.getDescription(english));
+        assertEquals("Easy", QuestRows.questRow(group, config, null, english).get("tier_name"));
+        assertEquals("Facile", config.getPlaceholders(french).get("quest_tier_name"));
+        assertEquals("Stroll", QuestRows.activeRow(quest, null, english).get("name"));
+        assertEquals("Promenade", QuestRows.activeRow(quest, null, french).get("name"));
+        assertEquals("Journey", quest.getPlaceholders(english).get("quest_description"));
+        assertEquals("Départ", QuestRows.activeRow(quest, null, french).get("stage_name"));
+        assertEquals("Goal: Walk 10", ChainContext.of(quest).args(english).get("objectives"));
+        assertEquals("But : Marcher 10", ChainContext.of(quest).args(french).get("objectives"));
+
+        var missing = translator.forViewer(alice);
+        assertEquals("Chemins", group.getName(missing));
+        assertEquals("Promenade", config.getName(missing));
+        assertEquals("Stroll", config.getName(english));
+    }
 
     @TestFactory
     List<DynamicTest> rowsMatchTheSharedVectors() throws Exception {

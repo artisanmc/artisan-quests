@@ -1,5 +1,7 @@
 package com.github.ibanetchep.msquests.core.dto;
 
+import com.github.ibanetchep.msquests.core.lang.QuestTexts;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.Instant;
@@ -29,7 +31,8 @@ public record QuestGroupConfigDTO(
         @JsonIgnore String uid,
         @JsonIgnore String resetTimezone,
         // The Artisan project the Document was read from; set by the reader of every project.
-        @JsonIgnore String sourceProject
+        @JsonIgnore String sourceProject,
+        @JsonIgnore QuestTexts texts
 ) {
     public QuestGroupConfigDTO(String key, String name, String description, List<QuestConfigDTO> quests,
                                Integer maxActive, Integer maxPerPeriod, String resetCron, Instant startAt,
@@ -37,14 +40,14 @@ public record QuestGroupConfigDTO(
                                Map<String, QuestTierConfigDTO> tiers, Map<String, Integer> tierDistribution,
                                Boolean rotatable, Integer maxRotationsPerPeriod, DistributionConfigDTO distribution) {
         this(key, name, description, quests, maxActive, maxPerPeriod, resetCron, startAt, endAt, actorType,
-                actions, tiers, tierDistribution, rotatable, maxRotationsPerPeriod, distribution, null, null, null, null);
+                actions, tiers, tierDistribution, rotatable, maxRotationsPerPeriod, distribution, null, null, null, null, null);
     }
 
     /** This group as read from {@code project}. */
     public QuestGroupConfigDTO withSourceProject(String project) {
         return new QuestGroupConfigDTO(key, name, description, quests, maxActive, maxPerPeriod, resetCron, startAt,
                 endAt, actorType, actions, tiers, tierDistribution, rotatable, maxRotationsPerPeriod, distribution,
-                objectiveLine, uid, resetTimezone, project);
+                objectiveLine, uid, resetTimezone, project, texts);
     }
 
     public QuestGroupConfigDTO {
