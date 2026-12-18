@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.Locale;
 
 /**
- * The folder {@code quests}, the module's own ({@code plugins/Artisan/modules/quests/}, registered
+ * The folder {@code quests}, the module's own ({@code plugins/Artisan/modules/installed/quests/}, registered
  * with {@code ProjectRootRegistry.moduleFolder}): the editor lists it under the installed module
  * Quests and the example template seeds it once ({@link MsQuestsArtisanModule#TEMPLATE}). Its name is the one
  * the ordinary project had before, so an existing folder becomes the module's as it is. Quest
@@ -26,11 +26,11 @@ public final class EditorProject {
     }
 
     /**
-     * {@code <Artisan's data folder>/modules/quests}, where {@code moduleFolder} puts it: the path
+     * {@code <Artisan's data folder>/modules/installed/quests}, where {@code moduleFolder} puts it: the path
      * used until the module registered its folder, and to decide whether one already exists.
      */
     public static File directory(File artisanDataFolder) {
-        return new File(new File(artisanDataFolder, "modules"), PROJECT_ID);
+        return new File(new File(new File(artisanDataFolder, "modules"), "installed"), PROJECT_ID);
     }
 
     /**

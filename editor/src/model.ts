@@ -17,7 +17,7 @@ import { newTextKey, textWire } from "@artisan/editor-sdk";
 
 export const KIND = "quest_group";
 export const DIR = "quest_groups";
-/** The module's folder (`plugins/Artisan/modules/quests/`, `EditorProject` on the server). */
+/** The module's folder (`plugins/Artisan/modules/installed/quests/`, `EditorProject` on the server). */
 export const QUESTS_FOLDER = "quests";
 export const SCHEMA = "quest_group/v1";
 

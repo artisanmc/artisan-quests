@@ -321,7 +321,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     }
 
     /**
-     * {@code plugins/Artisan/modules/quests/}, the module's own folder: the editor lists it under
+     * {@code plugins/Artisan/modules/installed/quests/}, the module's own folder: the editor lists it under
      * the installed module, not among the admin's own. Before the template, which seeds it. The
      * ordinary project {@code quests} of earlier versions is that folder already; a former
      * {@code plugins/MSQuests/editor/} holding quest groups moves there once.
