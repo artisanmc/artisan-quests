@@ -1,6 +1,7 @@
 package com.github.ibanetchep.msquests.bukkit.document;
 
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * How a group's texts are read in a language: Artisan's rule for a Document's text
@@ -17,4 +18,9 @@ public interface DocumentTexts {
         Object text = byLang.containsKey(lang) ? byLang.get(lang) : byLang.values().stream().findFirst().orElse(null);
         return text == null ? "" : String.valueOf(text);
     };
+
+    /** A Document's texts in {@code lang}, read {@link #AS_WRITTEN}. */
+    static Function<Object, String> asWritten(String lang) {
+        return value -> AS_WRITTEN.read("", value, lang);
+    }
 }

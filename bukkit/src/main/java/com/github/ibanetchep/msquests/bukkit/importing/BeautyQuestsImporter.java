@@ -3,6 +3,7 @@ package com.github.ibanetchep.msquests.bukkit.importing;
 import com.github.ibanetchep.msquests.bukkit.BukkitQuestsPlugin;
 import com.github.ibanetchep.msquests.bukkit.artisan.EditorProject;
 import com.github.ibanetchep.msquests.bukkit.document.DocumentException;
+import com.github.ibanetchep.msquests.bukkit.document.DocumentTexts;
 import com.github.ibanetchep.msquests.bukkit.document.DocumentYaml;
 import com.github.ibanetchep.msquests.bukkit.document.QuestGroupDocumentReader;
 import com.github.ibanetchep.msquests.bukkit.document.QuestGroupDocumentRepository;
@@ -109,9 +110,8 @@ public final class BeautyQuestsImporter implements Importer {
         BeautyQuestsContent.Result content = new BeautyQuestsContent(lang, items(), names()).convert(sources);
         for (Map.Entry<String, Map<String, Object>> doc : content.documents().entrySet()) {
             try {
-                // As the quest reload does: the group read, then each objective's params checked
-                // against its type and built.
-                var group = QuestGroupDocumentReader.read(doc.getKey(), doc.getValue(), lang);
+                // As the quest reload does: the group read, each objective checked against its type and built.
+                var group = QuestGroupDocumentReader.read(doc.getKey(), doc.getValue(), DocumentTexts.asWritten(lang));
                 for (var quest : group.quests()) {
                     for (var stage : quest.stages()) {
                         for (var objective : stage.objectives()) plugin.getObjectiveTypeRegistry().createConfig(objective);

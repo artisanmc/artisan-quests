@@ -21,7 +21,6 @@ import com.github.ibanetchep.msquests.core.quest.config.condition.ConditionCheck
 import com.github.ibanetchep.msquests.bukkit.artisan.ArtisanIntegration;
 import com.github.ibanetchep.msquests.bukkit.artisan.ArtisanProjectFiles;
 import net.artisanmc.modules.api.item.ItemStackApi;
-import net.artisanmc.modules.api.project.ProjectContentApi;
 import com.github.ibanetchep.msquests.bukkit.artisan.EditorProject;
 import com.github.ibanetchep.msquests.bukkit.document.QuestGroupDocumentRepository;
 import com.github.ibanetchep.msquests.bukkit.zmenu.ZMenuIntegration;
@@ -203,8 +202,8 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
         if (leftOnTheQuestFiles()) {
             return;
         }
-        ProjectContentApi projectContent = artisanIntegration.getApi().getProject();
-        documentRepository = new QuestGroupDocumentRepository(new ArtisanProjectFiles(projectContent), projectContent::text);
+        documentRepository = new QuestGroupDocumentRepository(
+                new ArtisanProjectFiles(artisanIntegration.getApi().getProject()), artisanIntegration.getApi().getProject()::text);
         QuestRepository questRepository = new ArtisanQuestSqlRepository(dbAccess);
         KeyChangeRepository keyChangeRepository = new KeyChangeSqlRepository(dbAccess);
         ActorSqlRepository actorRepository = new ActorSqlRepository(dbAccess);

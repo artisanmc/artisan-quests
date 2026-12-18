@@ -1,6 +1,7 @@
 package com.github.ibanetchep.msquests.bukkit.artisan;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.ibanetchep.msquests.bukkit.document.DocumentTexts;
 import com.github.ibanetchep.msquests.bukkit.document.QuestGroupDocumentReader;
 import com.github.ibanetchep.msquests.bukkit.quest.objective.blockbreak.BlockBreakObjective;
 import com.github.ibanetchep.msquests.bukkit.quest.objective.blockbreak.BlockBreakObjectiveConfig;
@@ -119,7 +120,7 @@ class QuestSourceVectorsTest {
         Map<String, Object> doc = new LinkedHashMap<>(document);
         String key = (String) doc.remove("id");
         return new QuestGroupMapper(new QuestConfigMapper(objectives))
-                .toEntity(QuestGroupDocumentReader.read(key, doc, lang));
+                .toEntity(QuestGroupDocumentReader.read(key, doc, DocumentTexts.asWritten(lang)));
     }
 
     /** Rows as the WebSocket carries them: JSON numbers and lists, as the vector holds them. */

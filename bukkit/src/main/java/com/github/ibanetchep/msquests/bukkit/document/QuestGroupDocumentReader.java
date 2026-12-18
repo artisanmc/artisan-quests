@@ -66,18 +66,7 @@ public final class QuestGroupDocumentReader {
     private QuestGroupDocumentReader() {
     }
 
-    /**
-     * @param groupKey the Document id
-     * @param lang     language the texts are loaded in, read as written (no lang files)
-     */
-    public static QuestGroupConfigDTO read(String groupKey, Map<String, Object> doc, String lang) {
-        return read(groupKey, doc, value -> DocumentTexts.AS_WRITTEN.read("", value, lang));
-    }
-
-    /**
-     * @param groupKey the Document id
-     * @param texts    a text of the Document in the language the group is loaded in
-     */
+    /** {@code groupKey}: the Document id; {@code texts}: a text of it in the language the group is loaded in. */
     public static QuestGroupConfigDTO read(String groupKey, Map<String, Object> doc, Function<Object, String> texts) {
         Object schema = doc.get("schema");
         if (!SCHEMA.equals(schema)) {
