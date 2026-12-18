@@ -18,7 +18,7 @@ class EditorProjectTest {
     void theFolderIsInArtisansModulesRoot() {
         File artisan = dataFolder.resolve("Artisan").toFile();
 
-        assertEquals(dataFolder.resolve("Artisan/modules/quests").toFile(), EditorProject.directory(artisan));
+        assertEquals(dataFolder.resolve("Artisan/modules/installed/quests").toFile(), EditorProject.directory(artisan));
     }
 
     @Test

@@ -165,7 +165,7 @@ is registered and declares:
   `bukkit/src/main/resources/artisan-templates/daily/`): an `example_daily` group of three
   daily quests, which the editor offers to copy into any project (**+ → From
   a module…**). On first start, Artisan copies it once into the `quests` module folder
-  (`plugins/Artisan/modules/quests/`, `EditorProject`); if deleted, it does not come back.
+  (`plugins/Artisan/modules/installed/quests/`, `EditorProject`); if deleted, it does not come back.
   Bump `TEMPLATE_VERSION` on every change to these files: the editor then offers the
   update to unmodified copies;
 - **the module folder** `quests` (`api.getProjectRoots().moduleFolder`):
