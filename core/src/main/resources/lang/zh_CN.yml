@@ -1,0 +1,167 @@
+# MSQuests - Simplified Chinese messages (MiniMessage format).
+# %placeholders% are replaced before MiniMessage parsing.
+file_version: 2
+
+quest_admin:
+  # /msquests reload (no placeholders)
+  reload: '<green>MSQuests 配置、语言和任务已重载。</green>'
+  quest:
+    # Not referenced by code yet (no placeholders guaranteed)
+    started: '<green>任务已开始。</green>'
+    could_not_start: '<red>无法开始该任务。</red>'
+    rotated: '<green>任务已轮换。</green>'
+    # Quest placeholders: %quest_name%, %quest_key%, %quest_id%, %actor_name%, %quest_actor_type%...
+    force_completed: '<green>已为 <white>%actor_name%</white> 强制完成任务 <white>%quest_name%</white> <gray>(%quest_key%)</gray>。</green>'
+  list:
+    # %page%, %last_page%
+    page_out_of_bounds: '<red>第 <white>%page%</white> 页不存在。最后一页：<white>%last_page%</white>。</red>'
+    # %quests%, %group_key%, %group_name%, %group_description%, %page%, %next_page%,
+    # %previous_page%, %last_page%, %actor_type%, %actor%
+    body: |-
+      <gold><bold>%group_name%</bold></gold> <gray>(%group_key%) - %actor%</gray>
+      <gray>第 %page%/%last_page% 页</gray>%quests%
+      <click:run_command:'/msquests actor %actor_type% %actor% list %group_key% %previous_page%'><hover:show_text:'上一页'><yellow>« 上一页</yellow></hover></click> <gray>|</gray> <click:run_command:'/msquests actor %actor_type% %actor% list %group_key% %next_page%'><hover:show_text:'下一页'><yellow>下一页 »</yellow></hover></click>
+    # Quest placeholders + %objectives%
+    quest_template: '<newline>%quest_status_prefix%%quest_name%%quest_status_suffix% <dark_gray>%quest_key% · %quest_status% · 阶段 %quest_stage_index%/%quest_stage_count%</dark_gray>%objectives%'
+    # Objective placeholders
+    objective_template: '<newline>  %objective_status_prefix%%objective_name%%objective_status_suffix% <gray>%objective_progress%/%objective_target% (%objective_progress_percent%%)</gray>'
+  group:
+    # Group placeholders + %actor_name%, %actor_id%, %amount%
+    distributed_quests: '<green>已为 <white>%actor_name%</white> 开始 <white>%group_name%</white> 中的 <white>%amount%</white> 个任务。</green>'
+
+quest:
+  command:
+    # Quest placeholders
+    started: '<green>任务已开始：<white>%quest_name%</white>。</green>'
+    tracked: '<green>你正在追踪 <white>%quest_name%</white>。</green>'
+    untracked: '<yellow>你不再追踪任何任务。</yellow>'
+    # Not referenced by code yet (no placeholders guaranteed)
+    rotated: '<green>你的任务已被替换为新任务。</green>'
+    # Quest placeholders
+    abandoned: '<yellow>你放弃了 <white>%quest_name%</white>。</yellow>'
+  status:
+    in_progress: '进行中'
+    completed: '已完成'
+    expired: '已过期'
+    failed: '已失败'
+  status_prefix:
+    in_progress: '<yellow>⌛ '
+    completed: '<green>✔ '
+    expired: '<gray>⌚ '
+    failed: '<red>✘ '
+  status_suffix:
+    in_progress: '</yellow>'
+    completed: '</green>'
+    expired: '</gray>'
+    failed: '</red>'
+  start:
+    result:
+      success: '<green>任务已开始。</green>'
+      invalid_actor_type: '<red>无法为此类执行者开始该任务。</red>'
+      group_not_found: '<red>该任务组不存在。</red>'
+      group_inactive: '<red>该任务组目前未激活。</red>'
+      already_active: '<red>该任务已在进行中。</red>'
+      already_completed: '<red>该任务已经完成。</red>'
+      max_active_reached: '<red>已达到进行中任务的上限。</red>'
+      period_limit_reached: '<red>本周期的任务数已达上限。</red>'
+      conditions_not_met: '<red>未满足开始该任务的条件。</red>'
+      locked: '<red>该任务尚不可用。</red>'
+      cancelled_by_event: '<red>开始该任务被取消了。</red>'
+  rotate:
+    result:
+      success: '<green>任务已被替换为新任务。</green>'
+      not_rotatable: '<red>该任务不能被替换。</red>'
+      max_rotations_reached: '<red>你不能再替换任务了。</red>'
+      quest_not_active: '<red>只有进行中的任务才能被替换。</red>'
+      no_alternative_available: '<red>没有其他任务可替换此任务。</red>'
+      group_not_found: '<red>该任务组不存在。</red>'
+
+objective:
+  status:
+    pending: '待开始'
+    in_progress: '进行中'
+    completed: '已完成'
+    failed: '已失败'
+  status_prefix:
+    pending: '<gray>○ '
+    in_progress: '<yellow>◐ '
+    completed: '<green>✔ '
+    failed: '<red>✘ '
+  status_suffix:
+    pending: '</gray>'
+    in_progress: '</yellow>'
+    completed: '</green>'
+    failed: '</red>'
+  progress:
+    # Objective placeholders
+    default: '%objective_progress%/%objective_target%'
+  # Objective names - placeholders come from each objective config
+  block_break: '挖掘 %amount% 个%material%'
+  breed_animal: '繁殖 %amount% 只%entity_type%'
+  craft_item: '合成 %amount% 个%material%'
+  harvest_crop: '收获 %amount% 个%crop%'
+  deliver_item: '交付 %amount% 个%material%'
+  kill_entity: '击杀 %amount% 只%entity_type%'
+  execute_command: '执行命令 %command%'
+  talk_npc: '与 %npc% 交谈'
+  fishing: '钓到 %amount% 条%fish_type%'
+  placeholder: '达到 %value%'
+  travel: '行进 %distance% 格'
+
+zmenu:
+  quest:
+    status:
+      available: '可接取'
+    progress:
+      completed: '目标已全部完成！'
+
+placeholder:
+  # Quest placeholders
+  quest: '%quest_status_prefix%%quest_name%%quest_status_suffix%'
+  # %stage_name%, %stage_key%
+  stage: '%stage_name%'
+  # A stage the quest gives no name: %stage_number%
+  stage_default_name: '阶段 %stage_number%'
+  # Objective placeholders
+  objective: '%objective_status_prefix%%objective_name%%objective_status_suffix% <gray>%objective_progress%/%objective_target%</gray>'
+
+# Keys referenced by config.yml actor_type hooks.
+# Quest-level actions: quest placeholders (+ %player% for message / action_bar).
+player_quest:
+  started:
+    message:
+      # + %objectives% (built from the objective template)
+      body: '<gold>✦</gold> <white>新任务：<gold>%quest_name%</gold></white><newline><gray>%quest_description%</gray>%objectives%'
+      # Objective placeholders
+      objective: '<newline> <gray>-</gray> %objective_name%'
+    title:
+      title: '<gold>新任务</gold>'
+      subtitle: '<white>%quest_name%</white>'
+    action_bar: '<gold>任务已开始：<white>%quest_name%</white></gold>'
+  progress:
+    # Executed with the objective but resolved against the quest: quest placeholders only
+    action_bar: '<yellow>%quest_name%</yellow> <gray>- 阶段 %quest_stage_index%/%quest_stage_count%</gray>'
+  complete:
+    message:
+      body: '<green>✔</green> <white>任务完成：<green>%quest_name%</green></white>'
+    title:
+      title: '<green>任务完成！</green>'
+      subtitle: '<white>%quest_name%</white>'
+
+global_quest:
+  started:
+    message:
+      body: '<aqua>✦</aqua> <white>新的全服任务：<aqua>%quest_name%</aqua></white><newline><gray>%quest_description%</gray>%objectives%'
+      objective: '<newline> <gray>-</gray> %objective_name%'
+    title:
+      title: '<aqua>新的全服任务</aqua>'
+      subtitle: '<white>%quest_name%</white>'
+    action_bar: '<aqua>全服任务已开始：<white>%quest_name%</white></aqua>'
+  progress:
+    action_bar: '<aqua>%quest_name%</aqua> <gray>- 阶段 %quest_stage_index%/%quest_stage_count%</gray>'
+  complete:
+    message:
+      body: '<green>✔</green> <white>全服任务完成：<green>%quest_name%</green></white>'
+    title:
+      title: '<green>全服任务完成！</green>'
+      subtitle: '<white>%quest_name%</white>'
