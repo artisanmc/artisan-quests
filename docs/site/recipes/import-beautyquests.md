@@ -5,27 +5,22 @@ sidebar:
   order: 4
 ---
 
-Artisan's `/artisan import` reads BeautyQuests (1.0 and 2.x) and writes Artisan Quests content and progress.
-It needs Artisan 1.7.0 or later.
+Import BeautyQuests 1.0 or 2.x with Artisan 1.7.0 or later.
 
-1. Leave BeautyQuests' folder in `plugins/BeautyQuests` (the plugin itself can be removed). If its
-   `config.yml` has `database.enabled: true`, its database must be reachable: progress is read there.
-2. `/artisan import msquests:beautyquests`: a dry run. Nothing is written but
-   `plugins/ArtisanQuests/imports/beautyquests-<date>-dry.txt`, which lists what is converted, what is
-   set aside and why, and what to check in the editor.
-3. `/artisan import msquests:beautyquests confirm`: writes the quests and the progress of the players
-   who are offline (an online player's quests are set aside: run it again once they left). The command
-   prints a batch id.
-4. Open the `quests` module in the editor and check the groups `beautyquests` and
-   `beautyquests_repeatable`.
+1. Keep `plugins/BeautyQuests`. If `database.enabled: true`, keep its database reachable.
+2. Preview the import with `/artisan import msquests:beautyquests`.
+3. Review skipped quests and warnings in `plugins/ArtisanQuests/imports/beautyquests-<date>-dry.txt`.
+4. Run `/artisan import msquests:beautyquests confirm` and save the batch ID.
+5. Check `beautyquests` and `beautyquests_repeatable` in the `quests` module.
 
-Running it again only writes what is new. `/artisan import rollback <batch> confirm` removes what the
-batch wrote and nobody touched since: a file edited in the editor and a quest a player moved are kept.
-The rows of a player who is online are kept too (run it again once they left), and a group file stays
-as long as imported progress still points to its quests.
+Only offline players' progress transfers. Repeat the import after players leave.
+It skips existing imports.
 
-The same steps exist in the editor, in the server's **Imports** tab: dry run, import, then undo from
-the history.
+## Undo an import
+
+Run `/artisan import rollback <batch> confirm`. Rollback keeps edited files,
+changed progress and groups still in use. Repeat after online players leave
+to remove their eligible rows.
 
 ## What is converted
 

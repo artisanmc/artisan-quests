@@ -5,7 +5,9 @@ sidebar:
   order: 1
 ---
 
-Every player gets three random quests of the group at join and at each reset, at 4 am Paris time.
+Give each player three random quests at join and at the 4 am Paris reset.
+The example below shows one quest. Add at least two more with unique keys
+or start with the `example_daily` template.
 
 ```yaml
 # <project>/quest_groups/daily.yaml
@@ -27,5 +29,4 @@ quests:
         - give_money: 200
 ```
 
-Start from the module template "example_daily" in the editor, or write the file by hand. Show the
-countdown on a scoreboard with `%msquests_group_daily_countdown%`.
+Show the countdown on a scoreboard with `%msquests_group_daily_countdown%`.

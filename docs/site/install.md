@@ -25,8 +25,12 @@ What keeps working:
 | `depend: [MSQuests]` in other plugins | Still resolves |
 | Module `msquests`, data sources `msquests:*`, zMenu button `MSQUESTS_QUEST_GROUP`, tables `msquests_*` | Unchanged |
 
-Quests written in `quests/*.yml` are no longer read. If your server still runs on them, install
-Artisan Quests 1.0.0-dev.19 first, run `/artisanquests migrate --confirm`, set
-`content_source: artisan` in `config.yml` and restart once: your quests become quest groups of the
-editor and the players keep their progress. Then update. A later version that finds progress never
-converted stops at start and says so, without changing anything.
+### Migrate legacy quest files first
+
+If your server still uses `quests/*.yml`, migrate before installing the current
+release. Newer versions stop at startup if they find unconverted progress.
+
+1. Install Artisan Quests 1.0.0-dev.19.
+2. Run `/artisanquests migrate --confirm`.
+3. Set `content_source: artisan` in `config.yml` and restart once.
+4. Update to the current version. Players keep their progress.
