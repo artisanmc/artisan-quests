@@ -13,7 +13,6 @@ import com.github.ibanetchep.msquests.core.quest.config.condition.Conditions;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class QuestConfigMapper {
 
@@ -30,10 +29,14 @@ public class QuestConfigMapper {
             List<QuestObjectiveConfigDTO> objectiveDtos = new ArrayList<>();
 
             for (QuestObjectiveConfig objectiveConfig : stageConfig.getObjectives().values()) {
-                objectiveDtos.add(objectiveConfig.toDTO());
+                QuestObjectiveConfigDTO objective = objectiveConfig.toDTO();
+                String title = objectiveConfig.getTitle(null);
+                if (title != null) objective.setParam("title", title);
+                objective.setTexts(objectiveConfig.getTexts());
+                objectiveDtos.add(objective);
             }
 
-            stageDtos.add(new QuestStageConfigDTO(stageConfig.getKey(), stageConfig.getName(), stageConfig.getFlow(), objectiveDtos));
+            stageDtos.add(new QuestStageConfigDTO(stageConfig.getKey(), stageConfig.getName(), stageConfig.getFlow(), objectiveDtos, stageConfig.getTexts()));
         }
 
         return new QuestConfigDTO(
@@ -51,13 +54,14 @@ public class QuestConfigMapper {
                         entity.getObjectiveProgressActions().steps(),
                         entity.getObjectiveCompleteActions().steps()),
                 entity.getGiver(),
-                entity.getCompletedWhen().isEmpty() ? null : entity.getCompletedWhen().conditions()
+                entity.getCompletedWhen().isEmpty() ? null : entity.getCompletedWhen().conditions(), entity.getTexts()
         );
     }
 
     public QuestConfig toEntity(QuestConfigDTO dto) {
         QuestConfig questConfig = new QuestConfig(dto.key(), dto.name(), dto.description(),
                 dto.duration() != null ? dto.duration() : 0L); // absent: no limit, instead of an unboxing NPE
+        questConfig.setTexts(dto.texts());
         questConfig.setTier(dto.tier());
         questConfig.setUid(dto.uid());
 
@@ -73,6 +77,7 @@ public class QuestConfigMapper {
 
         for (QuestStageConfigDTO stageDto : dto.stages()) {
             QuestStageConfig stageConfig = new QuestStageConfig(stageDto.key(), stageDto.name(), stageDto.flow());
+            stageConfig.setTexts(stageDto.texts());
             questConfig.addStage(stageConfig);
 
             for (QuestObjectiveConfigDTO objectiveDto : stageDto.objectives()) {

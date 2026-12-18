@@ -562,7 +562,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
 
     private List<Map<String, Object>> groupRows(@Nullable Player player, Map<String, ?> params) {
         QuestActor actor = resolveActor(player, params);
-        Translator translator = plugin.getTranslator();
+        Translator translator = plugin.getTranslator().forViewer(player);
         List<Map<String, Object>> rows = new ArrayList<>();
         for (QuestGroupConfig group : orderedGroups()) {
             rows.add(QuestRows.groupRow(
@@ -573,7 +573,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
 
     private List<Map<String, Object>> questRows(@Nullable Player player, Map<String, ?> params) {
         QuestActor actor = resolveActor(player, params);
-        Translator translator = plugin.getTranslator();
+        Translator translator = plugin.getTranslator().forViewer(player);
         String groupFilter = string(params.get("group"));
         List<Map<String, Object>> rows = new ArrayList<>();
         for (QuestGroupConfig group : orderedGroups()) {
@@ -644,7 +644,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
                 ? plugin.getPlayerProfileRegistry().getPlayerProfile(targetId)
                 : null;
         UUID tracked = profile != null ? profile.getTrackedQuestId() : null;
-        Translator translator = plugin.getTranslator();
+        Translator translator = plugin.getTranslator().forViewer(player);
 
         return actor.getQuests().values().stream()
                 .filter(Quest::isActive)
@@ -662,7 +662,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         if (targetId == null) {
             throw new PlayerRequiredException(NPC + " needs a player — pass the `player` parameter to preview it");
         }
-        return npcs.rows(targetId, Bukkit.getPlayer(targetId), string(params.get("npc")));
+        return npcs.rows(targetId, Bukkit.getPlayer(targetId), string(params.get("npc")), player);
     }
 
     // --------------------------------------------------------------- commands

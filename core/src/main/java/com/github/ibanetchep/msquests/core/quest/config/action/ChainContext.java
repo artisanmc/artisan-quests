@@ -48,13 +48,13 @@ public record ChainContext(QuestActor actor,
 
         putAll(args, group, translator);
         args.put("group", group.getKey());
-        args.put("group_title", nullToEmpty(group.getName()));
+        args.put("group_title", nullToEmpty(group.getName(translator)));
 
         if (quest != null) {
             putAll(args, quest.getQuestConfig(), translator);
             putAll(args, quest, translator);
             args.put("quest", quest.getQuestConfig().getKey());
-            args.put("quest_title", nullToEmpty(quest.getQuestConfig().getName()));
+            args.put("quest_title", nullToEmpty(quest.getQuestConfig().getName(translator)));
             args.put("progress_ratio", quest.getProgressRatio());
             args.put("objectives", objectiveLines(quest, translator));
         }
@@ -73,7 +73,7 @@ public record ChainContext(QuestActor actor,
 
     /** The quest's objectives, each rendered with the group's {@code objective_line}, joined as is. */
     private static String objectiveLines(Quest quest, Translator translator) {
-        String line = quest.getQuestGroup().getObjectiveLine();
+        String line = quest.getQuestGroup().getObjectiveLine(translator);
         StringBuilder out = new StringBuilder();
         for (QuestObjective objective : quest.getObjectives()) {
             String rendered = line;

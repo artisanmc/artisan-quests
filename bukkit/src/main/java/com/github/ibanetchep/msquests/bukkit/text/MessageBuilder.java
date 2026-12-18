@@ -1,5 +1,6 @@
 package com.github.ibanetchep.msquests.bukkit.text;
 
+import com.github.ibanetchep.msquests.core.lang.Translator;
 import com.github.ibanetchep.msquests.bukkit.lang.BukkitTranslator;
 import com.github.ibanetchep.msquests.bukkit.text.placeholder.PlaceholderEngine;
 import com.github.ibanetchep.msquests.core.lang.PlaceholderProvider;
@@ -122,6 +123,10 @@ public class MessageBuilder {
      * @return The fully resolved message as a raw string
      */
     public String toStringRaw() {
+        return toStringRaw(BukkitTranslator.getInstance());
+    }
+
+    public String toStringRaw(Translator translator) {
         String result = message;
 
         for (Map.Entry<String, String> entry : placeholders.entrySet()) {
@@ -129,7 +134,7 @@ public class MessageBuilder {
         }
 
         for (PlaceholderProvider placeholderProvider : placeholderProviders) {
-            result = PlaceholderEngine.getInstance().apply(result, placeholderProvider);
+            result = PlaceholderEngine.getInstance().apply(result, placeholderProvider, translator);
         }
 
         return result;
@@ -137,7 +142,8 @@ public class MessageBuilder {
 
     /** Sends the rendered message to {@code to}. */
     public void send(CommandSender to) {
-        text.send(to, toStringRaw());
+        text.send(to, placeholderProviders.isEmpty() ? toStringRaw()
+                : toStringRaw(BukkitTranslator.getInstance().forViewer(to)));
     }
 
     /**

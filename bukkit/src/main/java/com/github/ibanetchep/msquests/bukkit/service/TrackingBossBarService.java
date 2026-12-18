@@ -1,5 +1,6 @@
 package com.github.ibanetchep.msquests.bukkit.service;
 
+import com.github.ibanetchep.msquests.bukkit.lang.BukkitTranslator;
 import com.github.ibanetchep.msquests.bukkit.config.TrackingBossBarConfig;
 import com.github.ibanetchep.msquests.bukkit.text.MessageBuilder;
 import com.github.ibanetchep.msquests.core.quest.actor.Quest;
@@ -62,7 +63,7 @@ public class TrackingBossBarService {
             return;
         }
 
-        String text = MessageBuilder.legacy(resolveMessage(quest, objective));
+        String text = MessageBuilder.legacy(resolveMessage(player, quest, objective));
         float progress = computeProgress(objective);
 
         BossBar existing = bossBars.get(player.getUniqueId());
@@ -128,15 +129,10 @@ public class TrackingBossBarService {
         return Math.min(1.0f, Math.max(0.0f, progress));
     }
 
-    private String resolveMessage(Quest quest, QuestObjective objective) {
-        String message = config.message();
-        if (objective != null) {
-            return MessageBuilder.raw(message)
-                    .applyPlaceholderResolver(objective)
-                    .toStringRaw();
-        }
-        return MessageBuilder.raw(message)
+    private String resolveMessage(Player player, Quest quest, QuestObjective objective) {
+        return MessageBuilder.raw(config.message())
+                .applyPlaceholderResolver(objective)
                 .applyPlaceholderResolver(quest)
-                .toStringRaw();
+                .toStringRaw(BukkitTranslator.getInstance().forViewer(player));
     }
 }

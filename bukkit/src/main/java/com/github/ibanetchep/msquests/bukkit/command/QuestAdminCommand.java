@@ -89,6 +89,7 @@ public class QuestAdminCommand {
             return;
         }
 
+        var translator = plugin.getTranslator().forViewer(sender.sender());
         MessageBuilder.translatable(TranslationKey.QUEST_ADMIN_LIST_BODY)
                 .applyPlaceholderResolver(group)
                 .listPlaceholder(
@@ -99,14 +100,14 @@ public class QuestAdminCommand {
                             for (QuestObjective obj : quest.getObjectives()) {
                                 String rendered = MessageBuilder.translatable(TranslationKey.QUEST_ADMIN_LIST_OBJECTIVE_TEMPLATE)
                                         .applyPlaceholderResolver(obj)
-                                        .toStringRaw();
+                                        .toStringRaw(translator);
                                 objectivesBuilder.append(rendered);
                             }
 
                             return MessageBuilder.translatable(TranslationKey.QUEST_ADMIN_LIST_QUEST_TEMPLATE)
                                     .applyPlaceholderResolver(quest)
                                     .placeholder("objectives", objectivesBuilder.toString())
-                                    .toStringRaw();
+                                    .toStringRaw(translator);
                         }
                 )
                 .placeholder("group_key", group.getKey())

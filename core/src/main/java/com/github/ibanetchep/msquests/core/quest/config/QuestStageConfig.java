@@ -6,7 +6,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class QuestStageConfig {
+public class QuestStageConfig extends NamedQuestConfig {
 
     private final String key;
     private @Nullable String name;

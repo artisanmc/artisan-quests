@@ -14,10 +14,8 @@ import com.github.ibanetchep.msquests.core.quest.objective.Flow;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.DateTimeException;
-import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -26,6 +24,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+
+import static com.github.ibanetchep.msquests.bukkit.document.DocumentValues.*;
 
 /**
  * Reads a {@code quest_group/v1} Document into the {@link QuestGroupConfigDTO} the mapper,
@@ -68,6 +68,10 @@ public final class QuestGroupDocumentReader {
 
     /** {@code groupKey}: the Document id; {@code texts}: a text of it in the language the group is loaded in. */
     public static QuestGroupConfigDTO read(String groupKey, Map<String, Object> doc, Function<Object, String> texts) {
+        return read(groupKey, doc, new Ltext(texts, null));
+    }
+
+    static QuestGroupConfigDTO read(String groupKey, Map<String, Object> doc, Ltext texts) {
         Object schema = doc.get("schema");
         if (!SCHEMA.equals(schema)) {
             throw new DocumentException("schema", "expected " + SCHEMA + ", got " + schema);
@@ -98,8 +102,9 @@ public final class QuestGroupDocumentReader {
             tiers = new LinkedHashMap<>();
             for (Map.Entry<String, Object> tier : map(doc.get("tiers"), "tiers").entrySet()) {
                 String path = "tiers." + tier.getKey();
+                Map<String, Object> tierNode = map(tier.getValue(), path);
                 tiers.put(tier.getKey(), new QuestTierConfigDTO(
-                        Ltext.resolve(map(tier.getValue(), path).get("title"), texts, path + ".title")));
+                        texts.resolve(tierNode.get("title"), path + ".title"), texts.fields(tierNode, "title")));
             }
         }
 
@@ -151,8 +156,8 @@ public final class QuestGroupDocumentReader {
         try {
             return new QuestGroupConfigDTO(
                     groupKey,
-                    Ltext.resolve(doc.get("title"), texts, "title"),
-                    Ltext.resolve(doc.get("description"), texts, "description"),
+                    texts.resolve(doc.get("title"), "title"),
+                    texts.resolve(doc.get("description"), "description"),
                     quests,
                     integer(limits.get("max_active"), "limits.max_active"),
                     integer(limits.get("max_per_period"), "limits.max_per_period"),
@@ -166,10 +171,10 @@ public final class QuestGroupDocumentReader {
                     bool(rotation.get("enabled"), "rotation.enabled"),
                     integer(rotation.get("max_per_period"), "rotation.max_per_period"),
                     distributionDto,
-                    Ltext.resolve(doc.get("objective_line"), texts, "objective_line"),
+                    texts.resolve(doc.get("objective_line"), "objective_line"),
                     uid,
                     timezone,
-                    null);
+                    null, texts.fields(doc, "title", "description", "objective_line"));
         } catch (IllegalArgumentException e) {
             throw new DocumentException("quests", e.getMessage());
         }
@@ -309,7 +314,7 @@ public final class QuestGroupDocumentReader {
         return key;
     }
 
-    private static QuestConfigDTO quest(Object item, String path, Function<Object, String> texts) {
+    private static QuestConfigDTO quest(Object item, String path, Ltext texts) {
         Map<String, Object> quest = map(item, path);
         String key = requiredString(quest, "key", path);
         String uid = optionalString(quest, "uid", path);
@@ -342,14 +347,19 @@ public final class QuestGroupDocumentReader {
                             "objective key '" + objectiveKey + "' is already used in this quest");
                 }
                 objectiveOldKeys.put(objectiveKey, oldKeys(objective, objectivePath));
-                objectives.add(DocumentYaml.fromTree(objective, QuestObjectiveConfigDTO.class));
+                QuestObjectiveConfigDTO objectiveDto = DocumentYaml.fromTree(objective, QuestObjectiveConfigDTO.class);
+                if (objective.containsKey("title")) {
+                    objectiveDto.setParam("title", texts.resolve(objective.get("title"), objectivePath + ".title"));
+                    objectiveDto.setTexts(texts.fields(objective, "title"));
+                }
+                objectives.add(objectiveDto);
             }
 
             stages.add(new QuestStageConfigDTO(
                     stageKey,
-                    Ltext.resolve(stage.get("title"), texts, stagePath + ".title"),
+                    texts.resolve(stage.get("title"), stagePath + ".title"),
                     flow != null ? flow(flow, stagePath + ".flow") : null,
-                    objectives));
+                    objectives, texts.fields(stage, "title")));
         }
 
         checkObjectiveOldKeys(objectiveOldKeys, objectiveKeys, path + ".stages");
@@ -374,8 +384,8 @@ public final class QuestGroupDocumentReader {
         try {
             return new QuestConfigDTO(
                     key,
-                    Ltext.resolve(quest.get("title"), texts, path + ".title"),
-                    Ltext.resolve(quest.get("description"), texts, path + ".description"),
+                    texts.resolve(quest.get("title"), path + ".title"),
+                    texts.resolve(quest.get("description"), path + ".description"),
                     QuestDuration.parse(quest.get("duration"), path + ".duration"),
                     string(quest.get("tier"), path + ".tier"),
                     onComplete,
@@ -384,7 +394,8 @@ public final class QuestGroupDocumentReader {
                     uid,
                     hooks,
                     giver(quest.get("giver"), path + ".giver"),
-                    quest.get("completed_when") != null ? conditions(quest.get("completed_when"), path + ".completed_when") : null);
+                    quest.get("completed_when") != null ? conditions(quest.get("completed_when"), path + ".completed_when") : null,
+                    texts.fields(quest, "title", "description"));
         } catch (IllegalArgumentException e) {
             throw new DocumentException(path, e.getMessage());
         }
@@ -479,74 +490,5 @@ public final class QuestGroupDocumentReader {
     /** {@code actions}, or {@code on}, its former name, in a file that has only that one. */
     private static String actionsKey(Map<String, Object> node) {
         return node.get("actions") == null && node.get("on") != null ? "on" : "actions";
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Map<String, Object> map(@Nullable Object value, String path) {
-        if (value == null) return Map.of();
-        if (value instanceof Map<?, ?> map) return (Map<String, Object>) map;
-        throw new DocumentException(path, "expected a mapping, got " + value);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static List<Object> list(@Nullable Object value, String path) {
-        if (value == null) return List.of();
-        if (value instanceof List<?> list) return (List<Object>) list;
-        throw new DocumentException(path, "expected a list, got " + value);
-    }
-
-    private static String requiredString(Map<String, Object> map, String field, String path) {
-        String fieldPath = path.isEmpty() ? field : path + "." + field;
-        String value = string(map.get(field), fieldPath);
-        if (value == null || value.isBlank()) {
-            throw new DocumentException(fieldPath, "is required");
-        }
-        return value;
-    }
-
-    /** A text that may be missing; blank counts as missing. */
-    private static @Nullable String optionalString(Map<String, Object> map, String field, String path) {
-        String value = string(map.get(field), path.isEmpty() ? field : path + "." + field);
-        return value == null || value.isBlank() ? null : value;
-    }
-
-    private static @Nullable String string(@Nullable Object value, String path) {
-        if (value == null) return null;
-        if (value instanceof String || value instanceof Number || value instanceof Boolean) return value.toString();
-        throw new DocumentException(path, "expected a text, got " + value);
-    }
-
-    private static @Nullable Integer integer(@Nullable Object value, String path) {
-        if (value == null) return null;
-        if (value instanceof Number n && n.doubleValue() == n.intValue()) return n.intValue();
-        if (value instanceof String s && s.trim().matches("-?\\d+")) return Integer.parseInt(s.trim());
-        throw new DocumentException(path, "expected a whole number, got " + value);
-    }
-
-    private static @Nullable Boolean bool(@Nullable Object value, String path) {
-        if (value == null) return null;
-        if (value instanceof Boolean b) return b;
-        if ("true".equals(value) || "false".equals(value)) return Boolean.parseBoolean((String) value);
-        throw new DocumentException(path, "expected true or false, got " + value);
-    }
-
-    private static @Nullable List<String> strings(@Nullable Object value, String path) {
-        if (value == null) return null;
-        List<String> strings = new ArrayList<>();
-        List<Object> items = list(value, path);
-        for (int i = 0; i < items.size(); i++) {
-            strings.add(string(items.get(i), path + "[" + i + "]"));
-        }
-        return strings;
-    }
-
-    private static @Nullable Instant instant(@Nullable Object value, String path) {
-        if (value == null) return null;
-        if (value instanceof Date date) return date.toInstant();
-        try {
-            return Instant.parse(value.toString());
-        } catch (DateTimeException e) {
-            throw new DocumentException(path, "expected a UTC date-time such as 2024-01-01T00:00:00Z, got " + value);
-        }
     }
 }

@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 
-public class QuestConfig implements PlaceholderProvider {
+public class QuestConfig extends NamedQuestConfig.Described implements PlaceholderProvider {
 
     private String key;
     private @Nullable String uid;
@@ -173,15 +173,15 @@ public class QuestConfig implements PlaceholderProvider {
     public Map<String, String> getPlaceholders(Translator translator) {
         Map<String, String> placeholders = new HashMap<>();
         placeholders.put("quest_key", key);
-        placeholders.put("quest_name", name);
-        placeholders.put("quest_description", description);
+        placeholders.put("quest_name", getName(translator));
+        placeholders.put("quest_description", getDescription(translator));
 
         if (tier != null) {
             placeholders.put("quest_tier", tier);
             if (group != null) {
                 QuestTierConfig tierConfig = group.getTier(tier);
                 if (tierConfig != null) {
-                    placeholders.put("quest_tier_name", tierConfig.getName());
+                    placeholders.put("quest_tier_name", tierConfig.getName(translator));
                 }
             }
         }

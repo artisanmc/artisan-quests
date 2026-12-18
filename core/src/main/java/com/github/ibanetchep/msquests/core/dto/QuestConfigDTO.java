@@ -1,5 +1,7 @@
 package com.github.ibanetchep.msquests.core.dto;
 
+import com.github.ibanetchep.msquests.core.lang.QuestTexts;
+
 import com.github.ibanetchep.msquests.core.quest.config.QuestGiver;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.jetbrains.annotations.Nullable;
@@ -25,8 +27,16 @@ public record QuestConfigDTO(
         // quest_group Documents only: the NPC that hands the quest out.
         @JsonIgnore @Nullable QuestGiver giver,
         // quest_group Documents only: Artisan conditions, the state a ladder's step aims at.
-        @JsonIgnore @Nullable List<Object> completedWhen
+        @JsonIgnore @Nullable List<Object> completedWhen,
+        @JsonIgnore QuestTexts texts
 ) {
+    public QuestConfigDTO(String key, String name, String description, Long duration, String tier,
+                          List<Object> rewards, List<QuestStageConfigDTO> stages,
+                          @Nullable List<Object> requirements, String uid, @Nullable QuestConfigHooksDTO hooks,
+                          @Nullable QuestGiver giver, @Nullable List<Object> completedWhen) {
+        this(key, name, description, duration, tier, rewards, stages, requirements, uid, hooks, giver, completedWhen, null);
+    }
+
     public QuestConfigDTO(String key, String name, String description, Long duration, String tier,
                           List<Object> rewards, List<QuestStageConfigDTO> stages,
                           @Nullable List<Object> requirements, String uid, @Nullable QuestConfigHooksDTO hooks,
