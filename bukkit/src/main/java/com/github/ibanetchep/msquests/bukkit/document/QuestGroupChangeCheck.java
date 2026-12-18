@@ -47,7 +47,7 @@ public final class QuestGroupChangeCheck {
         List<KeyChange> changes = List.of();
         if (after != null) {
             try {
-                now = QuestGroupDocumentReader.read(id, after, lang);
+                now = QuestGroupDocumentReader.read(id, after, DocumentTexts.asWritten(lang));
                 changes = QuestGroupDocumentReader.keyChanges(id, after);
             } catch (RuntimeException e) {
                 return List.of(new Finding(Level.PROBLEM, String.valueOf(e.getMessage())));
@@ -57,7 +57,7 @@ public final class QuestGroupChangeCheck {
         QuestGroupConfigDTO was = null;
         if (before != null) {
             try {
-                was = QuestGroupDocumentReader.read(id, before, lang);
+                was = QuestGroupDocumentReader.read(id, before, DocumentTexts.asWritten(lang));
             } catch (RuntimeException ignored) {
             }
         }

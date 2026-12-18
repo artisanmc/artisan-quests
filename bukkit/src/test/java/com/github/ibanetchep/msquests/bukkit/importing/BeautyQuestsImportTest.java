@@ -1,5 +1,6 @@
 package com.github.ibanetchep.msquests.bukkit.importing;
 
+import com.github.ibanetchep.msquests.bukkit.document.DocumentTexts;
 import com.github.ibanetchep.msquests.bukkit.document.QuestGroupDocumentReader;
 import com.github.ibanetchep.msquests.core.dto.QuestConfigDTO;
 import com.github.ibanetchep.msquests.core.dto.QuestDTO;
@@ -84,7 +85,7 @@ class BeautyQuestsImportTest {
                 "execute_command", com.github.ibanetchep.msquests.bukkit.quest.objective.executecommand.ExecuteCommandObjectiveConfig.class);
         int checked = 0;
         for (String group : content.documents().keySet()) {
-            QuestGroupConfigDTO dto = QuestGroupDocumentReader.read(group, content.documents().get(group), "en");
+            QuestGroupConfigDTO dto = QuestGroupDocumentReader.read(group, content.documents().get(group), DocumentTexts.asWritten("en"));
             for (QuestConfigDTO quest : dto.quests()) {
                 for (var stage : quest.stages()) {
                     for (var objective : stage.objectives()) {
@@ -104,7 +105,7 @@ class BeautyQuestsImportTest {
     @Test
     void groupsReadBackAsArtisanQuestsReadsThem() {
         assertEquals(Set.of("beautyquests", "beautyquests_repeatable"), content.documents().keySet());
-        QuestGroupConfigDTO once = QuestGroupDocumentReader.read("beautyquests", content.documents().get("beautyquests"), "en");
+        QuestGroupConfigDTO once = QuestGroupDocumentReader.read("beautyquests", content.documents().get("beautyquests"), DocumentTexts.asWritten("en"));
         assertEquals(1, once.quests().size());
         assertEquals(1, once.maxPerPeriod());
         QuestConfigDTO miner = once.questsAsMap().get("quest_1");
@@ -113,7 +114,7 @@ class BeautyQuestsImportTest {
         assertEquals("citizens_12", miner.giver().npc());
 
         QuestGroupConfigDTO repeat = QuestGroupDocumentReader.read("beautyquests_repeatable",
-                content.documents().get("beautyquests_repeatable"), "en");
+                content.documents().get("beautyquests_repeatable"), DocumentTexts.asWritten("en"));
         assertNull(repeat.maxPerPeriod());
         assertEquals(4, repeat.questsAsMap().get("quest_2").stages().size());
     }

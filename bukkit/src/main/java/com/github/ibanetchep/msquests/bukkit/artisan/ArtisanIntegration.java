@@ -17,7 +17,7 @@ import java.util.logging.Level;
 public final class ArtisanIntegration {
 
     /** The oldest Artisan API this plugin runs on. */
-    public static final String MIN_API_VERSION = "1.5.0";
+    public static final String MIN_API_VERSION = "1.29.0";
 
     private final BukkitQuestsPlugin plugin;
     private final ArtisanAPI api;

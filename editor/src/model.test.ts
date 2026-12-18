@@ -39,7 +39,7 @@ beforeEach(() => {
   texts = {};
   installEditorHost({
     newTextKey: () => `k${++n}`,
-    fieldText: (_p: unknown, key: string) => {
+    textWire: (_p: unknown, key: string) => {
       const entry = texts[key] ?? {};
       const langs = Object.keys(entry);
       if (langs.length === 0 || (langs.length === 1 && langs[0] === "fr")) return entry.fr ?? "";

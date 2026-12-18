@@ -1,4 +1,4 @@
-import { createModuleI18n as Rt, fieldText as Lt, newTextKey as H, injectModuleStyles as Fe, useServerDocuments as $t, textValue as T, useStatsRead as ne, statsQuery as Te, StatCard as Mt, StatsPanel as me, Funnel as Kt, SortableTable as Pe, statsBreakdown as It, useUiLang as Be, Button as G, ActionChainEditor as Ht, projectLangs as Ze, LocalizedField as Ve, MiniMessageInput as Je, textValues as Ye, useOptionList as Qt, SortableList as we, McText as ae, mcWrap as Wt, ItemInput as Gt, MaterialInput as Ut, ConditionsEditor as Ft, useProject as Bt, useContentLang as Zt, updateDocument as Vt, selectDocumentItem as Jt, SDK_VERSION as Yt } from "@artisan/editor-sdk";
+import { createModuleI18n as Rt, textWire as Lt, newTextKey as H, injectModuleStyles as Fe, useServerDocuments as $t, textValue as T, useStatsRead as ne, statsQuery as Te, StatCard as Mt, StatsPanel as me, Funnel as Kt, SortableTable as Pe, statsBreakdown as It, useUiLang as Be, Button as G, ActionChainEditor as Ht, projectLangs as Ze, LocalizedField as Ve, MiniMessageInput as Je, textValues as Ye, useOptionList as Qt, SortableList as we, McText as ae, mcWrap as Wt, ItemInput as Gt, MaterialInput as Ut, ConditionsEditor as Ft, useProject as Bt, useContentLang as Zt, updateDocument as Vt, selectDocumentItem as Jt, SDK_VERSION as Yt } from "@artisan/editor-sdk";
 import { jsx as r, jsxs as g, Fragment as L } from "react/jsx-runtime";
 import { useState as D, useRef as Xe, useEffect as je } from "react";
 const et = {
@@ -3879,6 +3879,7 @@ const Ca = {
   parse: (e, t) => an(e, t),
   serialize: (e, t) => mn(e, t),
   ltextSites: (e) => gn(e),
+  textKeys: !0,
   board: {
     size: { width: 300, height: 48 },
     accent: Dn,
@@ -4160,7 +4161,7 @@ const Ka = {
   localPreviewRows: za,
   // The Quests tab of the server's Statistics space (SDK 1.23).
   stats: { label: { en: "Quests", fr: "Quêtes" }, component: zn }
-}, Wa = { ...Ka, sdk: "1.25.0" };
+}, Wa = { ...Ka, sdk: "1.29.0" };
 export {
   Wa as default
 };

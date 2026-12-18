@@ -29,7 +29,7 @@ class LadderDocumentTest {
         doc.put("distribution", Map.of("strategy", "ladder"));
         doc.put("quests", List.of(quest));
 
-        QuestGroupConfigDTO read = QuestGroupDocumentReader.read("guild_levels", doc, "fr");
+        QuestGroupConfigDTO read = QuestGroupDocumentReader.read("guild_levels", doc, DocumentTexts.asWritten("fr"));
         assertEquals("LADDER", read.distribution().strategy());
         assertEquals(completedWhen, read.quests().get(0).completedWhen());
     }

@@ -7,6 +7,11 @@ sidebar:
 
 ## Unreleased
 
+- Requires Artisan API 1.29.0. A quest group's texts are read like Artisan's menus: plain, a
+  `{i18n:key}` of the project's lang files, or one per language, in the project's source language
+  (`source_lang`, formerly `default_lang`). The editor writes a text plain, or as a key once it is
+  made translatable.
+
 - Quests are read from the editor's quest groups only: `content_source`, `quests/*.yml` and
   `/artisanquests migrate` are gone. A server still on `quests/*.yml` converts on 1.0.0-dev.19
   before it updates ([Coming from MSQuests](../install/#coming-from-msquests)); a newer version
