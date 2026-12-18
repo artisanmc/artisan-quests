@@ -1,0 +1,25 @@
+quests:
+  journal:
+    title: "<dark_gray>Journal de quêtes"
+    summary:
+      title: "<gold>Quêtes en cours : <white>{active.length()}"
+      lore: '{active.length() ? "<gray>Clique sur une quête pour la suivre." : "<gray>Tu n''as aucune quête en cours."}'
+    quests:
+      followed:
+        lore:
+          - "<gray>{q.description}"
+          - ""
+          - "<gray>Étape <white>{q.stage_index + 1}</white> sur <white>{q.stage_count}</white>"
+          - "<yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}"
+          - ""
+          - "<green>✔ Suivie <dark_gray>· clic pour arrêter"
+      default:
+        lore:
+          - "<gray>{q.description}"
+          - ""
+          - "<gray>Étape <white>{q.stage_index + 1}</white> sur <white>{q.stage_count}</white>"
+          - "<yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}"
+          - ""
+          - "<gray>Clic pour suivre"
+    close:
+      title: "<red>Fermer"

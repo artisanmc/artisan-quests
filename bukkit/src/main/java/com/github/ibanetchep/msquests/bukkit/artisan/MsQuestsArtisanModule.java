@@ -121,9 +121,11 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
      * {@link #SYSTEM_VERSION} whenever one of the files changes.
      */
     static final String SYSTEM_TEMPLATE = "quests_files";
-    static final int SYSTEM_VERSION = 3;
+    static final int SYSTEM_VERSION = 4;
     static final String SYSTEM_ROOT = "artisan-templates/system";
-    static final List<String> SYSTEM_FILES = List.of("menus/journal.yml");
+    static final List<String> SYSTEM_FILES = List.of(
+            "menus/journal.yml", "lang/de.yml", "lang/en.yml", "lang/es.yml",
+            "lang/fr.yml", "lang/pl.yml", "lang/pt.yml", "lang/ru.yml");
     /** The tracked quest's HUD element, shipped only to an Artisan that has the kind ({@link #HUD_ELEMENT_API}). */
     static final String TRACKING_ELEMENT_FILE = "hud_elements/quest_tracking.yml";
 
@@ -360,9 +362,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
             api.getTemplates().register(TemplateDeclaration
                     .fromResources(getClass().getClassLoader(), SYSTEM_ROOT, SYSTEM_TEMPLATE, SYSTEM_VERSION,
                             systemFiles(api.isCompatibleWith(HUD_ELEMENT_API)))
-                    .title("Quests")
-                    .system()
-                    .build());
+                    .title("Quests").system().build());
             api.getPlayerCommands().register(journalCommand());
         } catch (IllegalArgumentException | IllegalStateException e) {
             plugin.getLogger().log(Level.WARNING, "The quest journal is not available", e);

@@ -1,0 +1,25 @@
+quests:
+  journal:
+    title: "<dark_gray>Quest journal"
+    summary:
+      title: "<gold>Quests in progress: <white>{active.length()}"
+      lore: '{active.length() ? "<gray>Click a quest to follow it." : "<gray>You have no quest in progress."}'
+    quests:
+      followed:
+        lore:
+          - "<gray>{q.description}"
+          - ""
+          - "<gray>Stage <white>{q.stage_index + 1}</white> of <white>{q.stage_count}</white>"
+          - "<yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}"
+          - ""
+          - "<green>✔ Followed <dark_gray>· click to stop"
+      default:
+        lore:
+          - "<gray>{q.description}"
+          - ""
+          - "<gray>Stage <white>{q.stage_index + 1}</white> of <white>{q.stage_count}</white>"
+          - "<yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}"
+          - ""
+          - "<gray>Click to follow"
+    close:
+      title: "<red>Close"

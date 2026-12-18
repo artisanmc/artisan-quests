@@ -1,0 +1,25 @@
+quests:
+  journal:
+    title: "<dark_gray>Dziennik zadań"
+    summary:
+      title: "<gold>Zadania w toku: <white>{active.length()}"
+      lore: '{active.length() ? "<gray>Kliknij zadanie, aby je śledzić." : "<gray>Nie masz żadnego zadania w toku."}'
+    quests:
+      followed:
+        lore:
+          - "<gray>{q.description}"
+          - ""
+          - "<gray>Etap <white>{q.stage_index + 1}</white> z <white>{q.stage_count}</white>"
+          - "<yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}"
+          - ""
+          - "<green>✔ Śledzone <dark_gray>· kliknij, aby przestać"
+      default:
+        lore:
+          - "<gray>{q.description}"
+          - ""
+          - "<gray>Etap <white>{q.stage_index + 1}</white> z <white>{q.stage_count}</white>"
+          - "<yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}"
+          - ""
+          - "<gray>Kliknij, aby śledzić"
+    close:
+      title: "<red>Zamknij"
