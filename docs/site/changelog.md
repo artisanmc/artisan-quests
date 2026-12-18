@@ -7,6 +7,7 @@ sidebar:
 
 ## Unreleased
 
+- Shipped journal menu texts moved from inline maps in `menus/journal.yml` to `{i18n:quests.journal.*}` keys across seven `lang/<code>.yml` files (`en`, `fr`, `es`, `pt`, `de`, `ru`, `pl`).
 - Requires Artisan API 1.29.0. A quest group's texts are read like Artisan's menus: plain, a
   `{i18n:key}` of the project's lang files, or one per language, in the project's source language
   (`source_lang`, formerly `default_lang`). The editor writes a text plain, or as a key once it is

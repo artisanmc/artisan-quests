@@ -1,0 +1,25 @@
+quests:
+  journal:
+    title: "<dark_gray>Журнал квестов"
+    summary:
+      title: "<gold>Активные квесты: <white>{active.length()}"
+      lore: '{active.length() ? "<gray>Нажмите на квест, чтобы отслеживать его." : "<gray>У вас нет активных квестов."}'
+    quests:
+      followed:
+        lore:
+          - "<gray>{q.description}"
+          - ""
+          - "<gray>Этап <white>{q.stage_index + 1}</white> из <white>{q.stage_count}</white>"
+          - "<yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}"
+          - ""
+          - "<green>✔ Отслеживается <dark_gray>· нажмите, чтобы перестать"
+      default:
+        lore:
+          - "<gray>{q.description}"
+          - ""
+          - "<gray>Этап <white>{q.stage_index + 1}</white> из <white>{q.stage_count}</white>"
+          - "<yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}"
+          - ""
+          - "<gray>Нажмите, чтобы отслеживать"
+    close:
+      title: "<red>Закрыть"

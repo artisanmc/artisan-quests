@@ -1,0 +1,25 @@
+quests:
+  journal:
+    title: "<dark_gray>Diario de misiones"
+    summary:
+      title: "<gold>Misiones en curso: <white>{active.length()}"
+      lore: '{active.length() ? "<gray>Haz clic en una misión para seguirla." : "<gray>No tienes ninguna misión en curso."}'
+    quests:
+      followed:
+        lore:
+          - "<gray>{q.description}"
+          - ""
+          - "<gray>Etapa <white>{q.stage_index + 1}</white> de <white>{q.stage_count}</white>"
+          - "<yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}"
+          - ""
+          - "<green>✔ Seguida <dark_gray>· haz clic para dejar de seguirla"
+      default:
+        lore:
+          - "<gray>{q.description}"
+          - ""
+          - "<gray>Etapa <white>{q.stage_index + 1}</white> de <white>{q.stage_count}</white>"
+          - "<yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}"
+          - ""
+          - "<gray>Haz clic para seguirla"
+    close:
+      title: "<red>Cerrar"
