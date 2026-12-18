@@ -55,6 +55,7 @@ export const questGroupKind: DocumentKindContribution = {
   parse: (src, ctx) => parseQuestGroup(src, ctx),
   serialize: (doc, project) => serializeQuestGroup(doc as QuestGroup, project),
   ltextSites: (doc) => questGroupTextSites(doc as QuestGroup),
+  textKeys: true,
   board: {
     size: { width: 300, height: 48 },
     accent: QUEST_ACCENT,

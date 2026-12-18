@@ -432,7 +432,7 @@ class QuestGroupDocumentRepositoryTest {
 
     private static Path newProject(Path parent, String lang) throws Exception {
         Files.createDirectories(parent.resolve("quest_groups"));
-        Files.writeString(parent.resolve("manifest.yaml"), "schema: manifest/v1\ndefault_lang: " + lang + "\n");
+        Files.writeString(parent.resolve("manifest.yaml"), "schema: manifest/v1\nsource_lang: " + lang + "\n");
         return parent;
     }
 
@@ -443,7 +443,7 @@ class QuestGroupDocumentRepositoryTest {
         Files.writeString(guilds.resolve("quest_groups/guild_levels.yaml"), group("G2", "Q2", ""));
 
         QuestConfigLoad load = new QuestGroupDocumentRepository(
-                ProjectFiles.directories(java.util.Map.of("quests", project, "guildes", guilds))).loadNow();
+                ProjectFiles.directories(java.util.Map.of("quests", project, "guildes", guilds)), DocumentTexts.AS_WRITTEN).loadNow();
 
         assertEquals(java.util.List.of(), load.failures());
         assertEquals("quests", load.groups().get("daily").sourceProject());
@@ -460,7 +460,7 @@ class QuestGroupDocumentRepositoryTest {
         Files.writeString(guilds.resolve("quest_groups/weekly.yaml"), group("G3", "Q3", ""));
 
         QuestConfigLoad load = new QuestGroupDocumentRepository(
-                ProjectFiles.directories(java.util.Map.of("quests", project, "guildes", guilds))).loadNow();
+                ProjectFiles.directories(java.util.Map.of("quests", project, "guildes", guilds)), DocumentTexts.AS_WRITTEN).loadNow();
 
         assertEquals(java.util.Set.of("weekly"), load.groups().keySet());
         assertEquals(1, load.failures().size());
@@ -477,7 +477,7 @@ class QuestGroupDocumentRepositoryTest {
         Files.writeString(project.resolve("quest_groups/b.yaml"), group("G1", "Q2", ""));
 
         QuestConfigLoad load = new QuestGroupDocumentRepository(
-                ProjectFiles.directories(java.util.Map.of("quests", project, "guildes", guilds))).loadNow();
+                ProjectFiles.directories(java.util.Map.of("quests", project, "guildes", guilds)), DocumentTexts.AS_WRITTEN).loadNow();
 
         assertEquals(java.util.Set.of("a"), load.groups().keySet());
         assertTrue(load.failures().getFirst().startsWith("quests/quest_groups/b.yaml: uid G1 of b is already used by a"),
@@ -488,12 +488,27 @@ class QuestGroupDocumentRepositoryTest {
     void theFingerprintFollowsTheGroupsOfOtherProjects(@TempDir Path other) throws Exception {
         Path guilds = newProject(other, "en");
         QuestGroupDocumentRepository repository = new QuestGroupDocumentRepository(
-                ProjectFiles.directories(java.util.Map.of("quests", project, "guildes", guilds)));
+                ProjectFiles.directories(java.util.Map.of("quests", project, "guildes", guilds)), DocumentTexts.AS_WRITTEN);
         Files.writeString(project.resolve("quest_groups/daily.yaml"), group("G1", "Q1", ""));
         String before = repository.fingerprint();
 
         Files.writeString(guilds.resolve("quest_groups/levels.yaml"), group("G2", "Q2", ""));
 
         assertNotEquals(before, repository.fingerprint());
+    }
+
+    @Test
+    void aTitleWrittenAsAKeyIsReadFromItsProjectsLangFiles(@TempDir Path other) throws Exception {
+        Path guilds = newProject(other, "fr");
+        Files.writeString(guilds.resolve("quest_groups/levels.yaml"),
+                group("G2", "Q2", "").replace("title: { fr: \"Quotidiennes\", en: \"Daily\" }", "title: \"{i18n:guilds.levels}\""));
+        DocumentTexts langFiles = (projectId, value, lang) ->
+                projectId.equals("guildes") && lang.equals("fr") && value.equals("{i18n:guilds.levels}") ? "Niveaux" : String.valueOf(value);
+
+        QuestConfigLoad load = new QuestGroupDocumentRepository(
+                ProjectFiles.directories(java.util.Map.of("guildes", guilds)), langFiles).loadNow();
+
+        assertEquals(java.util.List.of(), load.failures());
+        assertEquals("Niveaux", load.groups().get("levels").name());
     }
 }

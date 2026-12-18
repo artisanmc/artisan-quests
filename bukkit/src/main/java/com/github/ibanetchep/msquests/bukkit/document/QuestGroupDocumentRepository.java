@@ -26,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
  * Reads the quest groups from the {@code quest_group} Documents of <b>every</b> Artisan project:
  * {@code <project>/quest_groups/<group>.yml} (or {@code .yaml}), the group key being the file name (the Document id).
  * A module loaded on the server is usable in any project, so a group lives wherever its author
- * put it. Texts are loaded in the {@code default_lang} of the group's own project.
+ * put it. Texts are loaded in the {@code source_lang} of the group's own project, by Artisan's rule.
  *
  * <p>Reports a failure per file, plus:
  * <ul>
@@ -47,14 +47,16 @@ public final class QuestGroupDocumentRepository implements QuestConfigRepository
     public static final String DIR = "quest_groups";
 
     private final ProjectFiles projects;
+    private final DocumentTexts texts;
 
-    public QuestGroupDocumentRepository(ProjectFiles projects) {
+    public QuestGroupDocumentRepository(ProjectFiles projects, DocumentTexts texts) {
         this.projects = projects;
+        this.texts = texts;
     }
 
-    /** The module's own project only: the converter's view, and the tests'. */
+    /** The module's own project only, its texts as written: the converter's view, and the tests'. */
     public QuestGroupDocumentRepository(Path projectDir) {
-        this(ProjectFiles.directory(EditorProject.PROJECT_ID, projectDir));
+        this(ProjectFiles.directory(EditorProject.PROJECT_ID, projectDir), DocumentTexts.AS_WRITTEN);
     }
 
     @Override
@@ -98,7 +100,8 @@ public final class QuestGroupDocumentRepository implements QuestConfigRepository
                     continue;
                 }
                 Map<String, Object> doc = DocumentYaml.parse(source);
-                group = QuestGroupDocumentReader.read(key, doc, lang).withSourceProject(file.project());
+                group = QuestGroupDocumentReader.read(key, doc, value -> texts.read(file.project(), value, lang))
+                        .withSourceProject(file.project());
                 groupChanges = QuestGroupDocumentReader.keyChanges(key, doc);
             } catch (IOException | RuntimeException e) {
                 failures.add(file.path() + ": " + e.getMessage());
@@ -230,13 +233,14 @@ public final class QuestGroupDocumentRepository implements QuestConfigRepository
         return null;
     }
 
-    /** The project's default language, {@code en} when the manifest names none. */
+    /** The project's source language ({@code source_lang}, formerly {@code default_lang}), {@code en} when the manifest names none. */
     public String defaultLang(String project) {
         String manifest = moduleFile(project);
         if (manifest == null) return "en";
         Object lang;
         try {
-            lang = DocumentYaml.parse(manifest).get("default_lang");
+            Map<String, Object> module = DocumentYaml.parse(manifest);
+            lang = module.containsKey("source_lang") ? module.get("source_lang") : module.get("default_lang");
         } catch (IOException e) {
             throw new UncheckedIOException(project + ": its artisan-module.yml: " + e.getMessage(), e);
         }

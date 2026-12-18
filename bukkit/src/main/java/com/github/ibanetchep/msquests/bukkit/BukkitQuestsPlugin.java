@@ -203,7 +203,7 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
             return;
         }
         documentRepository = new QuestGroupDocumentRepository(
-                new ArtisanProjectFiles(artisanIntegration.getApi().getProject()));
+                new ArtisanProjectFiles(artisanIntegration.getApi().getProject()), artisanIntegration.getApi().getProject()::text);
         QuestRepository questRepository = new ArtisanQuestSqlRepository(dbAccess);
         KeyChangeRepository keyChangeRepository = new KeyChangeSqlRepository(dbAccess);
         ActorSqlRepository actorRepository = new ActorSqlRepository(dbAccess);

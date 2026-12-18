@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Reads a {@code quest_group/v1} Document into the {@link QuestGroupConfigDTO} the mapper,
@@ -65,11 +66,8 @@ public final class QuestGroupDocumentReader {
     private QuestGroupDocumentReader() {
     }
 
-    /**
-     * @param groupKey the Document id
-     * @param lang     language the texts are loaded in (the project's {@code default_lang})
-     */
-    public static QuestGroupConfigDTO read(String groupKey, Map<String, Object> doc, String lang) {
+    /** {@code groupKey}: the Document id; {@code texts}: a text of it in the language the group is loaded in. */
+    public static QuestGroupConfigDTO read(String groupKey, Map<String, Object> doc, Function<Object, String> texts) {
         Object schema = doc.get("schema");
         if (!SCHEMA.equals(schema)) {
             throw new DocumentException("schema", "expected " + SCHEMA + ", got " + schema);
@@ -101,7 +99,7 @@ public final class QuestGroupDocumentReader {
             for (Map.Entry<String, Object> tier : map(doc.get("tiers"), "tiers").entrySet()) {
                 String path = "tiers." + tier.getKey();
                 tiers.put(tier.getKey(), new QuestTierConfigDTO(
-                        Ltext.resolve(map(tier.getValue(), path).get("title"), lang, path + ".title")));
+                        Ltext.resolve(map(tier.getValue(), path).get("title"), texts, path + ".title")));
             }
         }
 
@@ -142,7 +140,7 @@ public final class QuestGroupDocumentReader {
         Set<String> questUids = new HashSet<>();
         List<Object> questItems = list(doc.get("quests"), "quests");
         for (int i = 0; i < questItems.size(); i++) {
-            QuestConfigDTO quest = quest(questItems.get(i), "quests[" + i + "]", lang);
+            QuestConfigDTO quest = quest(questItems.get(i), "quests[" + i + "]", texts);
             if (quest.uid() != null && (quest.uid().equals(uid) || !questUids.add(quest.uid()))) {
                 throw new DocumentException("quests[" + i + "].uid", "uid " + quest.uid() + " is used twice in this group");
             }
@@ -153,8 +151,8 @@ public final class QuestGroupDocumentReader {
         try {
             return new QuestGroupConfigDTO(
                     groupKey,
-                    Ltext.resolve(doc.get("title"), lang, "title"),
-                    Ltext.resolve(doc.get("description"), lang, "description"),
+                    Ltext.resolve(doc.get("title"), texts, "title"),
+                    Ltext.resolve(doc.get("description"), texts, "description"),
                     quests,
                     integer(limits.get("max_active"), "limits.max_active"),
                     integer(limits.get("max_per_period"), "limits.max_per_period"),
@@ -168,7 +166,7 @@ public final class QuestGroupDocumentReader {
                     bool(rotation.get("enabled"), "rotation.enabled"),
                     integer(rotation.get("max_per_period"), "rotation.max_per_period"),
                     distributionDto,
-                    Ltext.resolve(doc.get("objective_line"), lang, "objective_line"),
+                    Ltext.resolve(doc.get("objective_line"), texts, "objective_line"),
                     uid,
                     timezone,
                     null);
@@ -311,7 +309,7 @@ public final class QuestGroupDocumentReader {
         return key;
     }
 
-    private static QuestConfigDTO quest(Object item, String path, String lang) {
+    private static QuestConfigDTO quest(Object item, String path, Function<Object, String> texts) {
         Map<String, Object> quest = map(item, path);
         String key = requiredString(quest, "key", path);
         String uid = optionalString(quest, "uid", path);
@@ -349,7 +347,7 @@ public final class QuestGroupDocumentReader {
 
             stages.add(new QuestStageConfigDTO(
                     stageKey,
-                    Ltext.resolve(stage.get("title"), lang, stagePath + ".title"),
+                    Ltext.resolve(stage.get("title"), texts, stagePath + ".title"),
                     flow != null ? flow(flow, stagePath + ".flow") : null,
                     objectives));
         }
@@ -376,8 +374,8 @@ public final class QuestGroupDocumentReader {
         try {
             return new QuestConfigDTO(
                     key,
-                    Ltext.resolve(quest.get("title"), lang, path + ".title"),
-                    Ltext.resolve(quest.get("description"), lang, path + ".description"),
+                    Ltext.resolve(quest.get("title"), texts, path + ".title"),
+                    Ltext.resolve(quest.get("description"), texts, path + ".description"),
                     QuestDuration.parse(quest.get("duration"), path + ".duration"),
                     string(quest.get("tier"), path + ".tier"),
                     onComplete,

@@ -3,7 +3,7 @@ import type {
   DocumentParseResult,
   LTextSiteContribution,
 } from "@artisan/editor-sdk";
-import { fieldText, newTextKey } from "@artisan/editor-sdk";
+import { newTextKey, textWire } from "@artisan/editor-sdk";
 
 /**
  * A `quest_group/v1` Document in the editor (ArtisanQuests design §3): the file with its
@@ -457,7 +457,7 @@ const ORDER = [
 ];
 
 export function serializeQuestGroup(group: QuestGroup, project: unknown): Raw {
-  const t = (node: Text) => fieldText(project, node.key);
+  const t = (node: Text) => textWire(project, node.key);
   const optional = (node: Text) => {
     const value = t(node);
     return isEmptyText(value) ? undefined : value;
