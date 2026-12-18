@@ -155,7 +155,7 @@ Root package: `com.github.ibanetchep.msquests.bukkit`
 
 ## Artisan integration
 
-**Required** (`depend: [Artisan]` in `plugin.yml`, Artisan API 1.5.0+). At the very
+**Required** (`depend: [Artisan]` in `plugin.yml`, Artisan API 1.29.0+). At the very
 start of `onEnable`, `ArtisanIntegration.resolve` loads `ArtisanAPI` from the
 `ServicesManager`; if it is missing or too old, the plugin disables itself with a
 SEVERE message, before opening the database. Once the services are wired, `MsQuestsArtisanModule`
@@ -660,7 +660,8 @@ where starting would show every player an empty journal.
 The group key is the file name and a quest is identified by its key in the group: a file
 written by hand needs nothing else (see *Identity and key changes* below).
 `QuestGroupDocumentReader` produces a `QuestGroupConfigDTO` (`ltext`
-texts resolved in the manifest's `default_lang`, `duration` as `24h`/`90m`, cron with
+texts read by Artisan's rule (`ProjectContentApi.text`, through `DocumentTexts`: plain, `{i18n:key}`
+of the project's lang files, or per language) in the manifest's `source_lang`, `duration` as `24h`/`90m`, cron with
 `reset.timezone`) and rejects the whole file on an error, with the path of the faulty value first:
 a `uid` already taken (server-wide), an `old_key` that is still a key, repeated objective key in a
 quest, etc. A group key is unique on the server, since commands and placeholders
