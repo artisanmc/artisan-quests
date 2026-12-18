@@ -8,9 +8,9 @@ sidebar:
 ## Unreleased
 
 - Requires Artisan API 1.29.0. A quest group's texts are read like Artisan's menus: plain, a
-  `{i18n:key}` of the project's lang files, or one per language, in the project's source language
-  (`source_lang`, formerly `default_lang`). The editor writes a text plain, or as a key once it is
-  made translatable.
+  `{i18n:key}` from the project's lang files, or one value per language. The journal, tracking HUD,
+  placeholders and actions use each player's language and fall back to the project's `source_lang`.
+  An objective can set a translated `title` to override its default label.
 
 - Quests are read from the editor's quest groups only: `content_source`, `quests/*.yml` and
   `/artisanquests migrate` are gone. A server still on `quests/*.yml` converts on 1.0.0-dev.19

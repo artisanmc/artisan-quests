@@ -1,5 +1,8 @@
 package com.github.ibanetchep.msquests.core.dto;
 
+import com.github.ibanetchep.msquests.core.lang.QuestTexts;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import com.github.ibanetchep.msquests.core.quest.objective.Flow;
 
 import java.util.List;
@@ -8,8 +11,13 @@ public record QuestStageConfigDTO(
         String key,
         String name,
         Flow flow,
-        List<QuestObjectiveConfigDTO> objectives
+        List<QuestObjectiveConfigDTO> objectives,
+        @JsonIgnore QuestTexts texts
 ) {
+    public QuestStageConfigDTO(String key, String name, Flow flow, List<QuestObjectiveConfigDTO> objectives) {
+        this(key, name, flow, objectives, null);
+    }
+
     /**
      * Compact constructor with validation
      */

@@ -1,5 +1,7 @@
 package com.github.ibanetchep.msquests.core.quest.config;
 
+import com.github.ibanetchep.msquests.core.lang.QuestTexts;
+import com.github.ibanetchep.msquests.core.lang.Translator;
 import java.util.List;
 import java.util.Objects;
 import com.github.ibanetchep.msquests.core.dto.QuestObjectiveConfigDTO;
@@ -13,6 +15,17 @@ import com.github.ibanetchep.msquests.core.quest.config.condition.Conditions;
  */
 public abstract class QuestObjectiveConfig implements Translatable, PlaceholderProvider {
 
+    private final QuestTexts texts;
+    private final String title;
+
+    public QuestTexts getTexts() {
+        return texts;
+    }
+
+    public String getTitle(Translator translator) {
+        return QuestTexts.resolve(texts, "title", translator, title);
+    }
+
     protected final String key;
     protected final String type;
     private final List<String> formerKeys;
@@ -20,6 +33,8 @@ public abstract class QuestObjectiveConfig implements Translatable, PlaceholderP
 
     protected QuestObjectiveConfig(QuestObjectiveConfigDTO dto) {
         this.key = dto.key();
+        this.texts = dto.texts();
+        this.title = dto.params().get("title") instanceof String text ? text : null;
         this.type = dto.type();
         this.formerKeys = formerKeys(dto.params().get("old_key"));
     }

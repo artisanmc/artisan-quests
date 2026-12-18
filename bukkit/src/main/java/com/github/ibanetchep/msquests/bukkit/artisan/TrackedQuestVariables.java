@@ -90,8 +90,9 @@ final class TrackedQuestVariables {
     private @Nullable Map<String, String> values(Player player) {
         Tracked tracked = tracked(player);
         if (tracked == null) return null;
-        Map<String, String> values = new LinkedHashMap<>(tracked.quest().getPlaceholders(BukkitTranslator.getInstance()));
-        values.putAll(tracked.objective().getPlaceholders(BukkitTranslator.getInstance()));
+        var translator = BukkitTranslator.getInstance().forViewer(player);
+        Map<String, String> values = new LinkedHashMap<>(tracked.quest().getPlaceholders(translator));
+        values.putAll(tracked.objective().getPlaceholders(translator));
         return values;
     }
 

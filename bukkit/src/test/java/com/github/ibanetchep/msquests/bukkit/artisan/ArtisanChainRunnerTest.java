@@ -3,6 +3,7 @@ package com.github.ibanetchep.msquests.bukkit.artisan;
 import com.github.ibanetchep.msquests.bukkit.BukkitQuestsPlugin;
 import com.github.ibanetchep.msquests.bukkit.artisan.ArtisanFixtures.TestActor;
 import com.github.ibanetchep.msquests.bukkit.lang.BukkitTranslator;
+import com.github.ibanetchep.msquests.core.lang.Translator;
 import com.github.ibanetchep.msquests.core.quest.actor.Quest;
 import com.github.ibanetchep.msquests.core.quest.actor.QuestStatus;
 import com.github.ibanetchep.msquests.core.quest.config.QuestConfig;
@@ -44,7 +45,9 @@ class ArtisanChainRunnerTest {
     void setUp() {
         server = MockBukkit.mock();
         plugin = mock(BukkitQuestsPlugin.class);
-        when(plugin.getTranslator()).thenReturn(mock(BukkitTranslator.class));
+        BukkitTranslator translator = mock(BukkitTranslator.class);
+        when(translator.forViewer(any())).thenReturn(translator);
+        when(plugin.getTranslator()).thenReturn(translator);
         actions = mock(ModuleActionsApi.class);
         runner = new ArtisanChainRunner(plugin, actions);
     }
@@ -81,6 +84,29 @@ class ArtisanChainRunnerTest {
         assertEquals(true, args.getValue().get("tracked"));
         assertTrue(args.getValue().containsKey("objectives"));
         verify(plugin, never()).runSync(any());
+    }
+
+    @Test
+    void sharedQuestBindingsAreRenderedForEachMember() {
+        Player french = server.addPlayer();
+        Player english = server.addPlayer();
+        Quest quest = questOf(french.getUniqueId(), english.getUniqueId());
+        quest.getQuestConfig().setTexts((field, lang) ->
+                "title".equals(field) ? Map.of("fr", "Pierre", "en", "Stone").get(lang) : null);
+
+        Translator fr = mock(Translator.class);
+        Translator en = mock(Translator.class);
+        when(fr.language()).thenReturn("fr");
+        when(en.language()).thenReturn("en");
+        when(plugin.getTranslator().forViewer(french)).thenReturn(fr);
+        when(plugin.getTranslator().forViewer(english)).thenReturn(en);
+
+        runner.run(chain, ChainContext.of(quest));
+
+        verify(actions).run(eq(french), eq(chain.steps()), argThat(args ->
+                "Pierre".equals(args.get("quest_title")) && "Pierre".equals(args.get("quest_name"))), anyString());
+        verify(actions).run(eq(english), eq(chain.steps()), argThat(args ->
+                "Stone".equals(args.get("quest_title")) && "Stone".equals(args.get("quest_name"))), anyString());
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.github.ibanetchep.msquests.core.quest.config.group;
 
+import com.github.ibanetchep.msquests.core.lang.QuestTexts;
+import com.github.ibanetchep.msquests.core.quest.config.NamedQuestConfig;
 import com.github.ibanetchep.msquests.core.lang.PlaceholderProvider;
 import com.github.ibanetchep.msquests.core.lang.Translator;
 import com.github.ibanetchep.msquests.core.quest.config.QuestConfig;
@@ -11,14 +13,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.time.Instant;
 import java.time.ZoneId;
-import java.util.LinkedHashMap;
+import java.util.Objects;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class QuestGroupConfig implements PlaceholderProvider {
+public class QuestGroupConfig extends NamedQuestConfig.Described implements PlaceholderProvider {
 
     /** {@link #getObjectiveLine()} of a group that sets none: MSQuests' usual list item. */
     public static final String DEFAULT_OBJECTIVE_LINE = "<newline> - {objective_name}";
@@ -210,11 +212,11 @@ public class QuestGroupConfig implements PlaceholderProvider {
         return allPeriodQuestsCompleteActions;
     }
 
-    /**
-     * How the {@code {objectives}} binding of a chain renders one objective: {@code {name}}
-     * placeholders of the objective ({@code {objective_name}}, {@code {objective_progress}}…),
-     * the lines joined as they are.
-     */
+    /** One line of the {@code {objectives}} binding, with objective placeholders. */
+    public String getObjectiveLine(Translator translator) {
+        return QuestTexts.resolve(getTexts(), "objective_line", translator, getObjectiveLine());
+    }
+
     public String getObjectiveLine() {
         return objectiveLine;
     }
@@ -360,11 +362,9 @@ public class QuestGroupConfig implements PlaceholderProvider {
 
     @Override
     public Map<String, String> getPlaceholders(Translator translator) {
-        Map<String, String> placeholders = new LinkedHashMap<>();
-        placeholders.put("group_key", key);
-        placeholders.put("group_name", name != null ? name : "");
-        placeholders.put("group_description", description != null ? description : "");
-        return placeholders;
+        return Map.of("group_key", key,
+                "group_name", Objects.toString(getName(translator), ""),
+                "group_description", Objects.toString(getDescription(translator), ""));
     }
 
     public static class Builder {

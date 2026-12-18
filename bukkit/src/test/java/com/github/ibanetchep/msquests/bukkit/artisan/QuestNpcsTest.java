@@ -65,7 +65,9 @@ class QuestNpcsTest {
         when(plugin.getPlayerProfileRegistry()).thenReturn(new PlayerProfileRegistry());
         when(plugin.getQuestDistributionService()).thenReturn(distribution);
         when(plugin.getQuestProgressService()).thenReturn(progress);
-        when(plugin.getTranslator()).thenReturn(mock(BukkitTranslator.class));
+        BukkitTranslator translator = mock(BukkitTranslator.class);
+        when(translator.forViewer(any())).thenReturn(translator);
+        when(plugin.getTranslator()).thenReturn(translator);
         npcs = new QuestNpcs(plugin);
 
         player = mock(Player.class);

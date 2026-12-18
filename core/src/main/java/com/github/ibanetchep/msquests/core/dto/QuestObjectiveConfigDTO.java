@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import com.github.ibanetchep.msquests.core.lang.QuestTexts;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,6 +18,12 @@ public class QuestObjectiveConfigDTO {
     private String type;
 
     private final Map<String, Object> params = new HashMap<>();
+
+    @JsonIgnore
+    private QuestTexts texts;
+
+    public QuestTexts texts() { return texts; }
+    public void setTexts(QuestTexts texts) { this.texts = texts; }
 
     public QuestObjectiveConfigDTO() {}
 

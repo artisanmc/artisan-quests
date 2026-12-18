@@ -193,8 +193,8 @@ public class Quest implements PlaceholderProvider {
         placeholders.put("actor_name", actor.getName());
         placeholders.put("quest_actor_name", actor.getName());
         placeholders.put("quest_actor_type", actor.getActorType());
-        placeholders.put("quest_name", questConfig.getName());
-        placeholders.put("quest_description", questConfig.getDescription() != null ? questConfig.getDescription() : "");
+        placeholders.put("quest_name", questConfig.getName(translator));
+        placeholders.put("quest_description", java.util.Objects.toString(questConfig.getDescription(translator), ""));
         placeholders.put("quest_stage_index", getCurrentStageIndex() + "");
         placeholders.put("quest_stage_count", getStages().size() + "");
         placeholders.put("quest_status_prefix", translator.getRaw(status.getPrefixTranslationKey()));

@@ -1,7 +1,9 @@
 package com.github.ibanetchep.msquests.bukkit.placeholder;
 
+import com.github.ibanetchep.msquests.bukkit.lang.BukkitTranslator;
 import com.github.ibanetchep.msquests.bukkit.config.PlaceholdersConfig;
 import com.github.ibanetchep.msquests.core.lang.TranslationKey;
+import com.github.ibanetchep.msquests.core.lang.Translator;
 import com.github.ibanetchep.msquests.bukkit.text.MessageBuilder;
 import com.github.ibanetchep.msquests.core.quest.actor.ActorQuestGroup;
 import com.github.ibanetchep.msquests.core.quest.actor.Quest;
@@ -89,16 +91,18 @@ public class QuestPlaceholders {
         }
 
         Quest quest = profile.getTrackedQuest();
+        BukkitTranslator source = BukkitTranslator.getInstance();
+        Translator translator = source != null ? source.forPlayer(playerId) : null;
 
         switch (params.toLowerCase()) {
             case "tracked_name":
-                return getQuestName(quest);
+                return getQuestName(translator, quest);
 
             case "tracked":
-                return getQuestPlaceholder(quest);
+                return getQuestPlaceholder(translator, quest);
 
             case "tracked_stage":
-                return getStagePlaceholder(quest);
+                return getStagePlaceholder(translator, quest);
 
             case "tracked_stage_count":
                 return getStageCount(quest);
@@ -107,7 +111,7 @@ public class QuestPlaceholders {
                 return getStageIndex(quest);
 
             case "tracked_objective_firstactive":
-                return getFirstActiveObjectivePlaceholder(quest);
+                return getFirstActiveObjectivePlaceholder(translator, quest);
 
             case "tracked_objective_firstactive_index":
                 return getFirstActiveObjectiveIndex(quest);
@@ -120,7 +124,7 @@ public class QuestPlaceholders {
         if (matcher.matches()) {
             int objectiveIndex = Integer.parseInt(matcher.group(1));
             if (objectiveIndex >= 1 && objectiveIndex <= MAX_OBJECTIVES) {
-                return getObjectivePlaceholder(quest, objectiveIndex);
+                return getObjectivePlaceholder(translator, quest, objectiveIndex);
             }
         }
 
@@ -160,12 +164,11 @@ public class QuestPlaceholders {
             Quest current = active.get(index);
 
             return switch (type) {
-                case "quest" -> getQuestPlaceholder(current);
-                case "quest_name" -> getQuestName(current);
-                case "quest_description" -> current.getQuestConfig().getDescription() != null
-                        ? current.getQuestConfig().getDescription() : "";
+                case "quest" -> getQuestPlaceholder(translator, current);
+                case "quest_name" -> getQuestName(translator, current);
+                case "quest_description" -> java.util.Objects.toString(current.getQuestConfig().getDescription(translator), "");
                 case "quest_progress" -> formatPercent(current.getProgressRatio());
-                case "quest_objective" -> getFirstActiveObjectivePlaceholder(current);
+                case "quest_objective" -> getFirstActiveObjectivePlaceholder(translator, current);
                 case "quest_objective_progress" -> {
                     QuestObjective objective = getFirstActiveObjective(current);
                     yield objective != null ? formatPercent(objective.getProgressRatio()) : "";
@@ -213,23 +216,23 @@ public class QuestPlaceholders {
     }
 
     @Nullable
-    private String getQuestName(@Nullable Quest quest) {
-        return quest != null ? quest.getQuestConfig().getName() : "";
+    private String getQuestName(Translator translator, @Nullable Quest quest) {
+        return quest != null ? quest.getQuestConfig().getName(translator) : "";
     }
 
     @Nullable
-    private String getQuestPlaceholder(@Nullable Quest quest) {
+    private String getQuestPlaceholder(Translator translator, @Nullable Quest quest) {
         if (quest == null) {
             return "";
         }
 
         return MessageBuilder.translatable(TranslationKey.PLACEHOLDER_QUEST)
                 .applyPlaceholderResolver(quest)
-                .toStringRaw();
+                .toStringRaw(translator);
     }
 
     @Nullable
-    private String getStagePlaceholder(@Nullable Quest quest) {
+    private String getStagePlaceholder(Translator translator, @Nullable Quest quest) {
         QuestStage stage = getCurrentStage(quest);
         if (stage == null) {
             return "";
@@ -237,7 +240,7 @@ public class QuestPlaceholders {
 
         return MessageBuilder.translatable(TranslationKey.PLACEHOLDER_STAGE)
                 .applyPlaceholderResolver(stage)
-                .toStringRaw();
+                .toStringRaw(translator);
     }
 
     @Nullable
@@ -255,7 +258,7 @@ public class QuestPlaceholders {
     }
 
     @Nullable
-    private String getObjectivePlaceholder(@Nullable Quest quest, int index) {
+    private String getObjectivePlaceholder(Translator translator, @Nullable Quest quest, int index) {
         QuestStage stage = getCurrentStage(quest);
         if (stage == null) {
             return "";
@@ -269,11 +272,11 @@ public class QuestPlaceholders {
         QuestObjective objective = objectives.get(index - 1);
         return MessageBuilder.translatable(TranslationKey.PLACEHOLDER_OBJECTIVE)
                 .applyPlaceholderResolver(objective)
-                .toStringRaw();
+                .toStringRaw(translator);
     }
 
     @Nullable
-    private String getFirstActiveObjectivePlaceholder(@Nullable Quest quest) {
+    private String getFirstActiveObjectivePlaceholder(Translator translator, @Nullable Quest quest) {
         QuestObjective objective = getFirstActiveObjective(quest);
         if (objective == null) {
             return "";
@@ -281,7 +284,7 @@ public class QuestPlaceholders {
 
         return MessageBuilder.translatable(TranslationKey.PLACEHOLDER_OBJECTIVE)
                 .applyPlaceholderResolver(objective)
-                .toStringRaw();
+                .toStringRaw(translator);
     }
 
     private String getFirstActiveObjectiveIndex(@Nullable Quest quest) {

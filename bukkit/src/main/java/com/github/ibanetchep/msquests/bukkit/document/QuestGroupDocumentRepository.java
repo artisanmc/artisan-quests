@@ -26,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
  * Reads the quest groups from the {@code quest_group} Documents of <b>every</b> Artisan project:
  * {@code <project>/quest_groups/<group>.yml} (or {@code .yaml}), the group key being the file name (the Document id).
  * A module loaded on the server is usable in any project, so a group lives wherever its author
- * put it. Texts are loaded in the {@code source_lang} of the group's own project, by Artisan's rule.
+ * put it. Each group keeps its own project and source language for rendering.
  *
  * <p>Reports a failure per file, plus:
  * <ul>
@@ -100,7 +100,13 @@ public final class QuestGroupDocumentRepository implements QuestConfigRepository
                     continue;
                 }
                 Map<String, Object> doc = DocumentYaml.parse(source);
-                group = QuestGroupDocumentReader.read(key, doc, value -> texts.read(file.project(), value, lang))
+                group = QuestGroupDocumentReader.read(key, doc, new Ltext(
+                        value -> texts.read(file.project(), value, lang),
+                        (value, language) -> {
+                            if (texts == DocumentTexts.AS_WRITTEN && value instanceof Map<?, ?> map
+                                    && !map.containsKey(language)) return null;
+                            return texts.read(file.project(), value, language);
+                        }))
                         .withSourceProject(file.project());
                 groupChanges = QuestGroupDocumentReader.keyChanges(key, doc);
             } catch (IOException | RuntimeException e) {

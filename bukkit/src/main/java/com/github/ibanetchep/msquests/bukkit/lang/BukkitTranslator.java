@@ -1,5 +1,6 @@
 package com.github.ibanetchep.msquests.bukkit.lang;
 
+import com.github.ibanetchep.msquests.core.quest.config.QuestObjectiveConfig;
 import com.github.ibanetchep.msquests.core.lang.PlaceholderProvider;
 import com.github.ibanetchep.msquests.core.lang.Translatable;
 import com.github.ibanetchep.msquests.core.lang.TranslationKey;
@@ -17,6 +18,9 @@ import dev.dejvokep.boostedyaml.settings.updater.UpdaterSettings;
 import net.artisanmc.modules.api.translation.MessageBundle;
 import net.artisanmc.modules.api.translation.MessageBundleDeclaration;
 import net.artisanmc.modules.api.translation.TranslationsApi;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,6 +29,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -81,8 +86,29 @@ public class BukkitTranslator implements Translator {
         return INSTANCE.getRaw(translatable);
     }
 
-    public static Translator getInstance() {
+    public static BukkitTranslator getInstance() {
         return INSTANCE;
+    }
+
+    public Translator forPlayer(UUID playerId) {
+        return translations == null || playerId == null ? this : forViewer(Bukkit.getPlayer(playerId));
+    }
+
+    public Translator forViewer(@Nullable CommandSender viewer) {
+        if (translations == null || !(viewer instanceof Player)) return this;
+        return new ViewerTranslator(this, translations.langOf(viewer));
+    }
+
+    private record ViewerTranslator(BukkitTranslator source, String language) implements Translator {
+        @Override
+        public String getRaw(String key) {
+            return source.getRaw(key);
+        }
+
+        @Override
+        public String getRaw(Translatable translatable) {
+            return render(translatable, this);
+        }
     }
 
     public void load() {
@@ -220,13 +246,18 @@ public class BukkitTranslator implements Translator {
      */
     @Override
     public String getRaw(Translatable translatable) {
+        return render(translatable, this);
+    }
+
+    private static String render(Translatable translatable, Translator translator) {
         Map<String, String> placeholders = null;
 
         if(translatable instanceof PlaceholderProvider placeholderProvider) {
-            placeholders = placeholderProvider.getPlaceholders(this);
+            placeholders = placeholderProvider.getPlaceholders(translator);
         }
 
-        String raw = getRaw(translatable.getTranslationKey());
+        String raw = translatable instanceof QuestObjectiveConfig config ? config.getTitle(translator) : null;
+        if (raw == null) raw = translator.getRaw(translatable.getTranslationKey());
 
         if (placeholders != null) {
             for (Map.Entry<String, String> entry : placeholders.entrySet()) {
