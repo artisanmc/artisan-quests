@@ -18,6 +18,8 @@ public final class ArtisanIntegration {
 
     /** The oldest Artisan API this plugin runs on. */
     public static final String MIN_API_VERSION = "1.29.0";
+    /** First Artisan release providing the required API. */
+    public static final String MIN_ARTISAN_VERSION = "1.3.0";
 
     private final BukkitQuestsPlugin plugin;
     private final ArtisanAPI api;
@@ -30,28 +32,27 @@ public final class ArtisanIntegration {
     }
 
     /**
-     * The integration bound to the running Artisan, or null after logging why MSQuests cannot
+     * The integration bound to the running Artisan, or null after logging why ArtisanQuests cannot
      * start: Artisan missing, its API not registered, or older than {@link #MIN_API_VERSION}.
      */
     public static @Nullable ArtisanIntegration resolve(BukkitQuestsPlugin plugin) {
         try {
             ArtisanAPI api = plugin.getServer().getServicesManager().load(ArtisanAPI.class);
             if (api == null) {
-                plugin.getLogger().severe("Artisan is required but its API is not available. "
-                        + "Install Artisan (API " + MIN_API_VERSION + "+) next to MSQuests.");
+                plugin.getLogger().severe("Artisan is unavailable. ArtisanQuests needs Artisan "
+                        + MIN_ARTISAN_VERSION + " or later.");
                 return null;
             }
             if (!api.isCompatibleWith(MIN_API_VERSION)) {
-                plugin.getLogger().severe("Artisan API " + api.getApiVersion() + " is too old: MSQuests needs "
-                        + MIN_API_VERSION + "+ (same major). Update Artisan.");
+                plugin.getLogger().severe("Update Artisan. ArtisanQuests needs Artisan "
+                        + MIN_ARTISAN_VERSION + " or later.");
                 return null;
             }
             MessageBuilder.useText(api.getText());
             return new ArtisanIntegration(plugin, api);
         } catch (LinkageError e) {
-            // An Artisan 1.x jar: the 2.x packages this plugin links against do not exist there.
-            plugin.getLogger().log(Level.SEVERE, "Installed Artisan is incompatible: MSQuests needs API "
-                    + MIN_API_VERSION + "+.", e);
+            plugin.getLogger().log(Level.SEVERE, "Installed Artisan is incompatible. ArtisanQuests needs Artisan "
+                    + MIN_ARTISAN_VERSION + " or later.", e);
             return null;
         }
     }
@@ -61,7 +62,7 @@ public final class ArtisanIntegration {
         MsQuestsArtisanModule created = new MsQuestsArtisanModule(plugin);
         api.getModules().register(created);
         this.module = created;
-        plugin.getLogger().info("Artisan module registered (API " + api.getApiVersion() + ").");
+        plugin.getLogger().info("Artisan module registered.");
     }
 
     public ArtisanAPI getApi() {

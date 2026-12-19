@@ -58,7 +58,7 @@ tracking:
     color: WHITE
     style: PROGRESS
     show_progress: true
-    # On Artisan 1.16+, the tracked quest is the HUD element "quest_tracking" of ArtisanQuests'
+    # The tracked quest is the HUD element "quest_tracking" of ArtisanQuests'
     # folder, edited in the editor (with the pack: its layers; without: a boss bar). message, color,
     # style and show_progress then only apply while no project has that element.
 

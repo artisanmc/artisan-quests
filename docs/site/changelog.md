@@ -7,7 +7,7 @@ sidebar:
 
 ## Unreleased
 
-- Requires Artisan API 1.29.0. A quest group's texts are read like Artisan's menus: plain, a
+- Requires Artisan 1.3.0 or later. A quest group's texts are read like Artisan's menus: plain, a
   `{i18n:key}` from the project's lang files, or one value per language. The journal, tracking HUD,
   placeholders and actions use each player's language and fall back to the project's `source_lang`.
   An objective can set a translated `title` to override its default label.
@@ -19,8 +19,7 @@ sidebar:
 
 - Artisan's Deploy review now says what a change to a quest group does to the players who have its
   quests in progress, with how many are concerned: who loses progress, who moves on, who is not asked
-  for the new content. A change that makes players lose something asks for a confirmation. Needs
-  Artisan API 1.9.0 (the plugin still starts on 1.5.0, without it).
+  for the new content. A change that makes players lose something asks for a confirmation.
 
 - Changing a quest's key in the editor now asks what becomes of the players' progress: keep it or
   start from zero. Until you answer, it is kept.
@@ -44,21 +43,20 @@ sidebar:
   keep working: progress stored under them moves to the keys at the first load, with nothing to run.
 - Import from BeautyQuests (1.0 and 2.x, files or database) with Artisan's `/artisan import
   msquests:beautyquests`: quests into two quest groups, Citizens starter NPCs into ArtisanNpcs files,
-  players' progress into `artisan_quests_*`, with a dry run, a report and a rollback. Needs Artisan API
-  1.7.0 (the plugin still starts on 1.5.0, without the import).
+  players' progress into `artisan_quests_*`, with a dry run, a report and a rollback.
 - An objective whose `item` is a whole item (written by the editor) no longer fails the quest reload.
 - Jackson is relocated in the jar: on Paper 1.21.8, the server's Jackson made the quest Documents fail to
   read.
 - An NPC's line written in the quest: `line` on a giver, a `talk_npc` or a `deliver_item` (and `missing_line`),
   a text or one per language. `quests:npc` rows carry it; ArtisanNpcs has it said by the NPC's speaker, so a
   single sentence needs no conversation file. The editor has the field.
-- Requires Artisan API 1.4.0. The editor's "Who plays" lists the actor types registered on the server
+- The editor's "Who plays" lists the actor types registered on the server
   (`guild` with MSGuilds), reported as the option list `quests:actor_types`.
 - A stage without a name reads `Stage 2` (its place in the quest) wherever its name shows: `%stage_name%`,
   the `quests:*` rows. The text is `placeholder.stage_default_name` in the language files.
 - Renamed from MSQuests to Artisan Quests: plugin `ArtisanQuests`, `/artisanquests`, `artisanquests.*`
   permissions. The former names keep working.
-- Requires Artisan API 1.0.0 (Artisan 1.0.0). Runs on Paper, Folia and Spigot.
+- Runs on Paper, Folia and Spigot.
 - `content_source: artisan`: quest groups as Documents of Artisan projects, edited in the editor, progress
   in `artisan_quests_*`; `/artisanquests migrate` converts `quests/*.yml`.
 - Rewards, hooks and requirements are Artisan action chains and conditions; `quests:*` actions.
