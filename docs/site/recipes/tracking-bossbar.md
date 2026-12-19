@@ -21,17 +21,10 @@ Restart, then `/quest track daily hunter`: the boss bar shows the objective and 
 
 ## A styled HUD instead of the bar
 
-1. With Artisan 1.13+, create a tracked quest HUD named `tracked` in the `quests` project.
+1. In the `quests` project, edit the `quest_tracking` HUD element.
 2. Keep the name and count on one line so they stay together for long names.
    For example, use `{objective_name} [{objective_progress}/{objective_target}]`.
-3. Deploy the HUD to include its images in the pack. Set `hud` in `config.yml` and restart.
-
-```yaml
-tracking:
-  bossbar:
-    enabled: true
-    hud: tracked        # or quests:tracked
-```
+3. Deploy the HUD to include its images in the pack.
 
 Bedrock players and players without the pack see the standard boss bar.
 If a HUD image is missing from the pack, everyone sees the standard bar.

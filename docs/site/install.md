@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-1. Install [Artisan](../../artisan/getting-started/install-admin/) 1.0.0 or newer.
+1. Install [Artisan](../../artisan/getting-started/install-admin/) 1.3.0 or later.
 2. Drop `artisanquests-<version>.jar` into `plugins/`.
 3. Start the server. `plugins/ArtisanQuests/config.yml` is written; the example group `example_daily`
    is offered in the editor's module templates.

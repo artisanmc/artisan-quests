@@ -116,7 +116,7 @@ migration won't transfer.
 ## Changing a quest players have started
 
 Review the affected player count before deploying. Changes that lose progress
-require confirmation in the editor (Artisan API 1.9.0+).
+require confirmation in the editor.
 
 | Change | Effect on active players |
 | --- | --- |

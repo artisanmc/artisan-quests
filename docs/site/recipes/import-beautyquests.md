@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Import BeautyQuests 1.0 or 2.x with Artisan 1.7.0 or later.
+Import BeautyQuests 1.0 or 2.x with Artisan 1.3.0 or later.
 
 1. Keep `plugins/BeautyQuests`. If `database.enabled: true`, keep its database reachable.
 2. Preview the import with `/artisan import msquests:beautyquests`.
