@@ -346,7 +346,7 @@ class QuestRowsTest {
         Map<String, Object> row = QuestRows.activeRow(quest, null, TRANSLATOR);
         String menu;
         try (java.io.InputStream in = getClass().getClassLoader().getResourceAsStream(
-                MsQuestsArtisanModule.SYSTEM_ROOT + "/" + MsQuestsArtisanModule.SYSTEM_FILES.getFirst())) {
+                QuestTemplates.SYSTEM_ROOT + "/" + QuestTemplates.SYSTEM_FILES.getFirst())) {
             menu = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         }
 
@@ -368,13 +368,13 @@ class QuestRowsTest {
         assertEquals("quests:journal", command.getOpensMenu());
         assertEquals("artisanquests.journal", command.getPermission());
         var template = net.artisanmc.modules.api.template.TemplateDeclaration.fromResources(
-                getClass().getClassLoader(), MsQuestsArtisanModule.SYSTEM_ROOT, MsQuestsArtisanModule.SYSTEM_TEMPLATE,
-                MsQuestsArtisanModule.SYSTEM_VERSION, MsQuestsArtisanModule.SYSTEM_FILES).system().build();
+                getClass().getClassLoader(), QuestTemplates.SYSTEM_ROOT, QuestTemplates.SYSTEM_TEMPLATE,
+                QuestTemplates.SYSTEM_VERSION, QuestTemplates.SYSTEM_FILES).system().build();
         assertTrue(template.getPaths().contains("menus/journal.yml"));
         assertFalse(template.getPaths().contains("hud_elements/quest_tracking.yml"));
         var withElement = net.artisanmc.modules.api.template.TemplateDeclaration.fromResources(
-                getClass().getClassLoader(), MsQuestsArtisanModule.SYSTEM_ROOT, MsQuestsArtisanModule.SYSTEM_TEMPLATE,
-                MsQuestsArtisanModule.SYSTEM_VERSION, MsQuestsArtisanModule.systemFiles(true)).system().build();
+                getClass().getClassLoader(), QuestTemplates.SYSTEM_ROOT, QuestTemplates.SYSTEM_TEMPLATE,
+                QuestTemplates.SYSTEM_VERSION, QuestTemplates.systemFiles(true)).system().build();
         assertTrue(withElement.getPaths().containsAll(template.getPaths()));
         assertTrue(withElement.getPaths().contains("hud_elements/quest_tracking.yml"));
     }
@@ -385,7 +385,7 @@ class QuestRowsTest {
     void theTrackingElementReadsTheTrackedQuestVariables() throws Exception {
         String file;
         try (java.io.InputStream in = getClass().getClassLoader().getResourceAsStream(
-                MsQuestsArtisanModule.SYSTEM_ROOT + "/" + MsQuestsArtisanModule.TRACKING_ELEMENT_FILE)) {
+                QuestTemplates.SYSTEM_ROOT + "/" + QuestTemplates.TRACKING_ELEMENT_FILE)) {
             file = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         }
         Map<String, Object> doc = new com.fasterxml.jackson.databind.ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory())

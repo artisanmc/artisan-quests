@@ -59,7 +59,7 @@ import java.util.logging.Level;
 /**
  * MSQuests inside Artisan:
  * <ul>
- *   <li>an example template, {@code daily} ({@link #TEMPLATE}): quests any project can copy from
+ *   <li>an example template, {@code daily} ({@link QuestTemplates#TEMPLATE}): quests any project can copy from
  *       the editor, seeded once into the module's folder {@code quests} ({@link EditorProject});</li>
  *   <li>the {@code quest_group} Document kind ({@code quest_groups/}, {@code quest_group/v1}): one
  *       Document per group, which the quests load from;</li>
@@ -109,39 +109,6 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     static final String EDITOR_BUNDLE = "artisan-editor/ui.js";
     static final String EDITOR_SDK = "1.29.0";
 
-    /** The example quests: raise {@link #TEMPLATE_VERSION} whenever its files change. */
-    static final String TEMPLATE = "daily";
-    static final int TEMPLATE_VERSION = 4;
-    static final String TEMPLATE_ROOT = "artisan-templates/daily";
-    static final List<String> TEMPLATE_FILES = List.of("quest_groups/example_daily.yml");
-
-    /**
-     * The module's own menus, kept by Artisan in its folder ({@code TemplateDeclaration.system()}):
-     * untouched they follow each version, edited they stay the admin's. Raise
-     * {@link #SYSTEM_VERSION} whenever one of the files changes.
-     */
-    static final String SYSTEM_TEMPLATE = "quests_files";
-    static final int SYSTEM_VERSION = 5;
-    static final String SYSTEM_ROOT = "artisan-templates/system";
-    static final List<String> SYSTEM_FILES = List.of("menus/journal.yml",
-            "lang/de.yml",
-            "lang/en.yml",
-            "lang/es.yml",
-            "lang/fr.yml",
-            "lang/pl.yml",
-            "lang/pt.yml",
-            "lang/ru.yml",
-            "lang/zh.yml");
-    /** The tracked quest's HUD element, shipped only to an Artisan that has the kind ({@link #HUD_ELEMENT_API}). */
-    static final String TRACKING_ELEMENT_FILE = "hud_elements/quest_tracking.yml";
-
-    /** The system files for an Artisan that has HUD elements or not. */
-    static List<String> systemFiles(boolean hudElements) {
-        if (!hudElements) return SYSTEM_FILES;
-        List<String> files = new ArrayList<>(SYSTEM_FILES);
-        files.add(TRACKING_ELEMENT_FILE);
-        return List.copyOf(files);
-    }
 
     /** {@code /quests}: what the command file's {@code module_command} names; never changes. */
     static final String JOURNAL_COMMAND = "msquests:journal";
@@ -340,17 +307,6 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         integration.useQuestsFolder(api.getProjectRoots().moduleFolder(EditorProject.PROJECT_ID, getId(), legacy));
     }
 
-    /** The example also works when copied outside the module folder, where the journal supplies the languages. */
-    static TemplateDeclaration.Builder exampleTemplate() {
-        var loader = MsQuestsArtisanModule.class.getClassLoader();
-        var example = TemplateDeclaration.fromResources(loader, TEMPLATE_ROOT, TEMPLATE, TEMPLATE_VERSION, TEMPLATE_FILES);
-        var system = TemplateDeclaration.fromResources(loader, SYSTEM_ROOT, SYSTEM_TEMPLATE, SYSTEM_VERSION, SYSTEM_FILES).system().build();
-        for (String path : system.getPaths()) {
-            if (path.startsWith("lang/")) example.file(path, system.getFile(path));
-        }
-        return example;
-    }
-
     /**
      * The example quests, offered to every project in the editor and copied once into a new
      * project {@code quests} on the first start. A failure leaves the quests running without it.
@@ -358,7 +314,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     private void registerTemplate(ArtisanAPI api) {
         boolean french = "fr".equals(EditorProject.defaultLang(plugin.getGlobalConfig().language()));
         try {
-            api.getTemplates().register(exampleTemplate()
+            api.getTemplates().register(QuestTemplates.exampleTemplate()
                     .title(french ? "Quêtes journalières" : "Daily quests")
                     .seed(EditorProject.PROJECT_ID)
                     .build());
@@ -376,8 +332,8 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     private void registerJournal(ArtisanAPI api) {
         try {
             api.getTemplates().register(TemplateDeclaration
-                    .fromResources(getClass().getClassLoader(), SYSTEM_ROOT, SYSTEM_TEMPLATE, SYSTEM_VERSION,
-                            systemFiles(api.isCompatibleWith(HUD_ELEMENT_API)))
+                    .fromResources(getClass().getClassLoader(), QuestTemplates.SYSTEM_ROOT, QuestTemplates.SYSTEM_TEMPLATE, QuestTemplates.SYSTEM_VERSION,
+                            QuestTemplates.systemFiles(api.isCompatibleWith(HUD_ELEMENT_API)))
                     .title("Quests")
                     .system()
                     .build());

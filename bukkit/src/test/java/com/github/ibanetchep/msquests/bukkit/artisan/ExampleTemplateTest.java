@@ -24,7 +24,7 @@ class ExampleTemplateTest {
     Path project;
 
     private static TemplateDeclaration template() {
-        return MsQuestsArtisanModule.exampleTemplate()
+        return QuestTemplates.exampleTemplate()
                 .seed(EditorProject.PROJECT_ID)
                 .build();
     }
@@ -33,7 +33,7 @@ class ExampleTemplateTest {
     void theJarShipsEveryFileOfTheTemplate() {
         TemplateDeclaration template = template();
 
-        assertTrue(template.getPaths().containsAll(MsQuestsArtisanModule.TEMPLATE_FILES));
+        assertTrue(template.getPaths().containsAll(QuestTemplates.TEMPLATE_FILES));
         for (String lang : List.of("de", "en", "es", "fr", "pl", "pt", "ru", "zh")) {
             assertNotNull(template.getFile("lang/" + lang + ".yml"));
         }
