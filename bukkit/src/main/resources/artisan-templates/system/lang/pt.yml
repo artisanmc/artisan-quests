@@ -1,0 +1,37 @@
+quest_groups:
+  example_daily:
+    title: Missões diárias
+    description: 'Três missões por dia, renovadas às 4h. Um exemplo: edite ou exclua.'
+    quests:
+      miner:
+        title: Minerador
+        description: Quebre 64 blocos de pedra.
+      hunter:
+        title: Caçador
+        description: Mate 10 zumbis.
+      angler:
+        title: Pescador
+        description: Pesque 5 peixes.
+menus:
+  journal:
+    title:
+      '0':
+        value: <dark_gray>Diário de missões
+    elements:
+      summary:
+        title: '<gold>Missões em andamento: <white>{active.length()}'
+        lore:
+          '0': '{active.length() ? "<gray>Clique em uma missão para acompanhá-la." : "<gray>Você não tem nenhuma missão em andamento."}'
+      quests:
+        states:
+          '0':
+            lore:
+              '2': <gray>Etapa <white>{q.stage_index + 1}</white> de <white>{q.stage_count}</white>
+              '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+              '5': <green>✔ Acompanhando <dark_gray>· clique para parar
+        lore:
+          '2': <gray>Etapa <white>{q.stage_index + 1}</white> de <white>{q.stage_count}</white>
+          '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+          '5': <gray>Clique para acompanhar
+      close:
+        title: <red>Fechar

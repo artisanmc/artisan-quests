@@ -1,0 +1,37 @@
+quest_groups:
+  example_daily:
+    title: Daily quests
+    description: 'Three quests a day, renewed at 4 am. An example: edit it or delete it.'
+    quests:
+      miner:
+        title: Miner
+        description: Break 64 stone blocks.
+      hunter:
+        title: Hunter
+        description: Kill 10 zombies.
+      angler:
+        title: Angler
+        description: Catch 5 fish.
+menus:
+  journal:
+    title:
+      '0':
+        value: <dark_gray>Quest journal
+    elements:
+      summary:
+        title: '<gold>Quests in progress: <white>{active.length()}'
+        lore:
+          '0': '{active.length() ? "<gray>Click a quest to follow it." : "<gray>You have no quest in progress."}'
+      quests:
+        states:
+          '0':
+            lore:
+              '2': <gray>Stage <white>{q.stage_index + 1}</white> of <white>{q.stage_count}</white>
+              '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+              '5': <green>✔ Followed <dark_gray>· click to stop
+        lore:
+          '2': <gray>Stage <white>{q.stage_index + 1}</white> of <white>{q.stage_count}</white>
+          '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+          '5': <gray>Click to follow
+      close:
+        title: <red>Close

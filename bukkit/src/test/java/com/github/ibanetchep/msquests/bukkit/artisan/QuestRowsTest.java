@@ -370,11 +370,13 @@ class QuestRowsTest {
         var template = net.artisanmc.modules.api.template.TemplateDeclaration.fromResources(
                 getClass().getClassLoader(), MsQuestsArtisanModule.SYSTEM_ROOT, MsQuestsArtisanModule.SYSTEM_TEMPLATE,
                 MsQuestsArtisanModule.SYSTEM_VERSION, MsQuestsArtisanModule.SYSTEM_FILES).system().build();
-        assertEquals(java.util.List.of("menus/journal.yml"), template.getPaths());
+        assertTrue(template.getPaths().contains("menus/journal.yml"));
+        assertFalse(template.getPaths().contains("hud_elements/quest_tracking.yml"));
         var withElement = net.artisanmc.modules.api.template.TemplateDeclaration.fromResources(
                 getClass().getClassLoader(), MsQuestsArtisanModule.SYSTEM_ROOT, MsQuestsArtisanModule.SYSTEM_TEMPLATE,
                 MsQuestsArtisanModule.SYSTEM_VERSION, MsQuestsArtisanModule.systemFiles(true)).system().build();
-        assertEquals(java.util.List.of("menus/journal.yml", "hud_elements/quest_tracking.yml"), withElement.getPaths());
+        assertTrue(withElement.getPaths().containsAll(template.getPaths()));
+        assertTrue(withElement.getPaths().contains("hud_elements/quest_tracking.yml"));
     }
 
     /** The shipped element reads only the module's declared variables, and is valid for Artisan's reader. */

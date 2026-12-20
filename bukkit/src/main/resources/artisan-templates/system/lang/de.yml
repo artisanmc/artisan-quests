@@ -1,0 +1,37 @@
+quest_groups:
+  example_daily:
+    title: Tägliche Quests
+    description: 'Drei Quests pro Tag, um 4 Uhr erneuert. Ein Beispiel: bearbeite oder lösche es.'
+    quests:
+      miner:
+        title: Bergmann
+        description: Baue 64 Steinblöcke ab.
+      hunter:
+        title: Jäger
+        description: Töte 10 Zombies.
+      angler:
+        title: Angler
+        description: Fange 5 Fische.
+menus:
+  journal:
+    title:
+      '0':
+        value: <dark_gray>Questtagebuch
+    elements:
+      summary:
+        title: '<gold>Laufende Quests: <white>{active.length()}'
+        lore:
+          '0': '{active.length() ? "<gray>Klicke auf eine Quest, um ihr zu folgen." : "<gray>Du hast keine laufende Quest."}'
+      quests:
+        states:
+          '0':
+            lore:
+              '2': <gray>Abschnitt <white>{q.stage_index + 1}</white> von <white>{q.stage_count}</white>
+              '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+              '5': <green>✔ Verfolgt <dark_gray>· klicken zum Beenden
+        lore:
+          '2': <gray>Abschnitt <white>{q.stage_index + 1}</white> von <white>{q.stage_count}</white>
+          '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+          '5': <gray>Klicken zum Verfolgen
+      close:
+        title: <red>Schließen

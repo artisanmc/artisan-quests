@@ -1,6 +1,6 @@
 import { createModuleI18n as Lt, textWire as $t, newTextKey as Q, injectModuleStyles as Fe, useServerDocuments as Kt, textValue as T, useStatsRead as ne, statsQuery as Te, StatCard as Mt, StatsPanel as me, Funnel as Ht, SortableTable as Pe, statsBreakdown as Qt, useUiLang as Be, Button as G, ActionChainEditor as It, projectLangs as Ze, LocalizedField as Ve, MiniMessageInput as Je, textValues as Ye, useOptionList as Wt, SortableList as je, McText as ae, mcWrap as Gt, ItemInput as Ut, MaterialInput as Ft, ConditionsEditor as Bt, useProject as Zt, useContentLang as Vt, updateDocument as Jt, selectDocumentItem as Yt, SDK_VERSION as Xt } from "@artisan/editor-sdk";
 import { jsx as r, jsxs as g, Fragment as L } from "react/jsx-runtime";
-import { useState as D, useRef as Xe, useEffect as we } from "react";
+import { useState as O, useRef as Xe, useEffect as we } from "react";
 const et = {
   kindLabel: "Questgruppen",
   collection: "Questgruppen",
@@ -1455,7 +1455,7 @@ function ct(e) {
 }
 const ee = "quest_group", dt = "quest_groups", tn = "quests", Ce = "quest_group/v1";
 function nn(e) {
-  const t = { ...S(e) };
+  const t = { ...E(e) };
   return typeof t.strategy == "string" && t.strategy.toLowerCase() === "ladder" && (t.strategy = "sequential"), t;
 }
 const be = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -1488,13 +1488,13 @@ function pt(e) {
 function ce(e) {
   return e.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "quest";
 }
-function S(e) {
+function E(e) {
   return e && typeof e == "object" && !Array.isArray(e) ? { ...e } : {};
 }
 function ge(e) {
   return Array.isArray(e) ? e : [];
 }
-function z(e) {
+function S(e) {
   return typeof e == "string" || typeof e == "number" || typeof e == "boolean" ? String(e) : "";
 }
 function V(e, ...t) {
@@ -1503,73 +1503,74 @@ function V(e, ...t) {
   return n;
 }
 function sn(e, t) {
-  const n = {}, a = [];
-  function s(u) {
+  const n = [], a = {}, s = {}, o = [];
+  function i(u) {
     if (u && typeof u == "object" && !Array.isArray(u)) {
-      const h = Q(), b = {};
-      for (const [v, y] of Object.entries(u)) b[v] = z(y);
-      return n[h] = b, { key: h };
+      const b = Q(), y = {};
+      for (const [f, k] of Object.entries(u)) y[f] = S(k);
+      return s[b] = y, Object.keys(y).some((f) => f !== t.lang) && (n.push(b), a[b] = { ...y }), { key: b };
     }
-    const c = typeof u == "string" ? /^\{i18n:(.+)\}$/.exec(u) : null;
-    if (c) {
-      const h = t.translations?.[c[1]];
-      return h && (n[c[1]] = { ...h }), { key: c[1] };
+    const h = typeof u == "string" ? /^\{i18n:(.+)\}$/.exec(u) : null;
+    if (h) {
+      n.push(h[1]);
+      const b = t.translations?.[h[1]];
+      return b && (s[h[1]] = { ...b }), { key: h[1] };
     }
-    const p = Q();
-    return n[p] = u == null || u === "" ? {} : { [t.lang]: z(u) }, { key: p };
+    const v = Q();
+    return s[v] = u == null || u === "" ? {} : { [t.lang]: S(u) }, { key: v };
   }
-  const o = Object.entries(S(e.tiers)).map(([u, c]) => {
-    const p = S(c);
-    return { key: u, title: s(p.title), rest: V(p, "title") };
-  }), i = /* @__PURE__ */ new Set(), l = ge(e.quests).map((u, c) => {
-    const p = S(u), h = ge(p.stages).map((f, k) => {
-      const q = S(f), w = z(q.flow).toLowerCase();
+  const l = Object.entries(E(e.tiers)).map(([u, h]) => {
+    const v = E(h);
+    return { key: u, title: i(v.title), rest: V(v, "title") };
+  }), d = /* @__PURE__ */ new Set(), p = ge(e.quests).map((u, h) => {
+    const v = E(u), b = ge(v.stages).map((q, w) => {
+      const N = E(q), _ = S(N.flow).toLowerCase();
       return {
-        key: z(q.key) || `stage_${k + 1}`,
-        title: s(q.title),
-        flow: w === "parallel" || w === "sequential" ? w : "",
-        objectives: ge(q.objectives).map((E, _) => {
-          const P = S(E);
+        key: S(N.key) || `stage_${w + 1}`,
+        title: i(N.title),
+        flow: _ === "parallel" || _ === "sequential" ? _ : "",
+        objectives: ge(N.objectives).map((R, m) => {
+          const j = E(R);
           return {
-            key: z(P.key) || `objective_${_ + 1}`,
-            savedKey: z(P.key) || void 0,
-            type: z(P.type),
-            params: V(P, "key", "type")
+            key: S(j.key) || `objective_${m + 1}`,
+            savedKey: S(j.key) || void 0,
+            type: S(j.type),
+            params: V(j, "key", "type")
           };
         }),
-        rest: V(q, "key", "title", "flow", "objectives")
+        rest: V(N, "key", "title", "flow", "objectives")
       };
-    }), b = z(p.key) || `quest_${c + 1}`, v = z(p.uid) || void 0;
-    let y = v ?? b;
-    return i.has(y) && (y = `${y}_${c}`), i.add(y), {
-      key: b,
-      uid: y,
-      savedUid: v,
-      savedKey: z(p.key) || void 0,
-      oldKeys: gt(p.old_key),
-      oldPlaces: rn(p.old_key),
-      tier: z(p.tier),
-      title: s(p.title),
-      description: s(p.description),
-      duration: z(p.duration),
-      stages: h,
-      rest: on(p)
+    }), y = S(v.key) || `quest_${h + 1}`, f = S(v.uid) || void 0;
+    let k = f ?? y;
+    return d.has(k) && (k = `${k}_${h}`), d.add(k), {
+      key: y,
+      uid: k,
+      savedUid: f,
+      savedKey: S(v.key) || void 0,
+      oldKeys: gt(v.old_key),
+      oldPlaces: rn(v.old_key),
+      tier: S(v.tier),
+      title: i(v.title),
+      description: i(v.description),
+      duration: S(v.duration),
+      stages: b,
+      rest: on(v)
     };
-  }), d = {
-    id: z(e.id),
+  }), c = {
+    id: S(e.id),
     projectId: t.projectId,
-    uid: z(e.uid) || void 0,
-    title: s(e.title),
-    description: s(e.description),
-    actorType: z(e.actor_type) || "player",
-    reset: S(e.reset),
-    limits: S(e.limits),
-    rotation: S(e.rotation),
+    uid: S(e.uid) || void 0,
+    title: i(e.title),
+    description: i(e.description),
+    actorType: S(e.actor_type) || "player",
+    reset: E(e.reset),
+    limits: E(e.limits),
+    rotation: E(e.rotation),
     distribution: nn(e.distribution),
-    tiers: o,
-    quests: l,
+    tiers: l,
+    quests: p,
     rest: mt(V(
-      S(e),
+      E(e),
       "id",
       "schema",
       "uid",
@@ -1584,7 +1585,7 @@ function sn(e, t) {
       "quests"
     ))
   };
-  return e.schema !== void 0 && e.schema !== Ce && a.push(`schema: ${String(e.schema)}`), { doc: d, i18nKeys: n, unsupported: a };
+  return e.schema !== void 0 && e.schema !== Ce && o.push(`schema: ${String(e.schema)}`), { doc: c, i18nKeys: s, translatableKeys: n, mapsAsRead: a, unsupported: o };
 }
 function mt(e) {
   return e.on !== void 0 && (e.actions == null && (e.actions = e.on), delete e.on), e;
@@ -1594,13 +1595,13 @@ function on(e) {
     V(e, "key", "uid", "old_key", "tier", "title", "description", "duration", "stages", "reward_display")
   );
   if (t.rewards !== void 0) {
-    const n = S(t.actions);
+    const n = E(t.actions);
     n.complete == null && (t.actions = { ...n, complete: t.rewards }), delete t.rewards;
   }
   return t;
 }
 function gt(e) {
-  return (Array.isArray(e) ? e : e == null ? [] : [e]).map((n) => z(n)).filter((n) => n !== "");
+  return (Array.isArray(e) ? e : e == null ? [] : [e]).map((n) => S(n)).filter((n) => n !== "");
 }
 function rn(e) {
   return (Array.isArray(e) ? e : e == null ? [] : [e]).filter((n) => n !== null && typeof n == "object" && !Array.isArray(n));
@@ -1666,12 +1667,12 @@ const mn = [
 ];
 function gn(e, t) {
   const n = (c) => $t(t, c.key), a = (c) => {
-    const p = n(c);
-    return pn(p) ? void 0 : p;
+    const u = n(c);
+    return pn(u) ? void 0 : u;
   }, s = {};
   for (const c of e.tiers) s[c.key] = { ...c.rest, title: n(c.title) };
   const o = new Set(e.quests.map((c) => c.key)), i = e.quests.map((c) => {
-    const p = new Set(c.stages.flatMap((h) => h.objectives.map((b) => b.key)));
+    const u = new Set(c.stages.flatMap((h) => h.objectives.map((v) => v.key)));
     return K({
       key: c.key,
       uid: c.savedUid,
@@ -1687,7 +1688,7 @@ function gn(e, t) {
           title: a(h.title),
           flow: h.flow,
           ...h.rest,
-          objectives: h.objectives.map((b) => dn(b, p))
+          objectives: h.objectives.map((v) => dn(v, u))
         })
       )
     });
@@ -1708,8 +1709,8 @@ function gn(e, t) {
   }, d = {};
   for (const c of mn) c in l && (d[c] = l[c]);
   for (const c of Object.keys(l)) c in d || (d[c] = l[c]);
-  const u = K(d);
-  return u.quests = i, u;
+  const p = K(d);
+  return p.quests = i, p;
 }
 function* hn(e) {
   const t = `${dt}.${e.id}`;
@@ -1744,9 +1745,9 @@ function* hn(e) {
     };
     const l = /* @__PURE__ */ new Set();
     for (let d = 0; d < s.stages.length; d++) {
-      const u = s.stages[d], c = l.has(u.key) ? `${u.key}_${d}` : u.key;
-      l.add(u.key), yield {
-        lText: u.title,
+      const p = s.stages[d], c = l.has(p.key) ? `${p.key}_${d}` : p.key;
+      l.add(p.key), yield {
+        lText: p.title,
         key: `${i}.stages.${c}.title`,
         path: `quests[${a}].stages[${d}].title`,
         kind: "quest.stage"
@@ -1809,7 +1810,7 @@ function xn(e, t, n) {
   for (const o of se)
     for (const i of t[o] ?? []) s.includes(i.value) || s.push(i.value);
   return s.map((o) => {
-    const i = a("started", o), l = a("completed", o), d = n.find((u) => u.quest === o);
+    const i = a("started", o), l = a("completed", o), d = n.find((p) => p.quest === o);
     return {
       key: o,
       started: i,
@@ -2016,23 +2017,23 @@ function En({
   group: o,
   project: i
 }) {
-  const l = xe(), d = `${e}|${o.id}`, u = (m, j) => Promise.all(
+  const l = xe(), d = `${e}|${o.id}`, p = (m, j) => Promise.all(
     se.map(
       (x) => Qt(e, { event: ft[x], from: m, to: j, player: n, dims: { group: o.id } }, "quest")
     )
   ).then((x) => Object.fromEntries(se.map(($, te) => [$, x[te] ?? []]))), c = ne(
     `${d}|${t.from}|${t.to}|${n ?? ""}`,
-    () => u(t.from, t.to)
-  ), p = ne(
+    () => p(t.from, t.to)
+  ), u = ne(
     `${d}|${t.previous.from}|${t.previous.to}|${n ?? ""}|${a}`,
-    () => a ? u(t.previous.from, t.previous.to) : Promise.resolve(void 0)
+    () => a ? p(t.previous.from, t.previous.to) : Promise.resolve(void 0)
   ), h = ne(
     `${d}|progress`,
     () => Te(e, kn, { group: o.id }).then((m) => jn(m.rows))
-  ), b = ne(
+  ), v = ne(
     `${d}|stuck`,
     () => Te(e, qn, { group: o.id }).then((m) => wn(m.rows))
-  ), v = (m) => {
+  ), b = (m) => {
     const j = o.quests.find((x) => x.key === m);
     return j && T(i, j.title.key, s) || m;
   }, y = (m, j) => {
@@ -2040,9 +2041,9 @@ function En({
     return x && T(i, x.title.key, s) || j;
   }, f = (m) => new Intl.NumberFormat(s).format(m), k = (m) => new Intl.NumberFormat(s, { style: "percent", maximumFractionDigits: 0 }).format(m), q = (m) => m === null ? "–" : _n(m, l("stats.day"));
   if (c.error) return /* @__PURE__ */ r("p", { className: "aq-stats-empty", children: l("stats.unavailable") });
-  const w = xn(o.quests, c.data ?? {}, h.data ?? []), E = Cn(o) ? Nn(o.quests, h.data ?? []) : [], _ = (m) => m === void 0 ? null : l(
+  const w = xn(o.quests, c.data ?? {}, h.data ?? []), N = Cn(o) ? Nn(o.quests, h.data ?? []) : [], _ = (m) => m === void 0 ? null : l(
     m === "server_offline" ? "stats.offline" : m === "unknown_query" ? "stats.notComputed" : "stats.unavailable"
-  ), P = {
+  ), R = {
     started: void 0,
     completed: !0,
     abandoned: !1,
@@ -2050,7 +2051,7 @@ function En({
   };
   return /* @__PURE__ */ g(L, { children: [
     /* @__PURE__ */ r("div", { className: "aq-stats-cards", children: se.map((m) => {
-      const j = Le(c.data?.[m]), x = zn(j, p.data ? Le(p.data[m]) : void 0, s), $ = x?.startsWith("▲") ?? !1, te = P[m];
+      const j = Le(c.data?.[m]), x = zn(j, u.data ? Le(u.data[m]) : void 0, s), $ = x?.startsWith("▲") ?? !1, te = R[m];
       return /* @__PURE__ */ r(
         Mt,
         {
@@ -2065,13 +2066,13 @@ function En({
         m
       );
     }) }),
-    E.length > 0 && /* @__PURE__ */ r(me, { title: l("stats.funnel"), hint: l("stats.allTime"), children: /* @__PURE__ */ r(
+    N.length > 0 && /* @__PURE__ */ r(me, { title: l("stats.funnel"), hint: l("stats.allTime"), children: /* @__PURE__ */ r(
       Ht,
       {
-        steps: E.map((m) => ({
+        steps: N.map((m) => ({
           id: `${m.kind}:${m.key}`,
           label: l(m.kind === "started" ? "stats.funnelStarted" : "stats.funnelCompleted", {
-            quest: v(m.key)
+            quest: b(m.key)
           }),
           value: m.value
         })),
@@ -2086,19 +2087,19 @@ function En({
           rows: w,
           rowId: (m) => m.key,
           initialSort: "unfinished",
-          columns: An(l, v, f, k, q)
+          columns: An(l, b, f, k, q)
         }
       ),
       h.error && /* @__PURE__ */ r("p", { className: "aq-hint", children: _(h.error) })
     ] }),
-    /* @__PURE__ */ r(me, { title: l("stats.stuck"), hint: l("stats.stuckHint"), children: b.error ? /* @__PURE__ */ r("p", { className: "aq-stats-empty", children: _(b.error) }) : b.data && b.data.length === 0 ? /* @__PURE__ */ r("p", { className: "aq-stats-empty", children: l("stats.nobodyStuck") }) : /* @__PURE__ */ r(
+    /* @__PURE__ */ r(me, { title: l("stats.stuck"), hint: l("stats.stuckHint"), children: v.error ? /* @__PURE__ */ r("p", { className: "aq-stats-empty", children: _(v.error) }) : v.data && v.data.length === 0 ? /* @__PURE__ */ r("p", { className: "aq-stats-empty", children: l("stats.nobodyStuck") }) : /* @__PURE__ */ r(
       Pe,
       {
-        rows: b.data ?? [],
+        rows: v.data ?? [],
         rowId: (m) => `${m.quest}/${m.stage}`,
         initialSort: "players",
         columns: [
-          { id: "quest", label: l("stats.quest"), value: (m) => v(m.quest) },
+          { id: "quest", label: l("stats.quest"), value: (m) => b(m.quest) },
           { id: "stage", label: l("stats.stage"), value: (m) => y(m.quest, m.stage) },
           {
             id: "players",
@@ -2176,7 +2177,7 @@ function X({ open: e }) {
     }
   );
 }
-function N({ tone: e, title: t, children: n }) {
+function z({ tone: e, title: t, children: n }) {
   return /* @__PURE__ */ r("span", { className: `aq-chip${e ? ` is-${e}` : ""}`, title: t, children: n });
 }
 function Tn() {
@@ -2211,7 +2212,7 @@ function Pn({
   label: e,
   children: t
 }) {
-  const [n, a] = D(!1), s = Xe(null);
+  const [n, a] = O(!1), s = Xe(null);
   return we(() => {
     if (!n) return;
     const o = (l) => {
@@ -2494,7 +2495,7 @@ function Qn(e) {
   );
 }
 function In(e) {
-  return Object.values(S(e.rest.actions)).reduce(
+  return Object.values(E(e.rest.actions)).reduce(
     (t, n) => t + (Array.isArray(n) ? n.length : n == null ? 0 : 1),
     0
   );
@@ -2552,7 +2553,7 @@ function fe(e, t, n) {
   const a = String(n).padStart(2, "0");
   return e === "fr" ? n === 0 ? `${t} h` : `${t} h ${a}` : `${String(t).padStart(2, "0")}:${a}`;
 }
-function O(e, t, n) {
+function P(e, t, n) {
   return Fn.test(e) && Number(e) >= t && Number(e) <= n;
 }
 function ve(e) {
@@ -2563,25 +2564,25 @@ function Bn(e, t) {
   if (a.length !== 5) return null;
   const [s, o, i, l, d] = a;
   if (l !== "*") return null;
-  const u = /^\*\/(\d+)$/;
+  const p = /^\*\/(\d+)$/;
   if (i === "*" && d === "*") {
-    if (O(s, 0, 59) && O(o, 0, 23))
+    if (P(s, 0, 59) && P(o, 0, 23))
       return n ? `tous les jours à ${fe(t, +o, +s)}` : `every day at ${fe(t, +o, +s)}`;
-    const p = u.exec(o);
-    if (O(s, 0, 59) && p)
-      return n ? `toutes les ${p[1]} h, à la minute ${s}` : `every ${p[1]} hours, at minute ${s}`;
-    if (O(s, 0, 59) && o === "*")
+    const u = p.exec(o);
+    if (P(s, 0, 59) && u)
+      return n ? `toutes les ${u[1]} h, à la minute ${s}` : `every ${u[1]} hours, at minute ${s}`;
+    if (P(s, 0, 59) && o === "*")
       return n ? `toutes les heures, à la minute ${s}` : `every hour, at minute ${s}`;
-    const h = u.exec(s);
+    const h = p.exec(s);
     return h && o === "*" ? n ? `toutes les ${h[1]} minutes` : `every ${h[1]} minutes` : null;
   }
-  if (!O(s, 0, 59) || !O(o, 0, 23)) return null;
+  if (!P(s, 0, 59) || !P(o, 0, 23)) return null;
   const c = fe(t, +o, +s);
-  if (i === "*" && O(d, 0, 7)) {
-    const p = _t[n ? "fr" : "en"][Number(d) % 7];
-    return n ? `chaque ${p} à ${c}` : `every ${p} at ${c}`;
+  if (i === "*" && P(d, 0, 7)) {
+    const u = _t[n ? "fr" : "en"][Number(d) % 7];
+    return n ? `chaque ${u} à ${c}` : `every ${u} at ${c}`;
   }
-  return d === "*" && O(i, 1, 31) ? n ? `le ${i === "1" ? "1er" : i} de chaque mois à ${c}` : `on day ${i} of each month at ${c}` : null;
+  return d === "*" && P(i, 1, 31) ? n ? `le ${i === "1" ? "1er" : i} de chaque mois à ${c}` : `on day ${i} of each month at ${c}` : null;
 }
 function Z(e, t, n) {
   const a = /* @__PURE__ */ new Set();
@@ -2590,7 +2591,7 @@ function Z(e, t, n) {
     if (!o) return null;
     const i = o[4] ? Number(o[4]) : 1, l = o[1] === "*" ? t : Number(o[2]), d = o[1] === "*" ? n : o[3] ? Number(o[3]) : o[4] ? n : l;
     if (i < 1 || l < t || d > n || l > d) return null;
-    for (let u = l; u <= d; u += i) a.add(u);
+    for (let p = l; p <= d; p += i) a.add(p);
   }
   return a;
 }
@@ -2600,20 +2601,20 @@ function Zn(e, t) {
   const a = Z(n[0], 0, 59), s = Z(n[1], 0, 23), o = Z(n[2], 1, 31), i = Z(n[3], 1, 12), l = Z(n[4], 0, 7);
   if (!a || !s || !o || !i || !l) return null;
   l.has(7) && l.add(0);
-  const d = n[2] === "*", u = n[4] === "*", c = (b) => d && u ? !0 : d ? l.has(b.getDay()) : u ? o.has(b.getDate()) : o.has(b.getDate()) || l.has(b.getDay()), p = new Date(t.getTime());
-  p.setSeconds(0, 0), p.setMinutes(p.getMinutes() + 1);
+  const d = n[2] === "*", p = n[4] === "*", c = (v) => d && p ? !0 : d ? l.has(v.getDay()) : p ? o.has(v.getDate()) : o.has(v.getDate()) || l.has(v.getDay()), u = new Date(t.getTime());
+  u.setSeconds(0, 0), u.setMinutes(u.getMinutes() + 1);
   const h = t.getTime() + 366 * 24 * 3600 * 1e3;
-  for (; p.getTime() <= h; ) {
-    if (!i.has(p.getMonth() + 1) || !c(p)) {
-      p.setDate(p.getDate() + 1), p.setHours(0, 0, 0, 0);
+  for (; u.getTime() <= h; ) {
+    if (!i.has(u.getMonth() + 1) || !c(u)) {
+      u.setDate(u.getDate() + 1), u.setHours(0, 0, 0, 0);
       continue;
     }
-    if (!s.has(p.getHours())) {
-      p.setHours(p.getHours() + 1, 0, 0, 0);
+    if (!s.has(u.getHours())) {
+      u.setHours(u.getHours() + 1, 0, 0, 0);
       continue;
     }
-    if (a.has(p.getMinutes())) return p;
-    p.setMinutes(p.getMinutes() + 1);
+    if (a.has(u.getMinutes())) return u;
+    u.setMinutes(u.getMinutes() + 1);
   }
   return null;
 }
@@ -2622,9 +2623,9 @@ function Vn(e) {
   if (e.trim() === "") return { kind: "never" };
   if (t.length !== 5) return { kind: "custom" };
   const [n, a, s, o, i] = t;
-  if (o !== "*" || !O(n, 0, 59) || !O(a, 0, 23)) return { kind: "custom" };
+  if (o !== "*" || !P(n, 0, 59) || !P(a, 0, 23)) return { kind: "custom" };
   const l = `${a.padStart(2, "0")}:${n.padStart(2, "0")}`;
-  return s === "*" && i === "*" ? { kind: "daily", time: l } : s === "*" && O(i, 0, 7) ? { kind: "weekly", time: l, day: Number(i) % 7 } : i === "*" && O(s, 1, 31) ? { kind: "monthly", time: l, day: Number(s) } : { kind: "custom" };
+  return s === "*" && i === "*" ? { kind: "daily", time: l } : s === "*" && P(i, 0, 7) ? { kind: "weekly", time: l, day: Number(i) % 7 } : i === "*" && P(s, 1, 31) ? { kind: "monthly", time: l, day: Number(s) } : { kind: "custom" };
 }
 function Jn(e) {
   if (e.kind === "never") return "";
@@ -2651,13 +2652,13 @@ function le(e) {
   return t === "sequential" || t === "ladder" ? "ordered" : t === "none" || t === "random" ? t : "";
 }
 function ta({ ctx: e, group: t }) {
-  const { t: n } = e, a = Be(), s = typeof t.reset.cron == "string" ? t.reset.cron : "", o = le(t.distribution), i = Object.keys(S(t.rest.actions)).length, l = s ? Bn(s, a) ?? s : n("noReset");
+  const { t: n } = e, a = Be(), s = typeof t.reset.cron == "string" ? t.reset.cron : "", o = le(t.distribution), i = Object.keys(E(t.rest.actions)).length, l = s ? Bn(s, a) ?? s : n("noReset");
   return /* @__PURE__ */ g("span", { className: "aq-chips", children: [
-    /* @__PURE__ */ r(N, { children: St(n, t.actorType) }),
-    o && /* @__PURE__ */ r(N, { children: n(`strategy.${o}`) }),
-    /* @__PURE__ */ r(N, { children: l.charAt(0).toUpperCase() + l.slice(1) }),
-    t.tiers.length > 0 && /* @__PURE__ */ r(N, { children: n("tierCount", { count: t.tiers.length }) }),
-    i > 0 && /* @__PURE__ */ r(N, { children: n("eventCount", { count: i }) })
+    /* @__PURE__ */ r(z, { children: St(n, t.actorType) }),
+    o && /* @__PURE__ */ r(z, { children: n(`strategy.${o}`) }),
+    /* @__PURE__ */ r(z, { children: l.charAt(0).toUpperCase() + l.slice(1) }),
+    t.tiers.length > 0 && /* @__PURE__ */ r(z, { children: n("tierCount", { count: t.tiers.length }) }),
+    i > 0 && /* @__PURE__ */ r(z, { children: n("eventCount", { count: i }) })
   ] });
 }
 function Ae({
@@ -2666,7 +2667,7 @@ function Ae({
   sure: n,
   onRemove: a
 }) {
-  const [s, o] = D(!1);
+  const [s, o] = O(!1);
   return s ? /* @__PURE__ */ g("span", { className: "aq-confirm", children: [
     /* @__PURE__ */ r(G, { size: "sm", variant: "ghost", onClick: () => o(!1), children: e("cancel") }),
     /* @__PURE__ */ r("button", { type: "button", className: "aq-danger", onClick: a, children: e("remove") })
@@ -2711,32 +2712,32 @@ function Et({
   value: s,
   onChange: o
 }) {
-  const { t: i } = e, l = S(s), [d, u] = D([]), [c, p] = D(null), h = n.filter((v) => l[v] != null || d.includes(v)), b = n.filter((v) => !h.includes(v));
+  const { t: i } = e, l = E(s), [d, p] = O([]), [c, u] = O(null), h = n.filter((b) => l[b] != null || d.includes(b)), v = n.filter((b) => !h.includes(b));
   return /* @__PURE__ */ g(L, { children: [
     /* @__PURE__ */ g("div", { className: "aq-block-head", children: [
       /* @__PURE__ */ r("span", { className: "aq-eyebrow", children: t }),
-      b.length > 0 && /* @__PURE__ */ g(
+      v.length > 0 && /* @__PURE__ */ g(
         "select",
         {
           className: "select aq-event-add",
           "aria-label": i("addEvent"),
           value: "",
-          onChange: (v) => {
-            const y = b.find((f) => f === v.target.value);
-            y && (u((f) => [...f, y]), p(y));
+          onChange: (b) => {
+            const y = v.find((f) => f === b.target.value);
+            y && (p((f) => [...f, y]), u(y));
           },
           children: [
             /* @__PURE__ */ g("option", { value: "", children: [
               "+ ",
               i("addEvent")
             ] }),
-            b.map((v) => /* @__PURE__ */ r("option", { value: v, children: a(v) }, v))
+            v.map((b) => /* @__PURE__ */ r("option", { value: b, children: a(b) }, b))
           ]
         }
       )
     ] }),
-    h.map((v) => {
-      const y = c === v, f = Array.isArray(l[v]) ? l[v].length : l[v] ? 1 : 0;
+    h.map((b) => {
+      const y = c === b, f = Array.isArray(l[b]) ? l[b].length : l[b] ? 1 : 0;
       return /* @__PURE__ */ g("div", { className: `aq-line${y ? " is-open" : ""}`, children: [
         /* @__PURE__ */ g("div", { className: "aq-line-head", children: [
           /* @__PURE__ */ g(
@@ -2745,11 +2746,11 @@ function Et({
               type: "button",
               className: "aq-line-main",
               "aria-expanded": y,
-              onClick: () => p(y ? null : v),
+              onClick: () => u(y ? null : b),
               children: [
                 /* @__PURE__ */ r(X, { open: y }),
-                /* @__PURE__ */ r("span", { className: "aq-line-text", children: a(v) }),
-                f > 0 && /* @__PURE__ */ r(N, { children: f === 1 ? i("actionCountOne") : i("actionCount", { count: f }) })
+                /* @__PURE__ */ r("span", { className: "aq-line-text", children: a(b) }),
+                f > 0 && /* @__PURE__ */ r(z, { children: f === 1 ? i("actionCountOne") : i("actionCount", { count: f }) })
               ]
             }
           ),
@@ -2760,13 +2761,13 @@ function Et({
               label: i("removeEvent"),
               sure: f === 0,
               onRemove: () => {
-                u((k) => k.filter((q) => q !== v)), o(v, void 0);
+                p((k) => k.filter((q) => q !== b)), o(b, void 0);
               }
             }
           )
         ] }),
-        y && /* @__PURE__ */ r("div", { className: "aq-line-body", children: /* @__PURE__ */ r(na, { ctx: e, value: l[v], onChange: (k) => o(v, k) }) })
-      ] }, v);
+        y && /* @__PURE__ */ r("div", { className: "aq-line-body", children: /* @__PURE__ */ r(na, { ctx: e, value: l[b], onChange: (k) => o(b, k) }) })
+      ] }, b);
     })
   ] });
 }
@@ -2808,8 +2809,8 @@ function F({
       activeLang: e.lang,
       defaultLang: l[0] ?? e.lang,
       values: Ye(e.project, n.key),
-      onChange: (d, u) => e.edit(() => {
-      }, [{ key: n.key, lang: d, value: u }]),
+      onChange: (d, p) => e.edit(() => {
+      }, [{ key: n.key, lang: d, value: p }]),
       inline: o,
       renderEditor: (d) => /* @__PURE__ */ r(
         Je,
@@ -2915,7 +2916,7 @@ function oa({ ctx: { t: e, edit: t }, group: n }) {
               type: "checkbox",
               checked: o.includes(i),
               onChange: (l) => t((d) => {
-                const u = Array.isArray(d.distribution.triggers) ? d.distribution.triggers : [], c = l.target.checked ? [...u, i] : u.filter((p) => p !== i);
+                const p = Array.isArray(d.distribution.triggers) ? d.distribution.triggers : [], c = l.target.checked ? [...p, i] : p.filter((u) => u !== i);
                 C(d.distribution, "triggers", c.length ? c : void 0);
               })
             }
@@ -2980,44 +2981,44 @@ function ra(e, t) {
   }
 }
 function la({ ctx: e, group: t }) {
-  const { t: n, edit: a } = e, s = Be(), o = typeof t.reset.cron == "string" ? t.reset.cron : "", i = Vn(o), [l, d] = D(!1), u = l && o !== "" ? { kind: "custom" } : i, c = typeof t.reset.timezone == "string" ? t.reset.timezone : "", p = o && ve(o) ? ra(o, s) : null, h = (y) => {
+  const { t: n, edit: a } = e, s = Be(), o = typeof t.reset.cron == "string" ? t.reset.cron : "", i = Vn(o), [l, d] = O(!1), p = l && o !== "" ? { kind: "custom" } : i, c = typeof t.reset.timezone == "string" ? t.reset.timezone : "", u = o && ve(o) ? ra(o, s) : null, h = (y) => {
     const f = Jn(y);
     f !== null && a((k) => C(k.reset, "cron", f));
-  }, b = "time" in u ? u.time : "04:00", v = (y) => {
-    d(y === "custom"), y === "never" ? h({ kind: y }) : y === "daily" ? h({ kind: y, time: b }) : y === "weekly" ? h({ kind: y, time: b, day: 1 }) : y === "monthly" ? h({ kind: y, time: b, day: 1 }) : o === "" && a((f) => C(f.reset, "cron", "0 4 * * *"));
+  }, v = "time" in p ? p.time : "04:00", b = (y) => {
+    d(y === "custom"), y === "never" ? h({ kind: y }) : y === "daily" ? h({ kind: y, time: v }) : y === "weekly" ? h({ kind: y, time: v, day: 1 }) : y === "monthly" ? h({ kind: y, time: v, day: 1 }) : o === "" && a((f) => C(f.reset, "cron", "0 4 * * *"));
   };
   return /* @__PURE__ */ g(L, { children: [
     /* @__PURE__ */ r(
       pe,
       {
         label: n("reset"),
-        value: u.kind,
+        value: p.kind,
         options: ["never", "daily", "weekly", "monthly", "custom"].map((y) => ({
           value: y,
           label: n(`reset.${y}`)
         })),
-        onChange: v
+        onChange: b
       }
     ),
-    u.kind !== "never" && /* @__PURE__ */ g("div", { className: "aq-row aq-reset", children: [
-      u.kind === "weekly" && /* @__PURE__ */ r(A, { label: n("resetDay"), children: /* @__PURE__ */ r(
+    p.kind !== "never" && /* @__PURE__ */ g("div", { className: "aq-row aq-reset", children: [
+      p.kind === "weekly" && /* @__PURE__ */ r(A, { label: n("resetDay"), children: /* @__PURE__ */ r(
         "select",
         {
           className: "select",
-          value: u.day,
-          onChange: (y) => h({ ...u, day: Number(y.target.value) }),
+          value: p.day,
+          onChange: (y) => h({ ...p, day: Number(y.target.value) }),
           children: [1, 2, 3, 4, 5, 6, 0].map((y) => /* @__PURE__ */ r("option", { value: y, children: Yn(s)[y] }, y))
         }
       ) }),
-      u.kind === "monthly" && /* @__PURE__ */ r(
+      p.kind === "monthly" && /* @__PURE__ */ r(
         H,
         {
           label: n("resetDayOfMonth"),
-          value: u.day,
-          onChange: (y) => h({ ...u, day: y ?? 1 })
+          value: p.day,
+          onChange: (y) => h({ ...p, day: y ?? 1 })
         }
       ),
-      u.kind === "custom" ? /* @__PURE__ */ r(
+      p.kind === "custom" ? /* @__PURE__ */ r(
         A,
         {
           label: n("cron"),
@@ -3037,12 +3038,12 @@ function la({ ctx: e, group: t }) {
         {
           className: "input",
           type: "time",
-          value: u.time,
-          onChange: (y) => y.target.value && h({ ...u, time: y.target.value })
+          value: p.time,
+          onChange: (y) => y.target.value && h({ ...p, time: y.target.value })
         }
       ) })
     ] }),
-    o && ve(o) && (c || p) && /* @__PURE__ */ r("span", { className: "aq-ok", children: c && c !== ia ? c : p ? n("nextRun", { when: p }) : "" })
+    o && ve(o) && (c || u) && /* @__PURE__ */ r("span", { className: "aq-ok", children: c && c !== ia ? c : u ? n("nextRun", { when: u }) : "" })
   ] });
 }
 function ca({ ctx: e, group: t }) {
@@ -3080,16 +3081,16 @@ function ca({ ctx: e, group: t }) {
           className: "input aq-mono",
           defaultValue: i.key,
           onBlur: (d) => {
-            const u = ce(d.target.value);
-            u !== i.key && a((c) => {
-              const p = Y(
-                u,
-                c.tiers.map((b) => b.key)
+            const p = ce(d.target.value);
+            p !== i.key && a((c) => {
+              const u = Y(
+                p,
+                c.tiers.map((v) => v.key)
               );
-              c.tiers[l].key = p;
-              for (const b of c.quests) b.tier === i.key && (b.tier = p);
+              c.tiers[l].key = u;
+              for (const v of c.quests) v.tier === i.key && (v.tier = u);
               const h = c.distribution.tiers;
-              h && i.key in h && (h[p] = h[i.key], delete h[i.key]);
+              h && i.key in h && (h[u] = h[i.key], delete h[i.key]);
             });
           }
         }
@@ -3099,9 +3100,9 @@ function ca({ ctx: e, group: t }) {
         {
           label: n("perTier"),
           value: o[i.key],
-          onChange: (d) => a((u) => {
-            const c = { ...u.distribution.tiers ?? {} };
-            C(c, i.key, d), C(u.distribution, "tiers", Object.keys(c).length ? c : void 0);
+          onChange: (d) => a((p) => {
+            const c = { ...p.distribution.tiers ?? {} };
+            C(c, i.key, d), C(p.distribution, "tiers", Object.keys(c).length ? c : void 0);
           })
         }
       ),
@@ -3135,8 +3136,8 @@ function da({ ctx: e, group: t }) {
             label: n("actorType"),
             value: t.actorType,
             options: i.map((d) => ({ value: d, label: St(n, d) })),
-            onChange: (d) => a((u) => {
-              u.actorType = d;
+            onChange: (d) => a((p) => {
+              p.actorType = d;
             })
           }
         ),
@@ -3157,9 +3158,9 @@ function da({ ctx: e, group: t }) {
         hooks: vn,
         label: (d) => n(`hook.${d}`),
         value: t.rest.actions,
-        onChange: (d, u) => a((c) => {
-          const p = { ...S(c.rest.actions) };
-          C(p, d, u), C(c.rest, "actions", Object.keys(p).length ? p : void 0);
+        onChange: (d, p) => a((c) => {
+          const u = { ...E(c.rest.actions) };
+          C(u, d, p), C(c.rest, "actions", Object.keys(u).length ? u : void 0);
         })
       },
       t.id
@@ -3171,7 +3172,7 @@ function ua({
   group: t,
   onOpen: n
 }) {
-  const { t: a, edit: s, project: o, lang: i } = e, [l, d] = D(t.quests.length === 0), [u, c] = D(null), p = Ee(t), h = Object.keys(t.rest).filter((y) => y !== "actions"), b = () => {
+  const { t: a, edit: s, project: o, lang: i } = e, [l, d] = O(t.quests.length === 0), [p, c] = O(null), u = Ee(t), h = Object.keys(t.rest).filter((y) => y !== "actions"), v = () => {
     const y = Q(), f = ut();
     s(
       (k) => {
@@ -3193,11 +3194,11 @@ function ua({
       },
       [{ key: y, lang: i, value: a("newQuestTitle") }]
     ), n(f);
-  }, v = (y) => {
+  }, b = (y) => {
     const f = [], k = (q) => {
       const w = Q();
-      for (const [E, _] of Object.entries(Ye(o, q.key)))
-        _ !== "" && f.push({ key: w, lang: E, value: _ });
+      for (const [N, _] of Object.entries(Ye(o, q.key)))
+        _ !== "" && f.push({ key: w, lang: N, value: _ });
       return { key: w };
     };
     s((q) => {
@@ -3235,7 +3236,7 @@ function ua({
         /* @__PURE__ */ r("span", { className: "aq-h", children: a("quests") }),
         /* @__PURE__ */ r("span", { className: "aq-count", children: t.quests.length }),
         /* @__PURE__ */ r("span", { className: "aq-grow" }),
-        /* @__PURE__ */ g(G, { size: "sm", variant: "primary", onClick: b, children: [
+        /* @__PURE__ */ g(G, { size: "sm", variant: "primary", onClick: v, children: [
           "+ ",
           a("addQuest")
         ] })
@@ -3249,15 +3250,15 @@ function ua({
           className: "aq-quests",
           itemClassName: "aq-quest",
           children: (y, f) => {
-            const k = t.quests[y], q = I(T(o, k.title.key, i)) || k.key, w = xt(k), E = Ct(k.rest), _ = t.tiers.find((m) => m.key === k.tier), P = In(k);
+            const k = t.quests[y], q = I(T(o, k.title.key, i)) || k.key, w = xt(k), N = Ct(k.rest), _ = t.tiers.find((m) => m.key === k.tier), R = In(k);
             return /* @__PURE__ */ g(L, { children: [
               f,
-              p && /* @__PURE__ */ r("span", { className: "aq-n", children: y + 1 }),
+              u && /* @__PURE__ */ r("span", { className: "aq-n", children: y + 1 }),
               /* @__PURE__ */ g("button", { type: "button", className: "aq-quest-main", onClick: () => n(k.uid), children: [
                 /* @__PURE__ */ r("span", { className: "aq-quest-title", children: q }),
                 /* @__PURE__ */ r("span", { className: "aq-quest-sub", children: w.length === 0 ? a("noObjectivesShort") : w.map((m) => Hn(a, m)).join("  ·  ") })
               ] }),
-              u === k.uid ? /* @__PURE__ */ g("span", { className: "aq-confirm", children: [
+              p === k.uid ? /* @__PURE__ */ g("span", { className: "aq-confirm", children: [
                 /* @__PURE__ */ r("span", { children: a("removeConfirm", { name: q }) }),
                 /* @__PURE__ */ r(G, { size: "sm", variant: "ghost", onClick: () => c(null), children: a("cancel") }),
                 /* @__PURE__ */ r(
@@ -3275,15 +3276,15 @@ function ua({
                 )
               ] }) : /* @__PURE__ */ g(L, { children: [
                 /* @__PURE__ */ g("span", { className: "aq-chips", children: [
-                  Qn(k) && /* @__PURE__ */ r(N, { tone: "warn", children: a("toComplete") }),
-                  p && E.length > 0 && /* @__PURE__ */ g(N, { title: a("completedWhenHint"), children: [
+                  Qn(k) && /* @__PURE__ */ r(z, { tone: "warn", children: a("toComplete") }),
+                  u && N.length > 0 && /* @__PURE__ */ g(z, { title: a("completedWhenHint"), children: [
                     a("completedWhen"),
                     " ",
-                    $e(E) !== null ? /* @__PURE__ */ r("span", { className: "aq-mono", children: $e(E) }) : a("conditionCount", { count: E.length })
+                    $e(N) !== null ? /* @__PURE__ */ r("span", { className: "aq-mono", children: $e(N) }) : a("conditionCount", { count: N.length })
                   ] }),
-                  k.tier && /* @__PURE__ */ r(N, { children: _ && I(T(o, _.title.key, i)) || k.tier }),
-                  k.duration && /* @__PURE__ */ r(N, { children: k.duration }),
-                  P > 0 && /* @__PURE__ */ r(N, { children: P === 1 ? a("actionCountOne") : a("actionCount", { count: P }) })
+                  k.tier && /* @__PURE__ */ r(z, { children: _ && I(T(o, _.title.key, i)) || k.tier }),
+                  k.duration && /* @__PURE__ */ r(z, { children: k.duration }),
+                  R > 0 && /* @__PURE__ */ r(z, { children: R === 1 ? a("actionCountOne") : a("actionCount", { count: R }) })
                 ] }),
                 /* @__PURE__ */ r(Pn, { label: a("moreActions"), children: (m) => /* @__PURE__ */ g(L, { children: [
                   /* @__PURE__ */ r(
@@ -3292,7 +3293,7 @@ function ua({
                       type: "button",
                       role: "menuitem",
                       onClick: () => {
-                        m(), v(y);
+                        m(), b(y);
                       },
                       children: a("duplicate")
                     }
@@ -3324,29 +3325,29 @@ function ua({
 }
 const pa = 170, Me = { color: "#aaaaaa", italic: !1 }, He = { color: "#ffffff", italic: !1 };
 function ma({ ctx: e, quest: t }) {
-  const { t: n, project: a, lang: s } = e, o = (u) => u.split(`
+  const { t: n, project: a, lang: s } = e, o = (p) => p.split(`
 `).flatMap((c) => c === "" ? [""] : Gt(c, pa)), i = T(a, t.title.key, s) || t.key, l = T(a, t.description.key, s), d = t.stages.length > 1;
   return /* @__PURE__ */ r("div", { className: "aq-preview", children: /* @__PURE__ */ g("div", { className: "aq-preview-frame", children: [
     /* @__PURE__ */ r(ae, { source: o(i).join(`
 `), defaults: He, scale: 2 }),
     l && /* @__PURE__ */ r(ae, { source: o(l).join(`
 `), defaults: Me, scale: 2 }),
-    t.stages.map((u, c) => (
+    t.stages.map((p, c) => (
       // biome-ignore lint/suspicious/noArrayIndexKey: stages are listed in order
       /* @__PURE__ */ g("div", { className: "aq-preview-stage", children: [
         d && /* @__PURE__ */ r(
           ae,
           {
-            source: o(T(a, u.title.key, s) || n("stage", { n: c + 1 })).join(`
+            source: o(T(a, p.title.key, s) || n("stage", { n: c + 1 })).join(`
 `),
             defaults: He,
             scale: 2
           }
         ),
-        u.objectives.length > 0 && /* @__PURE__ */ r(
+        p.objectives.length > 0 && /* @__PURE__ */ r(
           ae,
           {
-            source: u.objectives.flatMap((p) => o(`• ${re(n, p)}`)).join(`
+            source: p.objectives.flatMap((u) => o(`• ${re(n, u)}`)).join(`
 `),
             defaults: Me,
             scale: 2
@@ -3398,9 +3399,9 @@ function ga({
   quest: n,
   editQuest: a
 }) {
-  const { t: s } = e, o = Tt(n), i = (u, c) => a((p) => {
+  const { t: s } = e, o = Tt(n), i = (p, c) => a((u) => {
     const h = { ...o };
-    C(h, u, c.trim()), typeof h.npc == "string" && h.npc !== "" ? p.rest.giver = h : delete p.rest.giver;
+    C(h, p, c.trim()), typeof h.npc == "string" && h.npc !== "" ? u.rest.giver = h : delete u.rest.giver;
   }), l = Pt(n), d = Xn(t.distribution);
   return /* @__PURE__ */ g(L, { children: [
     /* @__PURE__ */ g("div", { className: "aq-row aq-top aq-wrap", children: [
@@ -3409,7 +3410,7 @@ function ga({
         {
           className: "input aq-mono",
           value: l,
-          onChange: (u) => i("npc", u.target.value)
+          onChange: (p) => i("npc", p.target.value)
         }
       ) }),
       l && /* @__PURE__ */ r(A, { label: s("giverConversation"), children: /* @__PURE__ */ r(
@@ -3417,7 +3418,7 @@ function ga({
         {
           className: "input aq-mono",
           value: typeof o.conversation == "string" ? o.conversation : "",
-          onChange: (u) => i("conversation", u.target.value)
+          onChange: (p) => i("conversation", p.target.value)
         }
       ) })
     ] }),
@@ -3427,9 +3428,9 @@ function ga({
         ctx: e,
         label: s("giverLine"),
         value: o.line,
-        onChange: (u) => a((c) => {
-          const p = { ...o };
-          C(p, "line", u), c.rest.giver = p;
+        onChange: (p) => a((c) => {
+          const u = { ...o };
+          C(u, "line", p), c.rest.giver = u;
         })
       }
     ),
@@ -3499,13 +3500,13 @@ function ha({
           onFocus: () => {
             o.current = n.key;
           },
-          onChange: (d) => s((u) => {
-            u.key = pt(d.target.value);
+          onChange: (d) => s((p) => {
+            p.key = pt(d.target.value);
           }),
           onBlur: () => {
-            const d = ce(n.key), u = o.current;
-            (d !== n.key || u !== d) && s((c) => {
-              c.key = d, u !== c.savedKey && ht(c, u);
+            const d = ce(n.key), p = o.current;
+            (d !== n.key || p !== d) && s((c) => {
+              c.key = d, p !== c.savedKey && ht(c, p);
             });
           }
         }
@@ -3520,28 +3521,28 @@ function fa({
   index: n,
   editQuest: a
 }) {
-  const { t: s, project: o, lang: i } = e, l = t.quests[n], d = t.quests.some((y, f) => f !== n && y.key === l.key), u = l.duration !== "" && !ya.test(l.duration.replace(/\s/g, "").toLowerCase()), c = Pt(l), p = t.tiers.find((y) => y.key === l.tier), [h, b] = D(!1), v = h || d || u;
+  const { t: s, project: o, lang: i } = e, l = t.quests[n], d = t.quests.some((y, f) => f !== n && y.key === l.key), p = l.duration !== "" && !ya.test(l.duration.replace(/\s/g, "").toLowerCase()), c = Pt(l), u = t.tiers.find((y) => y.key === l.tier), [h, v] = O(!1), b = h || d || p;
   return /* @__PURE__ */ g(L, { children: [
     /* @__PURE__ */ g(
       "button",
       {
         type: "button",
         className: "aq-fold-head is-inner",
-        "aria-expanded": v,
-        onClick: () => b(!v),
+        "aria-expanded": b,
+        onClick: () => v(!b),
         children: [
-          /* @__PURE__ */ r(X, { open: v }),
+          /* @__PURE__ */ r(X, { open: b }),
           /* @__PURE__ */ r("span", { className: "aq-fold-title", children: s("questSettings") }),
-          !v && /* @__PURE__ */ g("span", { className: "aq-chips", children: [
-            l.tier && /* @__PURE__ */ r(N, { children: p && I(T(o, p.title.key, i)) || l.tier }),
-            /* @__PURE__ */ r(N, { children: l.duration || s("noTimeLimit") }),
-            c && /* @__PURE__ */ r(N, { children: s("givenBy", { npc: c }) }),
-            /* @__PURE__ */ r(N, { children: /* @__PURE__ */ r("span", { className: "aq-mono", children: l.key }) })
+          !b && /* @__PURE__ */ g("span", { className: "aq-chips", children: [
+            l.tier && /* @__PURE__ */ r(z, { children: u && I(T(o, u.title.key, i)) || l.tier }),
+            /* @__PURE__ */ r(z, { children: l.duration || s("noTimeLimit") }),
+            c && /* @__PURE__ */ r(z, { children: s("givenBy", { npc: c }) }),
+            /* @__PURE__ */ r(z, { children: /* @__PURE__ */ r("span", { className: "aq-mono", children: l.key }) })
           ] })
         ]
       }
     ),
-    v && /* @__PURE__ */ g("div", { className: "aq-fold-body", children: [
+    b && /* @__PURE__ */ g("div", { className: "aq-fold-body", children: [
       /* @__PURE__ */ g("div", { className: "aq-row aq-top aq-wrap", children: [
         t.tiers.length > 0 || l.tier ? /* @__PURE__ */ r(A, { label: s("tier"), children: /* @__PURE__ */ g(
           "select",
@@ -3554,7 +3555,7 @@ function fa({
             children: [
               /* @__PURE__ */ r("option", { value: "", children: s("noTier") }),
               t.tiers.map((y) => /* @__PURE__ */ r("option", { value: y.key, children: I(T(o, y.title.key, i)) || y.key }, y.key)),
-              l.tier && !p && /* @__PURE__ */ r("option", { value: l.tier, children: l.tier })
+              l.tier && !u && /* @__PURE__ */ r("option", { value: l.tier, children: l.tier })
             ]
           }
         ) }) : null,
@@ -3562,7 +3563,7 @@ function fa({
           A,
           {
             label: s("duration"),
-            hint: u ? /* @__PURE__ */ r("span", { className: "aq-err", children: s("durationInvalid") }) : void 0,
+            hint: p ? /* @__PURE__ */ r("span", { className: "aq-err", children: s("durationInvalid") }) : void 0,
             children: /* @__PURE__ */ r(
               "input",
               {
@@ -3589,7 +3590,7 @@ function va({
   params: a,
   onChange: s
 }) {
-  const o = ze(a, n), i = Array.isArray(a.match) ? a.match : void 0, l = (d, u) => s((c) => On(c, n, d, u));
+  const o = ze(a, n), i = Array.isArray(a.match) ? a.match : void 0, l = (d, p) => s((c) => On(c, n, d, p));
   return /* @__PURE__ */ r(A, { label: e(`param.${n.name}`), children: /* @__PURE__ */ r(
     Ut,
     {
@@ -3645,18 +3646,18 @@ function ka({
   onToggle: i,
   keyTaken: l,
   handle: d,
-  onChange: u,
+  onChange: p,
   onRename: c,
-  onRemove: p
+  onRemove: u
 }) {
-  const h = B(s.type), b = h ? h.params : Object.keys(s.params).map((m) => ({ name: m, kind: "text" })), v = ue(s.params), y = Se(s.type, s.params), f = wt(s.type, s.params), k = l || f.length > 0, q = b.filter((m) => m.advanced), [w, E] = D(!1), _ = w || l, P = (m) => m.kind === "item" ? /* @__PURE__ */ r(
+  const h = B(s.type), v = h ? h.params : Object.keys(s.params).map((m) => ({ name: m, kind: "text" })), b = ue(s.params), y = Se(s.type, s.params), f = wt(s.type, s.params), k = l || f.length > 0, q = v.filter((m) => m.advanced), [w, N] = O(!1), _ = w || l, R = (m) => m.kind === "item" ? /* @__PURE__ */ r(
     va,
     {
       t,
       projectId: n,
       spec: m,
       params: s.params,
-      onChange: (j) => u((x) => j(x.params))
+      onChange: (j) => p((x) => j(x.params))
     },
     m.name
   ) : m.kind === "line" ? /* @__PURE__ */ r(
@@ -3665,7 +3666,7 @@ function ka({
       ctx: e,
       label: t(`param.${m.name}`),
       value: s.params[m.name],
-      onChange: (j) => u((x) => C(x.params, m.name, j))
+      onChange: (j) => p((x) => C(x.params, m.name, j))
     },
     m.name
   ) : /* @__PURE__ */ r(
@@ -3674,7 +3675,7 @@ function ka({
       t,
       spec: m,
       value: s.params[m.name],
-      onChange: (j) => u((x) => C(x.params, m.name, j))
+      onChange: (j) => p((x) => C(x.params, m.name, j))
     },
     m.name
   );
@@ -3686,18 +3687,18 @@ function ka({
         /* @__PURE__ */ r("span", { className: "aq-obj-icon", "aria-hidden": !0, children: h?.icon ?? "?" }),
         /* @__PURE__ */ g("span", { className: "aq-obj-text", children: [
           ie(t, s.type),
-          v !== void 0 && /* @__PURE__ */ g("strong", { children: [
+          b !== void 0 && /* @__PURE__ */ g("strong", { children: [
             " · ",
-            String(v)
+            String(b)
           ] }),
-          y ? ` × ${y}` : v !== void 0 && h ? ` × ${t("any")}` : ""
+          y ? ` × ${y}` : b !== void 0 && h ? ` × ${t("any")}` : ""
         ] }),
-        k && /* @__PURE__ */ r(N, { tone: "warn", children: l ? t("objectiveKeyTaken") : t("missing", {
+        k && /* @__PURE__ */ r(z, { tone: "warn", children: l ? t("objectiveKeyTaken") : t("missing", {
           fields: f.map((m) => t(`param.${m}`)).join(", ")
         }) }),
         /* @__PURE__ */ r(X, { open: o })
       ] }),
-      /* @__PURE__ */ r(de, { label: t("remove"), onClick: p, children: "×" })
+      /* @__PURE__ */ r(de, { label: t("remove"), onClick: u, children: "×" })
     ] }),
     o && /* @__PURE__ */ g("div", { className: "aq-obj-form", children: [
       /* @__PURE__ */ g("div", { className: "aq-row aq-top aq-wrap", children: [
@@ -3706,7 +3707,7 @@ function ka({
           {
             className: "select",
             value: s.type,
-            onChange: (m) => u((j) => {
+            onChange: (m) => p((j) => {
               j.type = m.target.value, j.params = qt(j.type);
             }),
             children: [
@@ -3719,7 +3720,7 @@ function ka({
             ]
           }
         ) }),
-        b.filter((m) => !m.advanced).map(P)
+        v.filter((m) => !m.advanced).map(R)
       ] }),
       /* @__PURE__ */ g(
         "button",
@@ -3727,16 +3728,16 @@ function ka({
           type: "button",
           className: "aq-fold-head is-inner",
           "aria-expanded": _,
-          onClick: () => E(!_),
+          onClick: () => N(!_),
           children: [
             /* @__PURE__ */ r(X, { open: _ }),
             /* @__PURE__ */ r("span", { className: "aq-fold-title", children: t("more") }),
-            !_ && /* @__PURE__ */ r(N, { children: /* @__PURE__ */ r("span", { className: "aq-mono", children: s.key }) })
+            !_ && /* @__PURE__ */ r(z, { children: /* @__PURE__ */ r("span", { className: "aq-mono", children: s.key }) })
           ]
         }
       ),
       _ && /* @__PURE__ */ g("div", { className: "aq-row aq-top aq-wrap", children: [
-        q.map(P),
+        q.map(R),
         /* @__PURE__ */ r(
           A,
           {
@@ -3750,13 +3751,13 @@ function ka({
                 value: s.key,
                 onChange: (m) => {
                   const j = pt(m.target.value);
-                  u((x) => {
+                  p((x) => {
                     x.key = j;
                   }), c(j);
                 },
                 onBlur: () => {
                   const m = ce(s.key);
-                  m !== s.key && (u((j) => {
+                  m !== s.key && (p((j) => {
                     j.key = m;
                   }), c(m));
                 }
@@ -3776,8 +3777,8 @@ function qa({
   handle: s,
   editQuest: o
 }) {
-  const { t: i } = e, [l, d] = D(null), [u, c] = D(!1), p = (f) => o((k) => f(k.stages[a])), h = n.flow || "parallel", b = t.stages.flatMap((f) => f.objectives.map((k) => k.key)), v = u || n.objectives.length === 0, y = (f) => {
-    const k = an(f, b);
+  const { t: i } = e, [l, d] = O(null), [p, c] = O(!1), u = (f) => o((k) => f(k.stages[a])), h = n.flow || "parallel", v = t.stages.flatMap((f) => f.objectives.map((k) => k.key)), b = p || n.objectives.length === 0, y = (f) => {
+    const k = an(f, v);
     o((q) => {
       q.stages[a].objectives.push({ key: k, type: f, params: qt(f) });
     }), d(k), c(!1);
@@ -3805,7 +3806,7 @@ function qa({
             value: f,
             label: i(`flow.${f}`)
           })),
-          onChange: (f) => p((k) => {
+          onChange: (f) => u((k) => {
             k.flow = f;
           })
         }
@@ -3831,7 +3832,7 @@ function qa({
       je,
       {
         ids: bt(n.objectives.map((f) => f.key)),
-        onMove: (f, k) => p((q) => Ne(q.objectives, f, k)),
+        onMove: (f, k) => u((q) => Ne(q.objectives, f, k)),
         className: "aq-objectives",
         children: (f, k) => {
           const q = n.objectives[f];
@@ -3845,13 +3846,13 @@ function qa({
               objective: q,
               open: l === q.key,
               onToggle: () => d(l === q.key ? null : q.key),
-              keyTaken: b.filter((w) => w === q.key).length > 1,
+              keyTaken: v.filter((w) => w === q.key).length > 1,
               handle: k,
-              onChange: (w) => p((E) => w(E.objectives[f])),
+              onChange: (w) => u((N) => w(N.objectives[f])),
               onRename: (w) => {
                 l === q.key && d(w);
               },
-              onRemove: () => p((w) => {
+              onRemove: () => u((w) => {
                 w.objectives.splice(f, 1);
               })
             }
@@ -3859,7 +3860,7 @@ function qa({
         }
       }
     ),
-    v ? /* @__PURE__ */ g("div", { className: "aq-types", children: [
+    b ? /* @__PURE__ */ g("div", { className: "aq-types", children: [
       /* @__PURE__ */ r("span", { className: "aq-eyebrow", children: i("addObjective") }),
       /* @__PURE__ */ r("div", { className: "aq-seg", children: _e.map((f) => /* @__PURE__ */ g("button", { type: "button", className: "aq-opt", onClick: () => y(f.type), children: [
         /* @__PURE__ */ r("span", { "aria-hidden": !0, children: f.icon }),
@@ -3886,9 +3887,9 @@ function wa({
   index: n,
   onLeave: a
 }) {
-  const { t: s, edit: o } = e, i = t.quests[n], l = (c, p) => o((h) => c(h.quests[n]), p), d = Object.keys(i.rest).filter(
+  const { t: s, edit: o } = e, i = t.quests[n], l = (c, u) => o((h) => c(h.quests[n]), u), d = Object.keys(i.rest).filter(
     (c) => c !== "actions" && c !== "giver" && c !== "completed_when"
-  ), u = Ee(t);
+  ), p = Ee(t);
   return ja(a), /* @__PURE__ */ g("div", { className: "aq-quest-page", children: [
     /* @__PURE__ */ g("div", { className: "aq-quest-col", children: [
       /* @__PURE__ */ g("section", { className: "aq-card", children: [
@@ -3911,16 +3912,16 @@ function wa({
         je,
         {
           ids: bt(i.stages.map((c) => c.key)),
-          onMove: (c, p) => l((h) => Ne(h.stages, c, p)),
+          onMove: (c, u) => l((h) => Ne(h.stages, c, u)),
           className: "aq-stages",
-          children: (c, p) => /* @__PURE__ */ r(
+          children: (c, u) => /* @__PURE__ */ r(
             qa,
             {
               ctx: e,
               quest: i,
               stage: i.stages[c],
               si: c,
-              handle: p,
+              handle: u,
               editQuest: l
             }
           )
@@ -3933,11 +3934,11 @@ function wa({
           variant: "ghost",
           className: "aq-add",
           onClick: () => l((c) => {
-            const p = Y(
+            const u = Y(
               `stage_${c.stages.length + 1}`,
               c.stages.map((h) => h.key)
             );
-            c.stages.push({ ...kt(c.stages.length + 1), key: p });
+            c.stages.push({ ...kt(c.stages.length + 1), key: u });
           }),
           children: [
             "+ ",
@@ -3945,7 +3946,7 @@ function wa({
           ]
         }
       ),
-      u && /* @__PURE__ */ g("section", { className: "aq-card aq-pad", children: [
+      p && /* @__PURE__ */ g("section", { className: "aq-card aq-pad", children: [
         /* @__PURE__ */ g("span", { className: "aq-h aq-h-row", children: [
           s("completedWhen"),
           /* @__PURE__ */ r("span", { className: "aq-help", tabIndex: 0, role: "note", "aria-label": s("completedWhenHint"), "data-tip": s("completedWhenHint"), children: "?" })
@@ -3956,7 +3957,7 @@ function wa({
             projectId: e.projectId,
             value: Ct(i.rest),
             emptyHint: s("completedWhenEmpty"),
-            onChange: (c) => l((p) => C(p.rest, "completed_when", c.length > 0 ? c : void 0))
+            onChange: (c) => l((u) => C(u.rest, "completed_when", c.length > 0 ? c : void 0))
           },
           i.uid
         )
@@ -3970,9 +3971,9 @@ function wa({
             hooks: bn,
             label: (c) => s(`questHook.${c}`),
             value: i.rest.actions,
-            onChange: (c, p) => l((h) => {
-              const b = { ...S(h.rest.actions) };
-              C(b, c, p), C(h.rest, "actions", Object.keys(b).length > 0 ? b : void 0);
+            onChange: (c, u) => l((h) => {
+              const v = { ...E(h.rest.actions) };
+              C(v, c, u), C(h.rest, "actions", Object.keys(v).length > 0 ? v : void 0);
             })
           },
           i.uid
@@ -3988,17 +3989,17 @@ function wa({
 }
 function xa({ projectId: e, documentId: t, document: n, item: a }) {
   Fe("msquests", vt);
-  const s = n, o = Zt(e), i = Vt(), l = xe(), [d, u] = D(a ?? null);
+  const s = n, o = Zt(e), i = Vt(), l = xe(), [d, p] = O(a ?? null);
   we(() => {
-    u(a ?? null);
+    p(a ?? null);
   }, [a]);
-  const c = (v) => {
-    u(v), Yt({ documentId: t, item: v });
-  }, h = { projectId: e, project: o, lang: i, t: l, edit: (v, y) => {
+  const c = (b) => {
+    p(b), Yt({ documentId: t, item: b });
+  }, h = { projectId: e, project: o, lang: i, t: l, edit: (b, y) => {
     const f = structuredClone(s);
-    v(f), Jt({ projectId: e, kind: ee, id: t, doc: f, texts: y });
-  } }, b = d ? s.quests.findIndex((v) => v.uid === d) : -1;
-  return /* @__PURE__ */ r("div", { className: "aq", children: b >= 0 ? /* @__PURE__ */ r(wa, { ctx: h, group: s, index: b, onLeave: () => c(null) }, d) : /* @__PURE__ */ r(ua, { ctx: h, group: s, onOpen: c }) });
+    b(f), Jt({ projectId: e, kind: ee, id: t, doc: f, texts: y });
+  } }, v = d ? s.quests.findIndex((b) => b.uid === d) : -1;
+  return /* @__PURE__ */ r("div", { className: "aq", children: v >= 0 ? /* @__PURE__ */ r(wa, { ctx: h, group: s, index: v, onLeave: () => c(null) }, d) : /* @__PURE__ */ r(ua, { ctx: h, group: s, onOpen: c }) });
 }
 function Ca({ className: e }) {
   return /* @__PURE__ */ g(
@@ -4104,21 +4105,21 @@ function Sa(e, t, n) {
   if (a !== Qe && a !== Ie && a !== _a) return null;
   const s = e.documents?.[ee];
   if (!s || s.length === 0) return null;
-  const o = e.defaultLang ?? "en", i = n?.serverRows, l = n?.params?.group || void 0, d = [...s].sort((c, p) => c.id < p.id ? -1 : c.id > p.id ? 1 : 0);
+  const o = e.defaultLang ?? "en", i = n?.serverRows, l = n?.params?.group || void 0, d = [...s].sort((c, u) => c.id < u.id ? -1 : c.id > u.id ? 1 : 0);
   if (a === Qe) {
     const c = ke(i, "key");
-    return d.map((p) => Ea(p, c.get(p.id), o));
+    return d.map((u) => Ea(u, c.get(u.id), o));
   }
   if (a === Ie) {
     const c = ke(i, "id");
-    return d.filter((p) => !l || p.id === l).flatMap((p) => p.quests.map((h) => Ot(p, h, c.get(`${p.id}:${h.key}`), o)));
+    return d.filter((u) => !l || u.id === l).flatMap((u) => u.quests.map((h) => Ot(u, h, c.get(`${u.id}:${h.key}`), o)));
   }
   if (!i) return null;
-  const u = new Map(s.map((c) => [c.id, c]));
+  const p = new Map(s.map((c) => [c.id, c]));
   return i.flatMap((c) => {
-    const p = u.get(R(c.group));
-    if (!p) return [c];
-    const h = p.quests.find((b) => b.key === R(c.quest_key));
+    const u = p.get(D(c.group));
+    if (!u) return [c];
+    const h = u.quests.find((v) => v.key === D(c.quest_key));
     return h ? [Ra(h, c, o)] : [];
   });
 }
@@ -4171,7 +4172,7 @@ function Dt(e, t, n) {
     stage_index: s.filter((l) => l.completed === !0).length,
     stage_name: o?.name ?? "",
     stage_flow: o?.flow ?? "",
-    stages: s.map((l) => ({ ...l, objectives: l.objectives.map(({ done: d, ...u }) => u) }))
+    stages: s.map((l) => ({ ...l, objectives: l.objectives.map(({ done: d, ...p }) => p) }))
   };
 }
 function Aa(e) {
@@ -4180,8 +4181,8 @@ function Aa(e) {
     ...J(e.stages).flatMap((a) => J(a.objectives))
   ];
   for (const a of n) {
-    const s = R(a.status_key);
-    t.set(R(a.key), {
+    const s = D(a.status_key);
+    t.set(D(a.key), {
       progress: qe(a.progress, 0),
       flag: s === "COMPLETED" || s === "FAILED" ? s : "",
       row: a
@@ -4190,13 +4191,13 @@ function Aa(e) {
   return t;
 }
 function Ta(e) {
-  return R(J(e.stages).find((t) => t.active === !0)?.key);
+  return D(J(e.stages).find((t) => t.active === !0)?.key);
 }
 function Pa(e, t, n, a) {
   const s = t && n ? e.stages.findIndex((l) => l.key === n) : -1, o = e.stages.map((l, d) => {
-    const u = d < s, c = l.objectives.map((p) => {
-      const h = Da(p, Oa(p, t), a);
-      return u && h.status_key !== "FAILED" && (h.status_key = "COMPLETED"), h;
+    const p = d < s, c = l.objectives.map((u) => {
+      const h = Da(u, Oa(u, t), a);
+      return p && h.status_key !== "FAILED" && (h.status_key = "COMPLETED"), h;
     });
     return {
       key: l.key,
@@ -4204,9 +4205,9 @@ function Pa(e, t, n, a) {
       flow: Ka(l),
       index: d,
       // `QuestStage.isCompleted`: passed, or all objectives done, so an empty stage is.
-      completed: t !== void 0 && (u || c.every((p) => p.done)),
+      completed: t !== void 0 && (p || c.every((u) => u.done)),
       active: !1,
-      progress_ratio: t ? u ? 1 : Rt(c.map((p) => p.progress_ratio)) : 0,
+      progress_ratio: t ? p ? 1 : Rt(c.map((u) => u.progress_ratio)) : 0,
       objectives: c
     };
   });
@@ -4214,9 +4215,9 @@ function Pa(e, t, n, a) {
   const i = o.find((l) => l.completed !== !0);
   if (i) {
     i.active = !0;
-    const l = i.objectives, d = l.find((u) => u.done !== !0);
-    for (const u of l)
-      u.status_key === "PENDING" && (i.flow !== "SEQUENTIAL" || u === d) && (u.status_key = "IN_PROGRESS");
+    const l = i.objectives, d = l.find((p) => p.done !== !0);
+    for (const p of l)
+      p.status_key === "PENDING" && (i.flow !== "SEQUENTIAL" || p === d) && (p.status_key = "IN_PROGRESS");
   }
   return o;
 }
@@ -4229,7 +4230,7 @@ function Oa(e, t) {
     typeof i == "string" && (s = t.get(i));
   }
   if (!s) return;
-  const o = R(s.row.type);
+  const o = D(s.row.type);
   return o === "" || o === e.type ? s : void 0;
 }
 function Da(e, t, n) {
@@ -4272,8 +4273,8 @@ function La(e, t) {
   const s = e.params, o = {
     amount: String(s.amount ?? ""),
     distance: String(s.distance ?? ""),
-    command: R(s.command),
-    value: R(s.value),
+    command: D(s.command),
+    value: D(s.value),
     // Bukkit's translation keys, as the objective configs write them (`<lang:…>`).
     crop: oe("block", s.crop),
     entity_type: oe("entity", s.entity_type),
@@ -4283,7 +4284,7 @@ function La(e, t) {
   return a.replace(/%([a-z_]+)%/g, (i, l) => o[l] ?? "");
 }
 function oe(e, t) {
-  const n = R(t).toLowerCase().replace(/^minecraft:/, "");
+  const n = D(t).toLowerCase().replace(/^minecraft:/, "");
   return n === "" ? "" : `<lang:${e}.minecraft.${n}>`;
 }
 function Ue(e) {
@@ -4291,7 +4292,7 @@ function Ue(e) {
   if (!t) return "";
   const n = ze(e.params, t), a = n.title;
   if (typeof a == "string" && a.trim() !== "") return a;
-  const s = R(n.material);
+  const s = D(n.material);
   return /^(minecraft:)?[a-z_0-9]+$/i.test(s) && !s.includes(":") ? oe("item", s) : s || jt(n);
 }
 function $a(e) {
@@ -4313,7 +4314,7 @@ function Ma(e) {
   return Number(a ?? 0) * 86400 + Number(s ?? 0) * 3600 + Number(o ?? 0) * 60 + Number(i ?? 0);
 }
 function ke(e, t) {
-  return new Map((e ?? []).map((n) => [R(n[t]), n]));
+  return new Map((e ?? []).map((n) => [D(n[t]), n]));
 }
 function J(e) {
   return Array.isArray(e) ? e.filter((t) => t && typeof t == "object") : [];
@@ -4324,7 +4325,7 @@ function Rt(e) {
 function qe(e, t) {
   return typeof e == "number" && Number.isFinite(e) ? e : t;
 }
-function R(e) {
+function D(e) {
   return typeof e == "string" ? e : "";
 }
 const Ha = {

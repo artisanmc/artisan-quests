@@ -111,7 +111,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
 
     /** The example quests: raise {@link #TEMPLATE_VERSION} whenever its files change. */
     static final String TEMPLATE = "daily";
-    static final int TEMPLATE_VERSION = 3;
+    static final int TEMPLATE_VERSION = 4;
     static final String TEMPLATE_ROOT = "artisan-templates/daily";
     static final List<String> TEMPLATE_FILES = List.of("quest_groups/example_daily.yml");
 
@@ -121,9 +121,17 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
      * {@link #SYSTEM_VERSION} whenever one of the files changes.
      */
     static final String SYSTEM_TEMPLATE = "quests_files";
-    static final int SYSTEM_VERSION = 4;
+    static final int SYSTEM_VERSION = 5;
     static final String SYSTEM_ROOT = "artisan-templates/system";
-    static final List<String> SYSTEM_FILES = List.of("menus/journal.yml");
+    static final List<String> SYSTEM_FILES = List.of("menus/journal.yml",
+            "lang/de.yml",
+            "lang/en.yml",
+            "lang/es.yml",
+            "lang/fr.yml",
+            "lang/pl.yml",
+            "lang/pt.yml",
+            "lang/ru.yml",
+            "lang/zh.yml");
     /** The tracked quest's HUD element, shipped only to an Artisan that has the kind ({@link #HUD_ELEMENT_API}). */
     static final String TRACKING_ELEMENT_FILE = "hud_elements/quest_tracking.yml";
 
@@ -332,6 +340,17 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         integration.useQuestsFolder(api.getProjectRoots().moduleFolder(EditorProject.PROJECT_ID, getId(), legacy));
     }
 
+    /** The example also works when copied outside the module folder, where the journal supplies the languages. */
+    static TemplateDeclaration.Builder exampleTemplate() {
+        var loader = MsQuestsArtisanModule.class.getClassLoader();
+        var example = TemplateDeclaration.fromResources(loader, TEMPLATE_ROOT, TEMPLATE, TEMPLATE_VERSION, TEMPLATE_FILES);
+        var system = TemplateDeclaration.fromResources(loader, SYSTEM_ROOT, SYSTEM_TEMPLATE, SYSTEM_VERSION, SYSTEM_FILES).system().build();
+        for (String path : system.getPaths()) {
+            if (path.startsWith("lang/")) example.file(path, system.getFile(path));
+        }
+        return example;
+    }
+
     /**
      * The example quests, offered to every project in the editor and copied once into a new
      * project {@code quests} on the first start. A failure leaves the quests running without it.
@@ -339,8 +358,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     private void registerTemplate(ArtisanAPI api) {
         boolean french = "fr".equals(EditorProject.defaultLang(plugin.getGlobalConfig().language()));
         try {
-            api.getTemplates().register(TemplateDeclaration
-                    .fromResources(getClass().getClassLoader(), TEMPLATE_ROOT, TEMPLATE, TEMPLATE_VERSION, TEMPLATE_FILES)
+            api.getTemplates().register(exampleTemplate()
                     .title(french ? "Quêtes journalières" : "Daily quests")
                     .seed(EditorProject.PROJECT_ID)
                     .build());
