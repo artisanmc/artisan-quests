@@ -1,5 +1,8 @@
 package com.github.ibanetchep.msquests.bukkit.artisan;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.github.ibanetchep.msquests.bukkit.document.ProjectFiles;
 import com.github.ibanetchep.msquests.bukkit.document.QuestGroupDocumentRepository;
 import com.github.ibanetchep.msquests.core.dto.QuestConfigDTO;
 import com.github.ibanetchep.msquests.core.dto.QuestGroupConfigDTO;
@@ -21,9 +24,7 @@ class ExampleTemplateTest {
     Path project;
 
     private static TemplateDeclaration template() {
-        return TemplateDeclaration.fromResources(ExampleTemplateTest.class.getClassLoader(),
-                        MsQuestsArtisanModule.TEMPLATE_ROOT, MsQuestsArtisanModule.TEMPLATE,
-                        MsQuestsArtisanModule.TEMPLATE_VERSION, MsQuestsArtisanModule.TEMPLATE_FILES)
+        return QuestTemplates.exampleTemplate()
                 .seed(EditorProject.PROJECT_ID)
                 .build();
     }
@@ -32,7 +33,10 @@ class ExampleTemplateTest {
     void theJarShipsEveryFileOfTheTemplate() {
         TemplateDeclaration template = template();
 
-        assertEquals(MsQuestsArtisanModule.TEMPLATE_FILES, template.getPaths());
+        assertTrue(template.getPaths().containsAll(QuestTemplates.TEMPLATE_FILES));
+        for (String lang : List.of("de", "en", "es", "fr", "pl", "pt", "ru", "zh")) {
+            assertNotNull(template.getFile("lang/" + lang + ".yml"));
+        }
         assertEquals("quests", template.getSeedProject());
     }
 
@@ -46,7 +50,15 @@ class ExampleTemplateTest {
             Files.write(target, template.getFile(path));
         }
 
-        QuestConfigLoad load = new QuestGroupDocumentRepository(project).loadAllGroups().join();
+        var yaml = new ObjectMapper(new YAMLFactory());
+        var french = yaml.readTree(project.resolve("lang/fr.yml").toFile());
+        var files = ProjectFiles.directory(EditorProject.PROJECT_ID, project);
+        QuestConfigLoad load = new QuestGroupDocumentRepository(files, (id, value, lang) -> {
+            String text = String.valueOf(value);
+            if (!text.startsWith("{i18n:")) return text;
+            assertEquals("fr", lang);
+            return french.at("/" + text.substring(6, text.length() - 1).replace('.', '/')).asText();
+        }).loadAllGroups().join();
 
         assertEquals(List.of(), load.failures());
         QuestGroupConfigDTO group = load.groups().get("example_daily");

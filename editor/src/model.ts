@@ -3,7 +3,8 @@ import type {
   DocumentParseResult,
   LTextSiteContribution,
 } from "@artisan/editor-sdk";
-import { newTextKey, textWire } from "@artisan/editor-sdk";
+import { asString, questTexts } from "./questTexts";
+import { textWire } from "@artisan/editor-sdk";
 
 /**
  * A `quest_group/v1` Document in the editor (ArtisanQuests design §3): the file with its
@@ -188,11 +189,6 @@ function asList(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-function asString(value: unknown): string {
-  return typeof value === "string" || typeof value === "number" || typeof value === "boolean"
-    ? String(value)
-    : "";
-}
 
 function without(map: Raw, ...keys: string[]): Raw {
   const out = { ...map };
@@ -200,29 +196,12 @@ function without(map: Raw, ...keys: string[]): Raw {
   return out;
 }
 
-export function parseQuestGroup(src: Raw, ctx: DocumentParseContext): DocumentParseResult {
-  const i18nKeys: Record<string, Record<string, string>> = {};
+export function parseQuestGroup(src: Raw, ctx: DocumentParseContext): DocumentParseResult & {
+  translatableKeys: string[];
+  mapsAsRead: Record<string, Record<string, string>>;
+} {
+  const { text, i18nKeys, translatableKeys, mapsAsRead } = questTexts(ctx);
   const unsupported: string[] = [];
-
-  // Same three shapes as every Artisan text site (ADR `field-local-translations`).
-  function text(raw: unknown): Text {
-    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-      const key = newTextKey();
-      const langs: Record<string, string> = {};
-      for (const [lang, v] of Object.entries(raw as Raw)) langs[lang] = asString(v);
-      i18nKeys[key] = langs;
-      return { key };
-    }
-    const ref = typeof raw === "string" ? /^\{i18n:(.+)\}$/.exec(raw) : null;
-    if (ref) {
-      const tr = ctx.translations?.[ref[1]!];
-      if (tr) i18nKeys[ref[1]!] = { ...tr };
-      return { key: ref[1]! };
-    }
-    const key = newTextKey();
-    i18nKeys[key] = raw == null || raw === "" ? {} : { [ctx.lang]: asString(raw) };
-    return { key };
-  }
 
   const tiers = Object.entries(asMap(src.tiers)).map(([key, value]) => {
     const tier = asMap(value);
@@ -304,7 +283,7 @@ export function parseQuestGroup(src: Raw, ctx: DocumentParseContext): DocumentPa
   };
   if (src.schema !== undefined && src.schema !== SCHEMA)
     unsupported.push(`schema: ${String(src.schema)}`);
-  return { doc, i18nKeys, unsupported };
+  return { doc, i18nKeys, translatableKeys, mapsAsRead, unsupported };
 }
 
 /** `on`, the former name of `actions`, moves there; a null `actions` counts as absent, as on the server. */

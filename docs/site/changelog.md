@@ -7,6 +7,8 @@ sidebar:
 
 ## Unreleased
 
+- The journal and example quests now use translation keys in eight language files. The editor keeps existing keys when saving a quest group.
+
 - Requires Artisan 1.3.0 or later. A quest group's texts are read like Artisan's menus: plain, a
   `{i18n:key}` from the project's lang files, or one value per language. The journal, tracking HUD,
   placeholders and actions use each player's language and fall back to the project's `source_lang`.

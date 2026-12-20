@@ -6,6 +6,7 @@ plugins {
 repositories {
     maven {
         url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/'
+        content { includeModule('me.clip', 'placeholderapi') }
     }
     maven { url = 'https://repo.groupez.dev/releases' }
     maven { url = 'https://repo.artisanmc.net/releases' }

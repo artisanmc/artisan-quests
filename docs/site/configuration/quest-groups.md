@@ -12,16 +12,16 @@ Publish to reload changed groups. This example rewards players for mining 64 sto
 
 ```yaml
 schema: quest_group/v1
-title: { fr: "Quêtes journalières", en: "Daily quests" }
-description: { en: "Three quests a day, renewed at 4 am." }
+title: "{i18n:quest_groups.example_daily.title}"
+description: "{i18n:quest_groups.example_daily.description}"
 actor_type: player
 reset: { cron: "0 4 * * *", timezone: Europe/Paris }
 limits: { max_active: 3 }
 distribution: { strategy: random, amount: 3, triggers: [actor_load, period_reset] }
 quests:
   - key: miner
-    title: { fr: "Mineur", en: "Miner" }
-    description: { en: "Break 64 stone blocks." }
+    title: "{i18n:quest_groups.example_daily.quests.miner.title}"
+    description: "{i18n:quest_groups.example_daily.quests.miner.description}"
     stages:
       - key: mine
         objectives:
@@ -30,6 +30,8 @@ quests:
       complete:
         - give_item: { material: IRON_INGOT, count: 8 }
 ```
+
+Edit these texts in **Translations** or in the module’s `lang/<language>.yml`. The example ships with eight languages.
 
 ## Group keys
 

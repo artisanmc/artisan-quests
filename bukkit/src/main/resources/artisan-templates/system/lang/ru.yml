@@ -1,0 +1,37 @@
+quest_groups:
+  example_daily:
+    title: Ежедневные квесты
+    description: 'Три квеста в день, обновляются в 4:00. Это пример: измените или удалите его.'
+    quests:
+      miner:
+        title: Шахтёр
+        description: Добудьте 64 блока камня.
+      hunter:
+        title: Охотник
+        description: Убейте 10 зомби.
+      angler:
+        title: Рыбак
+        description: Поймайте 5 рыб.
+menus:
+  journal:
+    title:
+      '0':
+        value: <dark_gray>Журнал квестов
+    elements:
+      summary:
+        title: '<gold>Активные квесты: <white>{active.length()}'
+        lore:
+          '0': '{active.length() ? "<gray>Нажмите на квест, чтобы отслеживать его." : "<gray>У вас нет активных квестов."}'
+      quests:
+        states:
+          '0':
+            lore:
+              '2': <gray>Этап <white>{q.stage_index + 1}</white> из <white>{q.stage_count}</white>
+              '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+              '5': <green>✔ Отслеживается <dark_gray>· нажмите, чтобы перестать
+        lore:
+          '2': <gray>Этап <white>{q.stage_index + 1}</white> из <white>{q.stage_count}</white>
+          '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+          '5': <gray>Нажмите, чтобы отслеживать
+      close:
+        title: <red>Закрыть
