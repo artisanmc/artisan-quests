@@ -1,0 +1,37 @@
+quest_groups:
+  example_daily:
+    title: Codzienne zadania
+    description: 'Trzy zadania dziennie, odnawiane o 4:00. To przykład: edytuj go lub usuń.'
+    quests:
+      miner:
+        title: Górnik
+        description: Wykop 64 bloki kamienia.
+      hunter:
+        title: Łowca
+        description: Zabij 10 zombie.
+      angler:
+        title: Wędkarz
+        description: Złów 5 ryb.
+menus:
+  journal:
+    title:
+      '0':
+        value: <dark_gray>Dziennik zadań
+    elements:
+      summary:
+        title: '<gold>Zadania w toku: <white>{active.length()}'
+        lore:
+          '0': '{active.length() ? "<gray>Kliknij zadanie, aby je śledzić." : "<gray>Nie masz żadnego zadania w toku."}'
+      quests:
+        states:
+          '0':
+            lore:
+              '2': <gray>Etap <white>{q.stage_index + 1}</white> z <white>{q.stage_count}</white>
+              '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+              '5': <green>✔ Śledzone <dark_gray>· kliknij, aby przestać
+        lore:
+          '2': <gray>Etap <white>{q.stage_index + 1}</white> z <white>{q.stage_count}</white>
+          '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+          '5': <gray>Kliknij, aby śledzić
+      close:
+        title: <red>Zamknij

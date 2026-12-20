@@ -200,7 +200,12 @@ function without(map: Raw, ...keys: string[]): Raw {
   return out;
 }
 
-export function parseQuestGroup(src: Raw, ctx: DocumentParseContext): DocumentParseResult {
+export function parseQuestGroup(src: Raw, ctx: DocumentParseContext): DocumentParseResult & {
+  translatableKeys: string[];
+  mapsAsRead: Record<string, Record<string, string>>;
+} {
+  const translatableKeys: string[] = [];
+  const mapsAsRead: Record<string, Record<string, string>> = {};
   const i18nKeys: Record<string, Record<string, string>> = {};
   const unsupported: string[] = [];
 
@@ -211,10 +216,15 @@ export function parseQuestGroup(src: Raw, ctx: DocumentParseContext): DocumentPa
       const langs: Record<string, string> = {};
       for (const [lang, v] of Object.entries(raw as Raw)) langs[lang] = asString(v);
       i18nKeys[key] = langs;
+      if (Object.keys(langs).some((lang) => lang !== ctx.lang)) {
+        translatableKeys.push(key);
+        mapsAsRead[key] = { ...langs };
+      }
       return { key };
     }
     const ref = typeof raw === "string" ? /^\{i18n:(.+)\}$/.exec(raw) : null;
     if (ref) {
+      translatableKeys.push(ref[1]!);
       const tr = ctx.translations?.[ref[1]!];
       if (tr) i18nKeys[ref[1]!] = { ...tr };
       return { key: ref[1]! };
@@ -304,7 +314,7 @@ export function parseQuestGroup(src: Raw, ctx: DocumentParseContext): DocumentPa
   };
   if (src.schema !== undefined && src.schema !== SCHEMA)
     unsupported.push(`schema: ${String(src.schema)}`);
-  return { doc, i18nKeys, unsupported };
+  return { doc, i18nKeys, translatableKeys, mapsAsRead, unsupported };
 }
 
 /** `on`, the former name of `actions`, moves there; a null `actions` counts as absent, as on the server. */

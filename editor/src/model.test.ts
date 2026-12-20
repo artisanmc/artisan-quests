@@ -94,6 +94,16 @@ function roundTrip(src: Record<string, unknown>) {
   return { r, out: serializeQuestGroup(r.doc as QuestGroup, project) };
 }
 
+it("keeps key references and marks only inline translations for migration", () => {
+  const parsed = parseQuestGroup(
+    { id: "group", title: "{i18n:example.name}", description: { en: "Day", fr: "Jour" } },
+    { projectId: "p", lang: "fr", translations: { "example.name": { en: "Example" } } },
+  );
+  expect(parsed.translatableKeys).toContain("example.name");
+  expect(Object.values(parsed.mapsAsRead)).toEqual([{ en: "Day", fr: "Jour" }]);
+  expect(parsed.translatableKeys).toContain(Object.keys(parsed.mapsAsRead)[0]);
+});
+
 describe("quest_group codec", () => {
   it("round-trips a production group without losing a field", () => {
     const { r, out } = roundTrip(daily);

@@ -1,0 +1,37 @@
+quest_groups:
+  example_daily:
+    title: 每日任务
+    description: 每天三个任务，凌晨 4 点刷新。这是一个示例：可以编辑或删除它。
+    quests:
+      miner:
+        title: 矿工
+        description: 挖掘 64 个石头方块。
+      hunter:
+        title: 猎人
+        description: 击杀 10 只僵尸。
+      angler:
+        title: 渔夫
+        description: 钓到 5 条鱼。
+menus:
+  journal:
+    title:
+      '0':
+        value: <dark_gray>任务日志
+    elements:
+      summary:
+        title: <gold>进行中的任务：<white>{active.length()}
+        lore:
+          '0': '{active.length() ? "<gray>点击任务以追踪它。" : "<gray>你没有进行中的任务。"}'
+      quests:
+        states:
+          '0':
+            lore:
+              '2': <gray>第 <white>{q.stage_index + 1}</white> 阶段，共 <white>{q.stage_count}</white> 阶段
+              '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+              '5': <green>✔ 追踪中 <dark_gray>· 点击停止
+        lore:
+          '2': <gray>第 <white>{q.stage_index + 1}</white> 阶段，共 <white>{q.stage_count}</white> 阶段
+          '3': <yellow>{q.objective_name} <gray>{q.objective_progress}/{q.objective_target}
+          '5': <gray>点击追踪
+      close:
+        title: <red>关闭
