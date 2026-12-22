@@ -128,15 +128,9 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     /** The module's id: the namespace of its variables ({@code var.msquests.tracking}). */
     static final String MODULE_ID = "msquests";
 
-    @Override
-    public String getId() {
-        return MODULE_ID;
-    }
-
-    @Override
-    public String getSchemaVersion() {
-        return "msquests/v1";
-    }
+    @Override public String getId() { return MODULE_ID; }
+    @Override public String getSchemaVersion() { return "msquests/v1"; }
+    @Override public int getCommandTemplateVersion() { return 3; }
 
     /**
      * The actor types as an option list: the editor offers {@code guild} once MSGuilds registered
