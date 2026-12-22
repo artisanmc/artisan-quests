@@ -895,6 +895,8 @@ disk holds (`quest_not_imported` otherwise). A rollback keeps a group file while
 3. Create `XxxObjectiveHandler.java` extends `BukkitQuestObjectiveHandler<XxxObjective>` with the Bukkit listener
 4. Add the constant in `ObjectiveTypes.java`
 5. Register in `BukkitQuestsPlugin.registerObjectiveTypes()`
+6. Add its objective text to every `core/src/main/resources/lang/*.yml`
+7. Add it to `OBJECTIVE_TYPES` in `editor/src/objectives.ts` and its name to every `editor/src/locales/*.ts`, then rebuild `ui.js`
 
 ### Adding an action
 
