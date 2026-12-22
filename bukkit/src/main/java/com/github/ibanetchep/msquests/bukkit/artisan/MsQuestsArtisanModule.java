@@ -45,7 +45,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -129,15 +128,9 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     /** The module's id: the namespace of its variables ({@code var.msquests.tracking}). */
     static final String MODULE_ID = "msquests";
 
-    @Override
-    public String getId() {
-        return MODULE_ID;
-    }
-
-    @Override
-    public String getSchemaVersion() {
-        return "msquests/v1";
-    }
+    @Override public String getId() { return MODULE_ID; }
+    @Override public String getSchemaVersion() { return "msquests/v1"; }
+    @Override public int getCommandTemplateVersion() { return 3; }
 
     /**
      * The actor types as an option list: the editor offers {@code guild} once MSGuilds registered
@@ -154,10 +147,9 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     public void onEnable(ArtisanAPI api) {
         this.api = api;
 
-        api.getDocumentKinds().register(groupKind(api));
+        api.getDocumentKinds().register(groupKind());
         new TrackedQuestVariables(plugin.getPlayerProfileRegistry(),
                 () -> plugin.getGlobalConfig().trackingBossBar().enabled()).declare(api.getVariables());
-        registerFolder(api);
         registerTemplate(api);
         registerJournal(api);
         registerEditorBundle(api);
@@ -296,18 +288,6 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
     }
 
     /**
-     * {@code plugins/Artisan/modules/installed/quests/}, the module's own folder: the editor lists it under
-     * the installed module, not among the admin's own. Before the template, which seeds it. The
-     * ordinary project {@code quests} of earlier versions is that folder already; a former
-     * {@code plugins/MSQuests/editor/} holding quest groups moves there once.
-     */
-    private void registerFolder(ArtisanAPI api) {
-        ArtisanIntegration integration = plugin.getArtisanIntegration();
-        File legacy = EditorProject.legacyToMove(plugin.getDataFolder(), integration.questsProject());
-        integration.useQuestsFolder(api.getProjectRoots().moduleFolder(EditorProject.PROJECT_ID, getId(), legacy));
-    }
-
-    /**
      * The example quests, offered to every project in the editor and copied once into a new
      * project {@code quests} on the first start. A failure leaves the quests running without it.
      */
@@ -333,7 +313,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         try {
             api.getTemplates().register(TemplateDeclaration
                     .fromResources(getClass().getClassLoader(), QuestTemplates.SYSTEM_ROOT, QuestTemplates.SYSTEM_TEMPLATE, QuestTemplates.SYSTEM_VERSION,
-                            QuestTemplates.systemFiles(api.isCompatibleWith(HUD_ELEMENT_API)))
+                            QuestTemplates.SYSTEM_FILES)
                     .title("Quests")
                     .system()
                     .build());
@@ -418,17 +398,9 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         }
     }
 
-    /** Artisan API whose Deploy review asks a kind what a changed file does ({@code DocumentChangeCheck}). */
-    static final String CHANGE_CHECK_API = "1.9.0";
-
-    /**
-     * The {@code quest_group} kind. On an Artisan that has the Deploy review's change check, a
-     * changed group says what it does to the quests in progress; an older one publishes as before.
-     */
-    private DocumentKindDeclaration groupKind(ArtisanAPI api) {
+    private DocumentKindDeclaration groupKind() {
         DocumentKindDeclaration kind = new DocumentKindDeclaration(
                 QuestActions.GROUP_KIND, GROUP_DIR, List.of(GROUP_SCHEMA), null);
-        if (!api.isCompatibleWith(CHANGE_CHECK_API)) return kind;
         try {
             DbAccess db = plugin.getDbAccess();
             // Without the database there is nothing to count: the reader's refusals only.
@@ -440,15 +412,7 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         }
     }
 
-    /** Artisan API this module's import of BeautyQuests needs ({@code api.getImports()}). */
-    static final String IMPORTS_API = "1.7.0";
-
-    /**
-     * {@code /artisan import msquests:beautyquests} (Artisan ADR {@code data-imports}), on an Artisan
-     * that has imports; an older one simply has no such source.
-     */
     private void registerImports(ArtisanAPI api) {
-        if (!api.isCompatibleWith(IMPORTS_API)) return;
         try {
             api.getImports().register(
                     com.github.ibanetchep.msquests.bukkit.importing.BeautyQuestsImporter.declaration(plugin, api));
@@ -482,22 +446,15 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
         }
     }
 
-    /**
-     * Artisan API that draws the tracked quest as a HUD element ({@code hud_element}, a display per
-     * Variant): the element this module ships replaces its boss bar for every player.
-     */
-    static final String HUD_ELEMENT_API = "1.16.0";
-
-    /** Whether Artisan draws the tracked quest (API {@link #HUD_ELEMENT_API}+). */
     private volatile boolean elementTracking;
     /** Whether a project has the element {@code quest_tracking}, read again at each reload. */
     private volatile boolean elementPresent;
 
     /**
-     * On Artisan {@link #HUD_ELEMENT_API}+, the tracked quest is the HUD element
+     * The tracked quest is the HUD element
      * {@code quest_tracking} this module ships (its {@code system} files): Artisan draws it, with the
      * pack's layers or as a real boss bar, and this module's own bar only stays while no project has
-     * the element. On an older Artisan, every player keeps the configured bar.
+     * the element.
      */
     private void registerTrackingHud(ArtisanAPI api) {
         String legacy = plugin.getGlobalConfig().trackingBossBar().hud();
@@ -506,7 +463,6 @@ public final class MsQuestsArtisanModule implements ArtisanModule {
                     + " is the HUD element '" + ElementTracking.ELEMENT_ID + "', to restyle in the editor."
                     + " A quest_huds/ file is no longer read either.");
         }
-        if (!api.isCompatibleWith(HUD_ELEMENT_API)) return;
         elementTracking = true;
         elementPresent = hasElement(api);
         plugin.getTrackingBossBarService().setHud(new ElementTracking(api.getVariables(), () -> elementPresent));

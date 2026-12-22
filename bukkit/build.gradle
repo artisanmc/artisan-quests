@@ -54,10 +54,10 @@ dependencies {
 }
 
 processResources {
-    def props = [version: version]
+    def props = [version: version, artisanApiVersion: artisanApiVersion]
     inputs.properties props
     filteringCharset 'UTF-8'
-    filesMatching('plugin.yml') {
+    filesMatching(['plugin.yml', 'META-INF/artisan-api-version']) {
         expand props
     }
 }

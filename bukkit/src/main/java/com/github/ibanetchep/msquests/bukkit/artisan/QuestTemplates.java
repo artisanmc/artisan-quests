@@ -1,6 +1,5 @@
 package com.github.ibanetchep.msquests.bukkit.artisan;
 
-import java.util.ArrayList;
 import java.util.List;
 import net.artisanmc.modules.api.template.TemplateDeclaration;
 
@@ -21,6 +20,7 @@ final class QuestTemplates {
     static final String SYSTEM_TEMPLATE = "quests_files";
     static final int SYSTEM_VERSION = 5;
     static final String SYSTEM_ROOT = "artisan-templates/system";
+    static final String TRACKING_ELEMENT_FILE = "hud_elements/quest_tracking.yml";
     static final List<String> SYSTEM_FILES = List.of("menus/journal.yml",
             "lang/de.yml",
             "lang/en.yml",
@@ -29,17 +29,8 @@ final class QuestTemplates {
             "lang/pl.yml",
             "lang/pt.yml",
             "lang/ru.yml",
-            "lang/zh.yml");
-    /** The tracked quest's HUD element, shipped only to an Artisan that has the kind ({@link MsQuestsArtisanModule#HUD_ELEMENT_API}). */
-    static final String TRACKING_ELEMENT_FILE = "hud_elements/quest_tracking.yml";
-
-    /** The system files for an Artisan that has HUD elements or not. */
-    static List<String> systemFiles(boolean hudElements) {
-        if (!hudElements) return SYSTEM_FILES;
-        List<String> files = new ArrayList<>(SYSTEM_FILES);
-        files.add(TRACKING_ELEMENT_FILE);
-        return List.copyOf(files);
-    }
+            "lang/zh.yml",
+            TRACKING_ELEMENT_FILE);
 
     /** The example also works when copied outside the module folder, where the journal supplies the languages. */
     static TemplateDeclaration.Builder exampleTemplate() {

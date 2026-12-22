@@ -144,7 +144,7 @@ Root package: `com.github.ibanetchep.msquests.bukkit`
 | `document/` | `quest_group` Documents: `QuestGroupDocumentReader`/`Writer`, `QuestGroupDocumentRepository` |
 | `migration/` | `LegacyDataFolderMigration` (the `MSQuests` data folder copied on first start) |
 | `service/` | `QuestPlayerService` (player loading) |
-| `lang/` | `BukkitTranslator` (file kept up to date by BoostedYAML, keys served by Artisan's translations, `msquests` bundle) |
+| `lang/` | `BukkitTranslator` (Artisan's `msquests` bundle, jar defaults and overrides in the `quests` project) |
 | `text/` | `PlaceholderEngine`, `MessageBuilder` |
 | `placeholder/` | `QuestPlaceholders` (Artisan namespace `quests`) |
 | `placeholderapi/` | `QuestsPlaceholderExpansion` (PAPI alias `msquests`) |
@@ -155,26 +155,24 @@ Root package: `com.github.ibanetchep.msquests.bukkit`
 
 ## Artisan integration
 
-**Required** (`depend: [Artisan]` in `plugin.yml`, Artisan API 1.29.0+). At the very
-start of `onEnable`, `ArtisanIntegration.resolve` loads `ArtisanAPI` from the
-`ServicesManager`; if it is missing or too old, the plugin disables itself with a
+**Required** (`depend: [Artisan]` in `plugin.yml`, Artisan API 2.x). At the very
+start of `onEnable`, `ArtisanIntegration.resolve` uses `Artisan.require`. If the API is missing or incompatible, the plugin disables itself with a
 SEVERE message, before opening the database. Once the services are wired, `MsQuestsArtisanModule`
 is registered and declares:
 
 - **an example template** `daily` (`api.getTemplates()`, files in
   `bukkit/src/main/resources/artisan-templates/daily/`): an `example_daily` group of three
   daily quests, which the editor offers to copy into any project (**+ → From
-  a module…**). On first start, Artisan copies it once into the `quests` module folder
-  (`plugins/Artisan/modules/installed/quests/`, `EditorProject`); if deleted, it does not come back.
+  a module…**). On first start, Artisan copies it once into the installed `quests` project. If deleted, it does not come back.
   Bump `TEMPLATE_VERSION` on every change to these files: the editor then offers the
   update to unmodified copies;
-- **the module folder** `quests` (`api.getProjectRoots().moduleFolder`):
-  the editor files it under the installed Quests module, not among the admin's modules. It
-  has the name of the former ordinary project `quests`, which therefore becomes the module
-  folder as is, without a move. The module's former project, `plugins/MSQuests/editor/`, is moved there
-  once if it contains groups and the folder does not exist yet. A folder already there
-  changes key (`addon:quests` instead of its `.artisan/project-id`): its earlier Versions and
-  Drafts are no longer attached to it;
+- **the installed project** `quests` (`ProjectContentApi.registerModuleProject`), registered
+  by `EditorProject` before messages and quest groups load. Artisan can adopt the former
+  `editor/` project. An old personal project with the same id can seed groups, translations
+  and the manifest only if the installed project is empty. The personal source stays intact.
+  BeautyQuests imports publish documents via `ProjectContentApi.mutate`. Rollback compares the
+  imported bytes again before deleting a document. The plugin keeps database credentials in
+  its local `config.yml`.
 - **the `quest_group` Document kind** (`quest_groups/` folder, `quest_group/v1` schema):
   one Document per group, named after the group key, in **any Artisan
   project** (`ArtisanProjectFiles` on `api.getProject()`), not only the module's. A group's

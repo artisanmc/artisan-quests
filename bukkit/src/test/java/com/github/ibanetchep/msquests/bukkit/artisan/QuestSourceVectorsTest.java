@@ -107,8 +107,7 @@ class QuestSourceVectorsTest {
         Player bob = mock(Player.class);
         when(languages.langOf(alice)).thenReturn("en", "de");
         when(languages.langOf(bob)).thenReturn("fr");
-        BukkitTranslator translator = new BukkitTranslator(project.toFile(), "en", ignored -> null,
-                java.util.logging.Logger.getAnonymousLogger(), null, languages);
+        BukkitTranslator translator = new BukkitTranslator(mock(org.bukkit.plugin.Plugin.class), "en", languages);
         var english = translator.forViewer(alice);
         var french = translator.forViewer(bob);
         assertEquals("Routes", QuestRows.groupRow(group, null, english).get("name"));

@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Every project Artisan knows, its own folder and the add-on roots alike, read from disk through
+ * Every project Artisan knows, read through
  * {@code api.getProject()}: the {@code .artisan*} metadata stays out of reach.
  */
 public final class ArtisanProjectFiles implements ProjectFiles {

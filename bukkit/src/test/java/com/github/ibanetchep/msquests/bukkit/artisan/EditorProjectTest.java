@@ -3,7 +3,13 @@ package com.github.ibanetchep.msquests.bukkit.artisan;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.File;
+import net.artisanmc.modules.api.project.ProjectContentApi;
+import net.artisanmc.modules.api.project.ProjectEdit;
+import net.artisanmc.modules.api.project.ProjectMigration;
+import org.mockito.ArgumentCaptor;
+import java.util.List;
+import java.util.Map;
+import static org.mockito.Mockito.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -14,70 +20,37 @@ class EditorProjectTest {
     @TempDir
     Path dataFolder;
 
-    @Test
-    void theFolderIsInArtisansModulesRoot() {
-        File artisan = dataFolder.resolve("Artisan").toFile();
-
-        assertEquals(dataFolder.resolve("Artisan/modules/installed/quests").toFile(), EditorProject.directory(artisan));
-    }
+    private final ProjectContentApi content = mock(ProjectContentApi.class);
 
     @Test
-    void writesTheManifestOfAnAbsentProject() throws Exception {
-        File dir = EditorProject.directory(dataFolder.toFile());
-
-        assertTrue(EditorProject.writeIfAbsent(dir, "fr_FR"));
-
-        assertEquals("schema: manifest/v1\ndefault_lang: fr\nlanguages: [fr]\n",
-                Files.readString(dir.toPath().resolve("manifest.yaml")));
-        assertTrue(Files.isDirectory(dir.toPath().resolve("quest_groups")));
-        assertFalse(Files.exists(dir.toPath().resolveSibling("quests.tmp")));
-    }
-
-    @Test
-    void theFormerModuleProjectIsHandedToTheModuleFolder() throws Exception {
-        Path legacy = dataFolder.resolve("MSQuests/editor");
+    void offersTheOldEditorDirectoryOnlyWhenItContainsQuests() throws Exception {
+        Path legacy = dataFolder.resolve("editor");
         Files.createDirectories(legacy.resolve("quest_groups"));
-        Files.writeString(legacy.resolve("quest_groups/daily.yaml"), "schema: quest_group/v1\n");
-        File target = dataFolder.resolve("Artisan/modules/quests").toFile();
-
-        assertEquals(legacy.toFile(), EditorProject.legacyToMove(dataFolder.resolve("MSQuests").toFile(), target));
-    }
-
-    @Test
-    void theFormerModuleProjectStaysWhenEmptyOrWhenTheTargetExists() throws Exception {
-        Path legacy = dataFolder.resolve("MSQuests/editor");
-        Files.createDirectories(legacy.resolve("quest_groups"));
-        Path target = dataFolder.resolve("Artisan/modules/quests");
-
-        assertNull(EditorProject.legacyToMove(dataFolder.resolve("MSQuests").toFile(), target.toFile()),
-                "no quest group: nothing to carry");
+        EditorProject.register(content, dataFolder.toFile());
+        verify(content).registerModuleProject(eq("quests"), eq("msquests"), eq(Map.of()), isNull(), any());
 
         Files.writeString(legacy.resolve("quest_groups/daily.yaml"), "schema: quest_group/v1\n");
-        Files.createDirectories(target);
-        assertNull(EditorProject.legacyToMove(dataFolder.resolve("MSQuests").toFile(), target.toFile()),
-                "an existing folder already holds the quests");
-        assertTrue(Files.exists(legacy.resolve("quest_groups/daily.yaml")));
+        EditorProject.register(content, dataFolder.toFile());
+        verify(content).registerModuleProject(eq("quests"), eq("msquests"), eq(Map.of()), eq(legacy.toFile()), any());
     }
 
     @Test
-    void neverTouchesAnExistingProject() throws Exception {
-        Path dir = dataFolder.resolve("editor");
-        Files.createDirectories(dir);
-        Files.writeString(dir.resolve("manifest.yaml"), "schema: manifest/v1\ndefault_lang: en\n");
+    void aFormerPersonalProjectOnlySeedsAnEmptyInstallation() throws Exception {
+        when(content.projectIds()).thenReturn(List.of("quests"));
+        when(content.list("quests", "quest_groups")).thenReturn(List.of("daily.yaml", "daily.yml", "notes.txt"));
+        when(content.list("quests", "lang")).thenReturn(List.of("fr.yml"));
+        when(content.read("quests", "quest_groups/daily.yml")).thenReturn("quests: []");
+        when(content.read("quests", "lang/fr.yml")).thenReturn("title: Test");
+        when(content.read("quests", "artisan-module.yml")).thenReturn("source_lang: fr");
 
-        assertFalse(EditorProject.writeIfAbsent(dir.toFile(), "fr_FR"));
-
-        assertEquals("schema: manifest/v1\ndefault_lang: en\n", Files.readString(dir.resolve("manifest.yaml")));
-        assertFalse(Files.exists(dir.resolve("quest_groups")));
-    }
-
-    @Test
-    void fillsAnEmptyDirectory() throws Exception {
-        Path dir = dataFolder.resolve("editor");
-        Files.createDirectories(dir);
-
-        assertTrue(EditorProject.writeIfAbsent(dir.toFile(), "en_EN"));
-        assertTrue(Files.exists(dir.resolve("manifest.yaml")));
+        EditorProject.register(content, dataFolder.toFile());
+        var migration = ArgumentCaptor.forClass(ProjectMigration.class);
+        verify(content).registerModuleProject(eq("quests"), eq("msquests"), eq(Map.of()), isNull(), migration.capture());
+        var edits = migration.getValue().migrate(Map.of());
+        assertEquals(List.of("quest_groups/daily.yml", "lang/fr.yml", "artisan-module.yml"),
+                edits.stream().map(ProjectEdit::getPath).toList());
+        assertTrue(edits.stream().allMatch(edit -> edit.getPrevious() == null));
+        assertTrue(migration.getValue().migrate(Map.of("quest_groups/new.yml", "quests: []")).isEmpty());
     }
 
     @Test

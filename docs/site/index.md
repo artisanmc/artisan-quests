@@ -15,7 +15,7 @@ Choose random daily quests or a sequence of challenges. Each quest can have seve
 |---|---|
 | Server | Paper, Folia or Spigot 1.21 or newer |
 | Java | 21 |
-| Artisan | 1.3.0 or later |
+| Artisan | 2.0.0 or later in the 2.x series |
 | Optional | PlaceholderAPI (`%msquests_*%`), zMenu (the `MSQUESTS_QUEST_GROUP` button) |
 
 ## Set up the module

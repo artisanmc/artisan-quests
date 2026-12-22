@@ -5,11 +5,22 @@ sidebar:
   order: 1
 ---
 
-1. Install [Artisan](../../artisan/getting-started/install-admin/) 1.3.0 or later.
+1. Install [Artisan](../../artisan/getting-started/install-admin/) 2.0.0 or later in the 2.x series.
 2. Drop `artisanquests-<version>.jar` into `plugins/`.
 3. Start the server. `plugins/ArtisanQuests/config.yml` is written; the example group `example_daily`
    is offered in the editor's module templates.
 4. Join and check `/artisanquests stats`: it counts the loaded groups, quests and progress.
+
+## Where to edit quests
+
+The installed **Quests** project holds quest groups, the journal, HUD elements and message overrides.
+Publish edits in Artisan. Quest groups in other projects remain available.
+The plugin keeps its local `config.yml`, database credentials and import reports outside the project.
+
+At startup Artisan can adopt the old `editor/` project. An existing installation takes priority.
+If the old personal project named `quests` contains groups and the installation is empty,
+the module copies those groups, their translations and the manifest. The original personal project
+stays intact.
 
 ## Coming from MSQuests
 
