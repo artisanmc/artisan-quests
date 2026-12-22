@@ -106,7 +106,6 @@ import revxrsal.commands.bukkit.BukkitLamp;
 import revxrsal.commands.bukkit.BukkitLampConfig;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -169,7 +168,7 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
 
         artisanIntegration = ArtisanIntegration.resolve(this);
         if (artisanIntegration == null) {
-            getServer().getPluginManager().disablePlugin(this);
+            if (isEnabled()) getServer().getPluginManager().disablePlugin(this);
             return;
         }
 
@@ -194,6 +193,7 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
         if (!loadDatabase()) {
             return;
         }
+        EditorProject.register(artisanIntegration.getApi().getProject(), getDataFolder());
         loadTranslator();
 
         questFactory = new QuestFactory(questObjectiveFactory);
@@ -328,15 +328,7 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
     }
 
     public void loadTranslator() {
-        this.translator = new BukkitTranslator(
-                new File(getDataFolder(), "lang"),
-                getGlobalConfig().language(),
-                locale -> getResource("lang/" + locale + ".yml"),
-                getLogger(),
-                this,
-                artisanIntegration.getApi().getTranslations()
-        );
-
+        this.translator = new BukkitTranslator(this, getGlobalConfig().language(), artisanIntegration.getApi().getTranslations());
         translator.load();
     }
 

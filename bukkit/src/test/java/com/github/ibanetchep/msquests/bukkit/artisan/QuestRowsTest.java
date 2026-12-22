@@ -371,12 +371,7 @@ class QuestRowsTest {
                 getClass().getClassLoader(), QuestTemplates.SYSTEM_ROOT, QuestTemplates.SYSTEM_TEMPLATE,
                 QuestTemplates.SYSTEM_VERSION, QuestTemplates.SYSTEM_FILES).system().build();
         assertTrue(template.getPaths().contains("menus/journal.yml"));
-        assertFalse(template.getPaths().contains("hud_elements/quest_tracking.yml"));
-        var withElement = net.artisanmc.modules.api.template.TemplateDeclaration.fromResources(
-                getClass().getClassLoader(), QuestTemplates.SYSTEM_ROOT, QuestTemplates.SYSTEM_TEMPLATE,
-                QuestTemplates.SYSTEM_VERSION, QuestTemplates.systemFiles(true)).system().build();
-        assertTrue(withElement.getPaths().containsAll(template.getPaths()));
-        assertTrue(withElement.getPaths().contains("hud_elements/quest_tracking.yml"));
+        assertTrue(template.getPaths().contains("hud_elements/quest_tracking.yml"));
     }
 
     /** The shipped element reads only the module's declared variables, and is valid for Artisan's reader. */

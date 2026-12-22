@@ -6,7 +6,11 @@ sidebar:
 ---
 
 `plugins/ArtisanQuests/config.yml`. Restart after a change of `database`;
-`/artisanquests reload` re-reads the rest.
+`/artisanquests reload` re-reads the rest. The file stays local to the server.
+
+Edit message overrides in the **Quests** project under `lang/<locale>.yml`, for example
+`lang/fr_FR.yml`. Artisan adopts previous overrides from the plugin's `lang/` directory.
+The jar supplies missing keys.
 
 ```yaml
 config_version: 5

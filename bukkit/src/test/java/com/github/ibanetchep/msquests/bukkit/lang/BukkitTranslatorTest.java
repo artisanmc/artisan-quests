@@ -9,30 +9,22 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
 class BukkitTranslatorTest {
 
-    @TempDir
-    Path langFolder;
-
     private final RecordingTranslations translations = new RecordingTranslations();
 
     private BukkitTranslator translator() {
-        return new BukkitTranslator(langFolder.toFile(), "fr_FR",
-                locale -> getClass().getResourceAsStream("/lang/" + locale + ".yml"),
-                Logger.getAnonymousLogger(), mock(Plugin.class), translations);
+        return new BukkitTranslator(mock(Plugin.class), "fr_FR", translations);
     }
 
     @Test
@@ -42,9 +34,10 @@ class BukkitTranslatorTest {
         MessageBundleDeclaration declaration = translations.declarations.get(0);
         assertEquals(BukkitTranslator.NAMESPACE, declaration.getNamespace());
         assertEquals("fr_FR", declaration.getDefaultLang());
-        Map<String, Map<String, String>> tables = declaration.getSource().load();
-        assertEquals(Set.of("fr_FR"), tables.keySet());
-        assertTrue(tables.get("fr_FR").get("quest_admin.reload").contains("rechargées"));
+        assertEquals("quests", declaration.getProjectId());
+        assertNull(declaration.getSource());
+        assertTrue(declaration.getBundledLangs().contains("fr_FR"));
+        for (String lang : declaration.getBundledLangs()) assertNotNull(getClass().getResource("/lang/" + lang + ".yml"));
     }
 
     @Test
@@ -84,12 +77,7 @@ class BukkitTranslatorTest {
         public MessageBundle register(MessageBundleDeclaration declaration) {
             if (bundles.containsKey(declaration.getNamespace())) throw new IllegalStateException("registered twice");
             declarations.add(declaration);
-            Map<String, Map<String, String>> tables;
-            try {
-                tables = declaration.getSource().load();
-            } catch (Exception e) {
-                throw new IllegalStateException(e);
-            }
+            Map<String, Map<String, String>> tables = Map.of("fr_FR", Map.of("quest_admin.reload", "Quêtes rechargées"));
             MessageBundle bundle = new MessageBundle() {
                 @Override public String getNamespace() { return declaration.getNamespace(); }
                 @Override public Set<String> getLanguages() { return tables.keySet(); }

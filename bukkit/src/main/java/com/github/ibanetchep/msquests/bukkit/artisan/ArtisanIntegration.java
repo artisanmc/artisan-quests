@@ -3,10 +3,9 @@ package com.github.ibanetchep.msquests.bukkit.artisan;
 import com.github.ibanetchep.msquests.bukkit.BukkitQuestsPlugin;
 import com.github.ibanetchep.msquests.bukkit.text.MessageBuilder;
 import net.artisanmc.modules.api.ArtisanAPI;
-import org.bukkit.plugin.Plugin;
+import net.artisanmc.modules.api.Artisan;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.File;
 import java.util.logging.Level;
 
 /**
@@ -17,14 +16,13 @@ import java.util.logging.Level;
 public final class ArtisanIntegration {
 
     /** The oldest Artisan API this plugin runs on. */
-    public static final String MIN_API_VERSION = "1.29.0";
+    public static final String MIN_API_VERSION = "2.0.0";
     /** First Artisan release providing the required API. */
-    public static final String MIN_ARTISAN_VERSION = "1.3.0";
+    public static final String MIN_ARTISAN_VERSION = "2.0.0";
 
     private final BukkitQuestsPlugin plugin;
     private final ArtisanAPI api;
     private @Nullable MsQuestsArtisanModule module;
-    private @Nullable File questsFolder;
 
     private ArtisanIntegration(BukkitQuestsPlugin plugin, ArtisanAPI api) {
         this.plugin = plugin;
@@ -37,17 +35,8 @@ public final class ArtisanIntegration {
      */
     public static @Nullable ArtisanIntegration resolve(BukkitQuestsPlugin plugin) {
         try {
-            ArtisanAPI api = plugin.getServer().getServicesManager().load(ArtisanAPI.class);
-            if (api == null) {
-                plugin.getLogger().severe("Artisan is unavailable. ArtisanQuests needs Artisan "
-                        + MIN_ARTISAN_VERSION + " or later.");
-                return null;
-            }
-            if (!api.isCompatibleWith(MIN_API_VERSION)) {
-                plugin.getLogger().severe("Update Artisan. ArtisanQuests needs Artisan "
-                        + MIN_ARTISAN_VERSION + " or later.");
-                return null;
-            }
+            ArtisanAPI api = Artisan.require(plugin, MIN_API_VERSION);
+            if (api == null) return null;
             MessageBuilder.useText(api.getText());
             return new ArtisanIntegration(plugin, api);
         } catch (LinkageError e) {
@@ -67,18 +56,6 @@ public final class ArtisanIntegration {
 
     public ArtisanAPI getApi() {
         return api;
-    }
-
-    /** The module's folder {@code quests} ({@link EditorProject}), as Artisan registered it. */
-    public File questsProject() {
-        if (questsFolder != null) return questsFolder;
-        Plugin artisan = plugin.getServer().getPluginManager().getPlugin("Artisan");
-        File artisanData = artisan != null ? artisan.getDataFolder() : new File(plugin.getDataFolder().getParentFile(), "Artisan");
-        return EditorProject.directory(artisanData);
-    }
-
-    void useQuestsFolder(File folder) {
-        this.questsFolder = folder;
     }
 
     /** Tells Artisan menus to re-fetch the quest data sources. */
