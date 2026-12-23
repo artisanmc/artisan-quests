@@ -1,3 +1,5 @@
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
 plugins {
     id 'java'
     id 'io.github.goooler.shadow'
@@ -53,28 +55,43 @@ dependencies {
     testImplementation("net.artisanmc:artisan-core-api:${artisanApiVersion}")
 }
 
+// The libraries the jar holds, relocated. Paper 1.21.3 to 1.21.10 has Jackson 2.13 on its class path, which
+// a plugin asks first: under its real name, ours would be mixed with it (NoSuchMethodError on any Document
+// read). The JSON schema validator goes with the Jackson it calls. FoliaLib is not on Maven Central.
+def inJar = { String group -> group.startsWith('com.fasterxml.jackson') || group in ['com.networknt', 'com.tcoded'] }
+
+// The other libraries, at the version resolved here: the server downloads them from `libraries:` in
+// plugin.yml, into a class loader of ArtisanQuests' own. The transitive ones are listed too: the server
+// resolves the way Maven does, which can pick other versions than Gradle.
+def downloadedLibraries = configurations.runtimeClasspath.incoming.artifactView {
+    componentFilter { it instanceof ModuleComponentIdentifier }
+}.artifacts.resolvedArtifacts.map { artifacts ->
+    artifacts.collect { it.id.componentIdentifier }.findAll { !inJar(it.group) }
+            .collect { "${it.group}:${it.module}:${it.version}".toString() }.unique().sort()
+}
+
 processResources {
     def props = [version: version]
     inputs.properties props
+    inputs.property 'libraries', downloadedLibraries
     filteringCharset 'UTF-8'
     filesMatching('plugin.yml') {
-        expand props
+        expand props + [libraries: downloadedLibraries.get().join('\n  - ')]
     }
 }
 
 shadowJar {
     archiveFileName = "artisanquests-${version}.jar"
     archiveClassifier.set('')
+    dependencies {
+        include { it.moduleGroup == project.group || inJar(it.moduleGroup) }
+    }
     relocate 'com.tcoded.folialib', 'com.github.ibanetchep.msquests.libs.folialib'
-    // Lamp is shaded by other plugins of the server too (Core): unrelocated, a plugin that loads
-    // after this one can link half of Lamp from this jar and half from its own (LinkageError).
-    relocate 'revxrsal.commands', 'com.github.ibanetchep.msquests.libs.lamp'
-    // Same for Jdbi, which Core shares with its dependents (MSBoosts): they linked ours instead.
-    relocate 'org.jdbi', 'com.github.ibanetchep.msquests.libs.jdbi'
-    // Paper 1.21.8 puts Jackson 2.13 on the server's class path, which a plugin's class loader
-    // asks first: unrelocated, our databind was the server's and our YAML module (2.20) did not
-    // link with it (NoSuchMethodError on any Document read).
     relocate 'com.fasterxml.jackson', 'com.github.ibanetchep.msquests.libs.jackson'
+    relocate 'com.networknt', 'com.github.ibanetchep.msquests.libs.networknt'
+    // Jackson's service files name its classes: they follow the relocation.
+    mergeServiceFiles()
+    exclude '**/module-info.class'
 }
 
 // The shaded jar shares its coordinates with the plain jar; publish only the latter, which is

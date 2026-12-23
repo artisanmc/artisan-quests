@@ -7,6 +7,10 @@ sidebar:
 
 ## Unreleased
 
+- The jar goes from 9.5 to 4 MB. The server downloads most of the libraries Artisan Quests uses (about
+  6 MB) on its first start, and keeps them for the next updates. It must reach Maven Central on that
+  start, as it already does for Artisan.
+
 - The journal and example quests now use translation keys in eight language files. The editor keeps existing keys when saving a quest group.
 
 - Requires Artisan 1.3.0 or later. A quest group's texts are read like Artisan's menus: plain, a

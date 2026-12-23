@@ -9,6 +9,9 @@ authors:
 provides: [MSQuests]
 depend: [Artisan]
 softdepend: [PlaceholderAPI, zMenu]
+# Downloaded by the server at startup, kept out of the jar (list written by bukkit/build.gradle).
+libraries:
+  - ${libraries}
 
 permissions:
   artisanquests.player:
