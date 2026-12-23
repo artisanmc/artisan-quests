@@ -917,9 +917,9 @@ conditions are Artisan's.
 
 12. **Use FoliaLib**: Never use `Bukkit.getScheduler()`. Always go through `plugin.getScheduler()` (FoliaLib) for Folia compatibility.
 
-### Shadow JAR and relocation
+### Libraries
 
-13. **Relocate new dependencies**: Every new runtime dependency in `bukkit/build.gradle` must have a relocation rule in `shadowJar` to avoid classpath conflicts with other plugins.
+13. **The server downloads the libraries**: `bukkit/build.gradle` writes every runtime dependency in `libraries:` of `plugin.yml`, at the version Gradle resolved. The server loads them in a class loader of ArtisanQuests' own, so they need no relocation: only a plugin that depends on ArtisanQuests could find them. A dependency goes in the jar instead, relocated (`inJar`), when it is not on Maven Central (FoliaLib) or when a supported server has it in another version, since a plugin asks the server's class path first (Jackson 2.13 on Paper 1.21.3 to 1.21.10, and the JSON schema validator that calls it). After changing one, start the plugin on Paper 1.21.8 and on the newest version.
 
 ### Git and build
 

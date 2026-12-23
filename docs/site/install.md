@@ -8,7 +8,9 @@ sidebar:
 1. Install [Artisan](../../artisan/getting-started/install-admin/) 1.3.0 or later.
 2. Drop `artisanquests-<version>.jar` into `plugins/`.
 3. Start the server. `plugins/ArtisanQuests/config.yml` is written; the example group `example_daily`
-   is offered in the editor's module templates.
+   is offered in the editor's module templates. On this first start, and after an update that changes
+   them, the server downloads the libraries Artisan Quests uses (about 6 MB): it must reach Maven
+   Central, as for Artisan.
 4. Join and check `/artisanquests stats`: it counts the loaded groups, quests and progress.
 
 ## Coming from MSQuests
