@@ -1,5 +1,6 @@
 package com.github.ibanetchep.msquests.bukkit;
 
+import com.github.ibanetchep.msquests.bukkit.command.CommandSettings;
 import com.github.ibanetchep.msquests.bukkit.command.QuestAdminCommand;
 import com.github.ibanetchep.msquests.bukkit.command.QuestCommand;
 import com.github.ibanetchep.msquests.bukkit.command.annotations.QuestActorType;
@@ -103,7 +104,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.Nullable;
 import revxrsal.commands.Lamp;
 import revxrsal.commands.bukkit.BukkitLamp;
-import revxrsal.commands.bukkit.BukkitLampConfig;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 
 import java.io.File;
@@ -372,7 +372,7 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
     }
 
     private void registerCommands() {
-        Lamp<BukkitCommandActor> lamp =  BukkitLamp.builder(this)
+        Lamp<BukkitCommandActor> lamp = BukkitLamp.builder(CommandSettings.of(this))
                 .parameterTypes(builder ->
                         builder
                                 .addParameterType(QuestActor.class, new QuestActorParameterType(this))
@@ -386,8 +386,6 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
                     });
                 })
                 .build();
-
-        BukkitLampConfig.builder(this).build();
 
         lamp.register(new QuestAdminCommand(this));
         lamp.register(new QuestCommand(this));

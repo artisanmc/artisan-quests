@@ -7,6 +7,8 @@ sidebar:
 
 ## Unreleased
 
+- The plugin starts on Paper 26.4, where it stopped with « Argument type 'entity' is not available on this version ».
+
 - The journal and example quests now use translation keys in eight language files. The editor keeps existing keys when saving a quest group.
 
 - Requires Artisan 1.3.0 or later. A quest group's texts are read like Artisan's menus: plain, a
