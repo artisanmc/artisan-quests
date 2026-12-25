@@ -10,6 +10,10 @@ repositories {
     }
     maven { url = 'https://repo.groupez.dev/releases' }
     maven { url = 'https://repo.artisanmc.net/releases' }
+    maven {
+        url = 'https://repo.artisanmc.net/snapshots'
+        content { includeModule('net.artisanmc', 'artisan-guilds') }
+    }
 }
 
 dependencies {
@@ -23,6 +27,8 @@ dependencies {
     // Compiled against a published API (repo.artisanmc.net); the runtime minimum stays
     // ArtisanIntegration.MIN_API_VERSION, and newer calls are guarded by isCompatibleWith.
     compileOnly("net.artisanmc:artisan-core-api:${artisanApiVersion}")
+    // ArtisanGuilds (optional at runtime: guild quests), from repo.artisanmc.net.
+    compileOnly("net.artisanmc:artisan-guilds:2.0.0-SNAPSHOT")
     implementation("com.tcoded:FoliaLib:0.5.1")
     implementation("io.github.revxrsal:lamp.common:4.0.0-rc.18")
     implementation("io.github.revxrsal:lamp.bukkit:4.0.0-rc.18")
@@ -51,6 +57,7 @@ dependencies {
     testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.41.0")
     testImplementation("org.mockito:mockito-core:5.14.2")
     testImplementation("net.artisanmc:artisan-core-api:${artisanApiVersion}")
+    testImplementation("net.artisanmc:artisan-guilds:2.0.0-SNAPSHOT")
 }
 
 processResources {

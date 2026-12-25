@@ -8,7 +8,7 @@ authors:
 # Former name: plugins that depend on MSQuests keep resolving to this one.
 provides: [MSQuests]
 depend: [Artisan]
-softdepend: [PlaceholderAPI, zMenu]
+softdepend: [PlaceholderAPI, zMenu, ArtisanGuilds]
 
 permissions:
   artisanquests.player:

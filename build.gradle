@@ -32,7 +32,7 @@ allprojects {
 
 subprojects {
     apply plugin: 'java'
-    // Published so integration plugins (e.g. ArtisanGuildQuests) can compile against ArtisanQuests.
+    // Published so integration plugins can compile against ArtisanQuests.
     // Locally: ./gradlew publishToMavenLocal
     apply plugin: 'maven-publish'
 

@@ -39,7 +39,7 @@ Edit these texts in **Translations** or in the module’s `lang/<language>.yml`.
 |---|---|---|
 | `old_key` | key or list | The file name the group had before. See [Changing a key](#changing-a-key). |
 | `title`, `description` | text | By language. |
-| `actor_type` | `player`, `global`, `guild` | Who owns the quests. `guild` needs ArtisanGuildQuests. |
+| `actor_type` | `player`, `global`, `guild` | Who owns the quests. `guild` needs Artisan Guilds on the server. |
 | `reset.cron`, `reset.timezone` | cron, zone | When the period ends and quests reset. |
 | `limits.max_active` | integer | Active quests at once per actor. |
 | `distribution.strategy` | `none`, `random`, `sequential` | How quests are handed out. `sequential`: one at a time, see below. |
@@ -91,7 +91,12 @@ with `start_blocker: LOCKED`.
 | `completed_when` | conditions | In a `sequential` group: the state the quest aims at. |
 
 Objective types: `block_break`, `breed_animal`, `craft_item`, `harvest_crop`, `deliver_item`,
-`kill_entity`, `execute_command`, `fishing`, `placeholder`, `travel`.
+`kill_entity`, `execute_command`, `fishing`, `placeholder`, `travel`, and `guild_bank` with Artisan
+Guilds.
+
+`guild_bank` belongs in a group with `actor_type: guild`. It takes its `amount` out of the guild bank
+in one go, once the balance covers it. A menu button triggers it with `msquests:contribute <group:key>`,
+for a member whose rank may withdraw from the bank.
 
 ## Changing a key
 

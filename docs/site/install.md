@@ -36,6 +36,11 @@ What keeps working:
 | `depend: [MSQuests]` in other plugins | Still resolves |
 | Module `msquests`, data sources `msquests:*`, zMenu button `MSQUESTS_QUEST_GROUP`, tables `msquests_*` | Unchanged |
 
+### Remove ArtisanGuildQuests
+
+Guild quests are built in: with Artisan Guilds on the server, they work without another plugin. Delete
+the `ArtisanGuildQuests` jar. Quest groups with `actor_type: guild` and the guilds' progress stay as they are.
+
 ### Migrate legacy quest files first
 
 If your server still uses `quests/*.yml`, migrate before installing the current

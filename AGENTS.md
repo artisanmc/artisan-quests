@@ -58,7 +58,7 @@ The platform abstraction (`MSQuestsPlatform`) decouples core logic from Bukkit. 
 
 `QuestConfig` (YAML template) → `Quest` (runtime instance, owned by a `QuestActor`) → `QuestStage` with `QuestObjective`s → objectives progress → stage completes → next stage activates → final stage completes quest → actions execute.
 
-Two actor types: `QuestPlayerActor` (per-player) and `QuestGlobalActor` (server-wide).
+Actor types: `QuestPlayerActor` (per-player), `QuestGlobalActor` (server-wide) and, with ArtisanGuilds, `GuildQuestActor` (a guild's members, `bukkit/.../guild/`).
 
 ### Adding a New Objective Type
 

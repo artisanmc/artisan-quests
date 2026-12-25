@@ -7,6 +7,10 @@ sidebar:
 
 ## Unreleased
 
+- Guild quests are built in and work as soon as Artisan Guilds is on the server. Delete the separate
+  `ArtisanGuildQuests` jar: groups with `actor_type: guild` and their progress stay.
+- Delivering items from a menu, or paying with the guild bank, tells the player what was taken or what is
+  missing, in all eight languages. The chat showed `Missing translation` instead.
 - The journal and example quests now use translation keys in eight language files. The editor keeps existing keys when saving a quest group.
 
 - Requires Artisan 1.3.0 or later. A quest group's texts are read like Artisan's menus: plain, a

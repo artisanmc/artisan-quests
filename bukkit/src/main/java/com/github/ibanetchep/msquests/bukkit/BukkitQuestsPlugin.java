@@ -9,6 +9,7 @@ import com.github.ibanetchep.msquests.bukkit.command.parametertypes.QuestGroupCo
 import com.github.ibanetchep.msquests.bukkit.command.parametertypes.QuestParameterType;
 import com.github.ibanetchep.msquests.bukkit.config.GlobalConfig;
 import com.github.ibanetchep.msquests.bukkit.event.BukkitEventDispatcher;
+import com.github.ibanetchep.msquests.bukkit.guild.GuildIntegration;
 import com.github.ibanetchep.msquests.bukkit.lang.BukkitTranslator;
 import com.github.ibanetchep.msquests.bukkit.listener.*;
 import com.github.ibanetchep.msquests.bukkit.migration.LegacyDataFolderMigration;
@@ -239,6 +240,9 @@ public class BukkitQuestsPlugin extends JavaPlugin implements MSQuestsPlatform {
         UUID globalActorUUID = UUID.fromString("00000000-0000-0000-0000-000000000000");
         BukkitQuestGlobalActor actor = new BukkitQuestGlobalActor(globalActorUUID, "default");
         questActorService.loadActor(actor);
+        if (getServer().getPluginManager().getPlugin(GuildIntegration.GUILDS_PLUGIN) != null) {
+            new GuildIntegration(this).register();
+        }
     }
 
     /**

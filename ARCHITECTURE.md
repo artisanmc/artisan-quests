@@ -149,6 +149,7 @@ Root package: `com.github.ibanetchep.msquests.bukkit`
 | `placeholder/` | `QuestPlaceholders` (Artisan namespace `quests`) |
 | `placeholderapi/` | `QuestsPlaceholderExpansion` (PAPI alias `msquests`) |
 | `zmenu/` | zMenu integration (quest group pagination) |
+| `guild/` | ArtisanGuilds integration (`guild` actors, `guild_bank` objective), loaded only where that plugin is installed |
 | `artisan/` | Artisan integration (`editor/` project, `quest_group` kind, `quests:*` actions, `ArtisanChainRunner`, `ArtisanConditionChecker`, data sources, menu commands) |
 
 ---
@@ -340,7 +341,7 @@ Three parameters, common to the three sources:
 - `group` — restrict to one group (`quests:quests`, `quests:active`)
 
 `ActorResolver` (in `core/registry/`) resolves (player, actor type) via
-`QuestActor#isMember`, never by identity: a future guild actor works without
+`QuestActor#isMember`, never by identity: a guild actor works without
 touching the integration. It lives in `core` because it owes nothing to Artisan —
 commands, placeholders and menus ask the same question.
 
@@ -392,7 +393,7 @@ Three commands callable from a menu button: `msquests:track <id>` (toggle),
 `msquests:rotate <id>` and `msquests:contribute <id>`, where `<id>` is either an instance's UUID
 or a `group:key`. `contribute` gives each ongoing objective that implements
 `ContributableObjective` what the player can provide (inventory items for `deliver_item`,
-money for a bank objective provided by a third-party plugin), never more than what is missing. The
+money of the guild bank for `guild_bank`), never more than what is missing. The
 progress is written right away (`progressObjectiveNow`), not batched: what the player
 gave has already left their inventory.
 
@@ -461,6 +462,18 @@ QuestConfig         Quest              QuestStage           QuestObjective
 
 - **`QuestPlayerActor`**: Individual quests per player
 - **`QuestGlobalActor`**: Quests shared server-wide (all players contribute)
+- **`GuildQuestActor`** (`bukkit/.../guild/`, with ArtisanGuilds): Quests shared by a guild's members
+
+Membership of a guild is read off the live guild, but `PlayerProfileRegistry` keeps the link between a
+profile and its actors: `GuildActorListener` pushes each change back in. ArtisanGuilds fires its events on
+every server of the network, for a change made on another one too.
+
+| ArtisanGuilds event | Action |
+|---|---|
+| startup | `loadActor` for every guild |
+| `GuildCreateEvent` | `loadActor` |
+| `GuildPostDisbandEvent` | `unloadActor` |
+| `GuildMemberJoinEvent`, `GuildMemberLeaveEvent` | `refreshActorMembership` |
 
 Actors own `ActorQuestGroup`s that track the quests per group and the rotations per period.
 
@@ -581,6 +594,7 @@ Each objective type follows a 3-class pattern + registration:
 | `deliver_item` | `msquests:contribute` (menu) | item (`item` + `match`, legacy `material`), amount — inventory then carried shulkers (`deliver_item.include_shulker_boxes` in config.yml) |
 | `harvest_crop` | `BlockBreakEvent` | crop type |
 | `talk_npc` | none: `quests:advance` (an NPC module) | `npc`, `conversation?` |
+| `guild_bank` | `msquests:contribute` (menu) | `amount`, paid out of the guild bank in one go by a member with `BANK_WITHDRAW`. Registered with ArtisanGuilds only |
 
 An objective's **item** (`ItemTarget`) is an Artisan item spec: the fields of a menu button's appearance (`material`: vanilla, `item:<captured id>` or `nexo:<id>`…; `title`, `lore`, `enchants`, `custom_model_data`), built and compared by `api.getItems()`. `match` lists the criteria (`material`, `custom_item`, `name`, `lore`, `enchants`, `custom_model_data`, `damage`, `exact`); absent, those the item carries. A legacy bare material is compared on the material alone, and is rewritten as `item` + `match: [material]` on save. No item: any item.
 | `placeholder` | Polling scheduler | placeholder, interval, condition |
@@ -831,6 +845,7 @@ disk holds (`quest_not_imported` otherwise). A rollback keeps a group file while
 | FoliaLib | 0.5.1 | bukkit | Folia-compatible scheduler abstraction |
 | PlaceholderAPI | 2.11.6 | bukkit | Placeholders (optional) |
 | zMenu | 1.1.1.0 | bukkit | GUI menu integration (optional) |
+| ArtisanGuilds | 2.0.0 | bukkit | Guild quests (optional) |
 | Jackson | 2.20.0 | core, bukkit | JSON/YAML serialization |
 | json-schema-validator | 1.5.9 | core, bukkit | Objective/action config validation |
 | cron-utils | 9.2.1 | core | Cron expressions for reset/expiration |

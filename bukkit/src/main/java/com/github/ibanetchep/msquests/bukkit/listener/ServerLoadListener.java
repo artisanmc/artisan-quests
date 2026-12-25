@@ -18,9 +18,9 @@ public class ServerLoadListener implements Listener {
 
     @EventHandler
     public void onServerLoad(ServerLoadEvent event) {
-        // Actors registered by other plugins during their onEnable (MSGuildQuests' guilds) were
-        // loaded before any group existed: their saved quests were dropped and nothing was
-        // distributed. Reload them now that the groups are known.
+        // Actors registered before this event (the guilds, another plugin's actors) were loaded
+        // before any group existed: their saved quests were dropped and nothing was distributed.
+        // Reload them now that the groups are known.
         plugin.loadQuestContent()
                 .thenCompose(v -> plugin.getQuestActorService().reloadActors())
                 .thenCompose(v -> plugin.getQuestPlayerService().loadAllPlayers())
