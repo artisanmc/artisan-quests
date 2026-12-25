@@ -93,6 +93,13 @@ objective:
   fishing: "Złów %fish_type%: %amount%"
   placeholder: "Osiągnij %value%"
   travel: "Przejdź %distance% bloków"
+  guild_bank: "Zapłać %amount% z banku gildii"
+  contribute:
+    delivered: "<green>Dostarczono <white>%material%: %amount%</white>.</green>"
+    nothing_to_deliver: "<red>Nie masz <white>%material%</white> do dostarczenia.</red>"
+    guild_bank_paid: "<green>Bank gildii zapłacił <white>%amount%</white>.</green>"
+    guild_bank_insufficient: "<red>W banku gildii jest <white>%balance%</white>: potrzeba <white>%amount%</white>.</red>"
+    guild_bank_no_permission: "<red>Twoja ranga w gildii nie pozwala zapłacić <white>%amount%</white> z banku.</red>"
 
 zmenu:
   quest:

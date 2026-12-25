@@ -107,6 +107,14 @@ objective:
   fishing: 'Catch %amount% %fish_type%'
   placeholder: 'Reach %value%'
   travel: 'Travel %distance% blocks'
+  guild_bank: 'Pay %amount% from the guild bank'
+  # %amount%, %material% (delivered items) or %balance% (guild bank)
+  contribute:
+    delivered: '<green>You delivered <white>%amount% %material%</white>.</green>'
+    nothing_to_deliver: '<red>You have no <white>%material%</white> to deliver.</red>'
+    guild_bank_paid: '<green>The guild bank paid <white>%amount%</white>.</green>'
+    guild_bank_insufficient: '<red>The guild bank holds <white>%balance%</white>: it needs <white>%amount%</white>.</red>'
+    guild_bank_no_permission: '<red>Your guild rank cannot pay <white>%amount%</white> from the bank.</red>'
 
 zmenu:
   quest:

@@ -93,6 +93,13 @@ objective:
   fishing: "Fange %amount% %fish_type%"
   placeholder: "Erreiche %value%"
   travel: "Lege %distance% Blöcke zurück"
+  guild_bank: "Zahle %amount% aus der Gildenbank"
+  contribute:
+    delivered: "<green>Du hast <white>%amount% %material%</white> abgeliefert.</green>"
+    nothing_to_deliver: "<red>Du hast kein <white>%material%</white> zum Abliefern.</red>"
+    guild_bank_paid: "<green>Die Gildenbank hat <white>%amount%</white> gezahlt.</green>"
+    guild_bank_insufficient: "<red>Die Gildenbank enthält <white>%balance%</white>: Benötigt werden <white>%amount%</white>.</red>"
+    guild_bank_no_permission: "<red>Dein Gildenrang darf <white>%amount%</white> nicht aus der Bank zahlen.</red>"
 
 zmenu:
   quest:

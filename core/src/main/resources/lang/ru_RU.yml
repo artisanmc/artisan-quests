@@ -93,6 +93,13 @@ objective:
   fishing: "Поймать %fish_type%: %amount%"
   placeholder: "Достичь %value%"
   travel: "Пройти %distance% блоков"
+  guild_bank: "Заплатить %amount% из банка гильдии"
+  contribute:
+    delivered: "<green>Вы доставили <white>%material%: %amount%</white>.</green>"
+    nothing_to_deliver: "<red>У вас нет <white>%material%</white> для доставки.</red>"
+    guild_bank_paid: "<green>Банк гильдии заплатил <white>%amount%</white>.</green>"
+    guild_bank_insufficient: "<red>В банке гильдии <white>%balance%</white>: нужно <white>%amount%</white>.</red>"
+    guild_bank_no_permission: "<red>Ваш ранг в гильдии не позволяет заплатить <white>%amount%</white> из банка.</red>"
 
 zmenu:
   quest:
