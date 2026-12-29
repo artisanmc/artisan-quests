@@ -371,12 +371,7 @@ class QuestRowsTest {
                 getClass().getClassLoader(), QuestTemplates.SYSTEM_ROOT, QuestTemplates.SYSTEM_TEMPLATE,
                 QuestTemplates.SYSTEM_VERSION, QuestTemplates.SYSTEM_FILES).system().build();
         assertTrue(template.getPaths().contains("menus/journal.yml"));
-        assertFalse(template.getPaths().contains("hud_elements/quest_tracking.yml"));
-        var withElement = net.artisanmc.modules.api.template.TemplateDeclaration.fromResources(
-                getClass().getClassLoader(), QuestTemplates.SYSTEM_ROOT, QuestTemplates.SYSTEM_TEMPLATE,
-                QuestTemplates.SYSTEM_VERSION, QuestTemplates.systemFiles(true)).system().build();
-        assertTrue(withElement.getPaths().containsAll(template.getPaths()));
-        assertTrue(withElement.getPaths().contains("hud_elements/quest_tracking.yml"));
+        assertTrue(template.getPaths().contains("hud_elements/quest_tracking.yml"));
     }
 
     /** The shipped element reads only the module's declared variables, and is valid for Artisan's reader. */
@@ -391,9 +386,19 @@ class QuestRowsTest {
         Map<String, Object> doc = new com.fasterxml.jackson.databind.ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory())
                 .readValue(file, Map.class);
         assertEquals("hud_element/v1", doc.get("schema"));
-        Map<String, Object> display = (Map<String, Object>) doc.get("display");
-        assertEquals("overlay", ((Map<String, Object>) display.get("textured")).get("type"));
-        assertEquals("boss_bar", ((Map<String, Object>) display.get("default")).get("type"));
+        assertEquals(List.of(Map.of("expression", "var.msquests.tracking")), doc.get("if"));
+        List<Map<String, Object>> displays = (List<Map<String, Object>>) doc.get("displays");
+        assertEquals(2, displays.size());
+        var overlay = displays.get(0);
+        assertEquals("textured", overlay.get("id"));
+        assertEquals("overlay", overlay.get("type"));
+        assertEquals(List.of(Map.of("client_is", "java"), Map.of("has_resource_pack", true)), overlay.get("if"));
+        var fallback = displays.get(1);
+        assertEquals("default", fallback.get("id"));
+        assertFalse(fallback.containsKey("if"));
+        assertEquals("boss_bar", fallback.get("type"));
+        assertEquals("var.msquests.tracked_progress", fallback.get("value"));
+        assertEquals("var.msquests.tracked_target", fallback.get("max"));
         java.util.Set<String> declared = new java.util.HashSet<>();
         declared.add(TrackedQuestVariables.TRACKING);
         TrackedQuestVariables.VALUES.forEach(v -> declared.add(v.name()));

@@ -107,6 +107,14 @@ objective:
   fishing: '钓到 %amount% 条%fish_type%'
   placeholder: '达到 %value%'
   travel: '行进 %distance% 格'
+  guild_bank: '从公会银行支付 %amount%'
+  # %amount%, %material% (delivered items) or %balance% (guild bank)
+  contribute:
+    delivered: '<green>你已交付 <white>%amount% 个%material%</white>。</green>'
+    nothing_to_deliver: '<red>你没有可交付的<white>%material%</white>。</red>'
+    guild_bank_paid: '<green>公会银行已支付 <white>%amount%</white>。</green>'
+    guild_bank_insufficient: '<red>公会银行有 <white>%balance%</white>，需要 <white>%amount%</white>。</red>'
+    guild_bank_no_permission: '<red>你的公会职位不能用银行支付 <white>%amount%</white>。</red>'
 
 zmenu:
   quest:

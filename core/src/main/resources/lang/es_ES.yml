@@ -93,6 +93,13 @@ objective:
   fishing: "Pesca %amount% %fish_type%"
   placeholder: "Alcanza %value%"
   travel: "Recorre %distance% bloques"
+  guild_bank: "Paga %amount% con el banco del gremio"
+  contribute:
+    delivered: "<green>Has entregado <white>%amount% %material%</white>.</green>"
+    nothing_to_deliver: "<red>No tienes <white>%material%</white> para entregar.</red>"
+    guild_bank_paid: "<green>El banco del gremio ha pagado <white>%amount%</white>.</green>"
+    guild_bank_insufficient: "<red>El banco del gremio tiene <white>%balance%</white>: hacen falta <white>%amount%</white>.</red>"
+    guild_bank_no_permission: "<red>Tu rango en el gremio no permite pagar <white>%amount%</white> con el banco.</red>"
 
 zmenu:
   quest:

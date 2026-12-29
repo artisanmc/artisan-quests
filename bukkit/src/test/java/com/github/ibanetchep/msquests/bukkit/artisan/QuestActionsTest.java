@@ -25,8 +25,8 @@ import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.junit.jupiter.api.io.TempDir;
-import java.nio.file.Path;
+import net.artisanmc.modules.api.translation.MessageBundle;
+import net.artisanmc.modules.api.translation.TranslationsApi;
 import java.util.concurrent.TimeUnit;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,9 +64,6 @@ class QuestActionsTest {
     private Player player;
     private final List<BossBar> createdBars = new ArrayList<>();
     private final List<String> barTitles = new ArrayList<>();
-
-    @TempDir
-    Path langFolder;
 
     @BeforeEach
     void setUp() {
@@ -376,9 +373,12 @@ class QuestActionsTest {
     }
 
     private void loadTranslator() {
-        new BukkitTranslator(langFolder.toFile(), "fr_FR",
-                locale -> getClass().getResourceAsStream("/lang/" + locale + ".yml"),
-                java.util.logging.Logger.getAnonymousLogger()).load();
+        TranslationsApi translations = mock(TranslationsApi.class);
+        MessageBundle bundle = mock(MessageBundle.class);
+        when(translations.register(any())).thenReturn(bundle);
+        when(bundle.getDefaultLang()).thenReturn("fr_FR");
+        when(bundle.find(eq("fr_FR"), anyString())).thenReturn("Message");
+        new BukkitTranslator(plugin, "fr_FR", translations).load();
     }
 
     private static ActionContext context(Player player, Map<String, Object> args) {

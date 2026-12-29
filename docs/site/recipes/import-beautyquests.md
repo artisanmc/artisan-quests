@@ -5,13 +5,17 @@ sidebar:
   order: 4
 ---
 
-Import BeautyQuests 1.0 or 2.x with Artisan 1.3.0 or later.
+Import BeautyQuests 1.0 or 2.x with Artisan 2.0.0 or later in the 2.x series.
 
 1. Keep `plugins/BeautyQuests`. If `database.enabled: true`, keep its database reachable.
 2. Preview the import with `/artisan import msquests:beautyquests`.
 3. Review skipped quests and warnings in `plugins/ArtisanQuests/imports/beautyquests-<date>-dry.txt`.
 4. Run `/artisan import msquests:beautyquests confirm` and save the batch ID.
 5. Check `beautyquests` and `beautyquests_repeatable` in the `quests` module.
+
+Artisan publishes new groups and NPCs together. If another edit creates a target
+during the import, the batch stops before writing any progress. Resolve the conflict
+and preview the import again.
 
 Only offline players' progress transfers. Repeat the import after players leave.
 It skips existing imports.

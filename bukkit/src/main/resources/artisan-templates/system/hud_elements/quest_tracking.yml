@@ -4,14 +4,17 @@ schema: hud_element/v1
 # under the top of the screen; without it (and on Bedrock), a real boss bar.
 if:
   - expression: var.msquests.tracking
-display:
-  textured:
+displays:
+  - id: textured
+    if:
+      - client_is: java
+      - has_resource_pack: true
     type: overlay
     layout:
       - { text: objective, x: -150, y: 6, width: 300, align: center }
     texts:
       objective: "<white>{var.msquests.tracked_objective} <gray>[<yellow>{var.msquests.tracked_progress}<gray>/{var.msquests.tracked_target}]"
-  default:
+  - id: default
     type: boss_bar
     text: "{var.msquests.tracked_objective} - {var.msquests.tracked_progress}/{var.msquests.tracked_target}"
     value: var.msquests.tracked_progress

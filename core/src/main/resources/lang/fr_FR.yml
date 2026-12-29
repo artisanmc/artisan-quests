@@ -107,6 +107,14 @@ objective:
   fishing: 'Pêcher %amount% × %fish_type%'
   placeholder: 'Atteindre %value%'
   travel: 'Parcourir %distance% blocs'
+  guild_bank: 'Payer %amount% avec la banque de guilde'
+  # %amount%, %material% (objets livrés) ou %balance% (banque de guilde)
+  contribute:
+    delivered: '<green>Vous avez livré <white>%amount% × %material%</white>.</green>'
+    nothing_to_deliver: '<red>Vous n’avez pas de <white>%material%</white> à livrer.</red>'
+    guild_bank_paid: '<green>La banque de guilde a payé <white>%amount%</white>.</green>'
+    guild_bank_insufficient: '<red>La banque de guilde contient <white>%balance%</white> : il faut <white>%amount%</white>.</red>'
+    guild_bank_no_permission: '<red>Votre rang de guilde ne permet pas de payer <white>%amount%</white> avec la banque.</red>'
 
 zmenu:
   quest:

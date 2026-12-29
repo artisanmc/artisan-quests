@@ -7,7 +7,7 @@ sidebar:
 
 Give players, guilds or the whole server a set of goals and rewards.
 
-Choose random daily quests or a sequence of challenges. Each quest can have several stages. Guild quests require ArtisanGuildQuests.
+Choose random daily quests or a sequence of challenges. Each quest can have several stages. Guild quests need Artisan Guilds on the server.
 
 ## Requirements
 
@@ -15,8 +15,8 @@ Choose random daily quests or a sequence of challenges. Each quest can have seve
 |---|---|
 | Server | Paper, Folia or Spigot 1.21 or newer |
 | Java | 21 |
-| Artisan | 1.3.0 or later |
-| Optional | PlaceholderAPI (`%msquests_*%`), zMenu (the `MSQUESTS_QUEST_GROUP` button) |
+| Artisan | 2.0.0 or later in the 2.x series |
+| Optional | Artisan Guilds (guild quests), PlaceholderAPI (`%msquests_*%`), zMenu (the `MSQUESTS_QUEST_GROUP` button) |
 
 ## Set up the module
 

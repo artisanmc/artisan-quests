@@ -7,11 +7,7 @@ import net.artisanmc.modules.api.document.DocumentKindDeclaration;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Hands {@link QuestGroupChangeCheck} to Artisan's Deploy review ({@code DocumentChangeCheck},
- * Artisan API 1.9.0). A class of its own: it names types an older Artisan does not have, so the
- * module only touches it once {@code isCompatibleWith("1.9.0")} said yes.
- */
+/** Hands the group's change check to Artisan's Deploy review. */
 final class QuestGroupDeployCheck {
 
     private QuestGroupDeployCheck() {

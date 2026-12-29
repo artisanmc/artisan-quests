@@ -1,6 +1,7 @@
 package com.github.ibanetchep.msquests.bukkit.importing;
 
 import com.github.ibanetchep.msquests.bukkit.BukkitQuestsPlugin;
+import com.github.ibanetchep.msquests.bukkit.artisan.ArtisanProjectFiles;
 import com.github.ibanetchep.msquests.bukkit.artisan.EditorProject;
 import com.github.ibanetchep.msquests.bukkit.document.DocumentException;
 import com.github.ibanetchep.msquests.bukkit.document.DocumentTexts;
@@ -10,6 +11,8 @@ import com.github.ibanetchep.msquests.bukkit.document.QuestGroupDocumentReposito
 import com.github.ibanetchep.msquests.database.DbAccess;
 import com.github.ibanetchep.msquests.database.ImportLedger;
 import net.artisanmc.modules.api.ArtisanAPI;
+import net.artisanmc.modules.api.project.ProjectContentApi;
+import net.artisanmc.modules.api.project.ProjectEdit;
 import net.artisanmc.modules.api.importing.ImportReport;
 import net.artisanmc.modules.api.importing.ImportRequest;
 import net.artisanmc.modules.api.importing.Importer;
@@ -27,7 +30,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -83,7 +85,7 @@ public final class BeautyQuestsImporter implements Importer {
     private ImportReport run(ImportRequest request, boolean dryRun) {
         boolean fr = request.getLang().toLowerCase(Locale.ROOT).startsWith("fr");
         Path bq = plugin.getDataFolder().toPath().getParent().resolve("BeautyQuests");
-        Path project = plugin.getArtisanIntegration().questsProject().toPath();
+        ProjectContentApi project = api.getProject();
         DbAccess db = plugin.getDbAccess();
 
         List<String> blockers = new ArrayList<>();
@@ -98,7 +100,9 @@ public final class BeautyQuestsImporter implements Importer {
         }
         ImportLedger ledger = new ImportLedger(db.getJdbi());
         Set<String> imported = ledger.imported(SOURCE);
-        String lang = projectLang(project);
+        String lang = project.read(EditorProject.PROJECT_ID, "artisan-module.yml") == null
+                ? EditorProject.defaultLang(plugin.getGlobalConfig().language())
+                : new QuestGroupDocumentRepository(new ArtisanProjectFiles(project), DocumentTexts.AS_WRITTEN).defaultLang();
 
         // Content.
         List<BeautyQuestsContent.Source> sources;
@@ -121,12 +125,9 @@ public final class BeautyQuestsImporter implements Importer {
                 return blocked("The converted group " + doc.getKey() + " does not load (" + e.getMessage()
                         + "): nothing was written. Send this message and BeautyQuests' quests folder to support.");
             }
-            Path dir = project.resolve(QuestGroupDocumentRepository.DIR);
-            for (String ext : List.of(".yml", ".yaml")) {
-                Path file = dir.resolve(doc.getKey() + ext);
-                if (!imported.contains("group:" + doc.getKey()) && Files.exists(file)) {
-                    return blocked(file + " already exists and was not written by an import: rename or move it first.");
-                }
+            String file = QuestGroupDocumentRepository.DIR + "/" + doc.getKey() + ".yml";
+            if (!imported.contains("group:" + doc.getKey()) && project.read(EditorProject.PROJECT_ID, file) != null) {
+                return blocked(file + " already exists and was not written by an import: rename or move it first.");
             }
         }
 
@@ -145,13 +146,13 @@ public final class BeautyQuestsImporter implements Importer {
         progress.rejected().forEach(r -> rejected.add(new String[]{r.sourceId(), r.code(), r.message()}));
         int already = 0;
         Set<java.util.UUID> online = onlinePlayers();
-        Map<String, Set<String>> onDisk = new LinkedHashMap<>();
+        Map<String, Set<String>> published = new LinkedHashMap<>();
         for (BeautyQuestsProgress.Entry entry : progress.entries()) {
             BeautyQuestsContent.Quest converted = content.quests().get(entry.quest());
             // A group written by an earlier run is read as it is now: a quest added to BeautyQuests
             // since, or removed in the editor, has no Document to carry its progress.
             if (converted != null && imported.contains("group:" + converted.group())
-                    && !onDisk.computeIfAbsent(converted.group(), g -> questUids(project, g)).contains(converted.uid())) {
+                    && !published.computeIfAbsent(converted.group(), g -> questUids(project, g)).contains(converted.uid())) {
                 rejected.add(new String[]{entry.sourceId(), "quest_not_imported", "quest " + entry.quest()
                         + " is not in the group " + converted.group() + " as imported"});
                 continue;
@@ -177,9 +178,9 @@ public final class BeautyQuestsImporter implements Importer {
         int npcs = 0;
         int active = 0;
         int completed = 0;
-        List<String> written = new ArrayList<>();
+        Map<String, ProjectEdit> pending = new LinkedHashMap<>();
+        int written = 0;
         try {
-            if (!dryRun && (hasNewContent(content, imported))) EditorProject.writeIfAbsent(project.toFile(), plugin.getGlobalConfig().language());
             for (Map.Entry<String, Map<String, Object>> doc : content.documents().entrySet()) {
                 String id = "group:" + doc.getKey();
                 if (imported.contains(id)) {
@@ -190,9 +191,7 @@ public final class BeautyQuestsImporter implements Importer {
                 quests += ((List<?>) doc.getValue().get("quests")).size();
                 if (!dryRun) {
                     String path = QuestGroupDocumentRepository.DIR + "/" + doc.getKey() + ".yml";
-                    String hash = write(project.resolve(path), DocumentYaml.write(doc.getValue()));
-                    ledger.record(SOURCE, id, path + "#" + hash, request.getBatch());
-                    written.add(path);
+                    pending.put(id, ProjectEdit.text(path, null, DocumentYaml.write(doc.getValue())));
                 }
             }
             Set<String> knownNpcs = knownNpcs();
@@ -206,9 +205,16 @@ public final class BeautyQuestsImporter implements Importer {
                 npcs++;
                 if (!dryRun) {
                     String path = NPC_DIR + "/" + npc.getKey() + ".yml";
-                    String hash = write(project.resolve(path), "schema: npcs/v1\ncitizens: " + npc.getValue() + "\n");
-                    ledger.record(SOURCE, id, path + "#" + hash, request.getBatch());
-                    written.add(path);
+                    pending.put(id, ProjectEdit.text(path, null, "schema: npcs/v1\ncitizens: " + npc.getValue() + "\n"));
+                }
+            }
+            if (!pending.isEmpty()) {
+                List<String> conflicts = project.mutate(EditorProject.PROJECT_ID, List.copyOf(pending.values())).join();
+                if (!conflicts.isEmpty()) return blocked("Project changed during import: " + conflicts);
+                for (var entry : pending.entrySet()) {
+                    ProjectEdit file = entry.getValue();
+                    ledger.record(SOURCE, entry.getKey(), file.getPath() + "#" + sha256(file.getReplacement()), request.getBatch());
+                    written++;
                 }
             }
             for (BeautyQuestsRows.Planned row : rows) {
@@ -222,12 +228,11 @@ public final class BeautyQuestsImporter implements Importer {
             }
         } catch (IOException | RuntimeException e) {
             plugin.getLogger().log(Level.SEVERE, "BeautyQuests import stopped", e);
-            throw new IllegalStateException("stopped after writing " + written.size() + " file(s) and "
+            throw new IllegalStateException("stopped after writing " + written + " file(s) and "
                     + (active + completed) + " quest row(s): " + e.getMessage()
                     + ". Run it again: what is written is in the ledger and is skipped.", e);
         }
         boolean wrote = !dryRun && (groups + npcs + active + completed) > 0;
-        if (!dryRun && (groups + npcs) > 0) reloadContent();
 
         ImportReport.Builder report = ImportReport.builder(dryRun, wrote ? request.getBatch() : null);
         report.count("groups", fr ? "Groupes de quêtes" : "Quest groups", groups);
@@ -243,10 +248,6 @@ public final class BeautyQuestsImporter implements Importer {
         return report.build();
     }
 
-    private static boolean hasNewContent(BeautyQuestsContent.Result content, Set<String> imported) {
-        return content.documents().keySet().stream().anyMatch(k -> !imported.contains("group:" + k));
-    }
-
     private ImportReport blocked(String message) {
         return ImportReport.builder(true, null).blocker(message).build();
     }
@@ -258,7 +259,7 @@ public final class BeautyQuestsImporter implements Importer {
         DbAccess db = plugin.getDbAccess();
         if (db == null) return blocked("ArtisanQuests' database is not open.");
         ImportLedger ledger = new ImportLedger(db.getJdbi());
-        Path project = plugin.getArtisanIntegration().questsProject().toPath();
+        ProjectContentApi project = api.getProject();
         int quests = 0;
         int files = 0;
         List<String[]> kept = new ArrayList<>();
@@ -284,7 +285,6 @@ public final class BeautyQuestsImporter implements Importer {
         }
         // Players' quests that stay (kept above, or written by another batch) still read the groups.
         long stillUsed = ledger.imported(SOURCE).stream().filter(id -> id.startsWith("player:") && !undone.contains(id)).count();
-        boolean filesRemoved = false;
         for (ImportLedger.Row row : rows) {
             if (row.sourceId().startsWith("player:")) continue;
             if (stillUsed > 0 && row.sourceId().startsWith("group:")) {
@@ -294,28 +294,24 @@ public final class BeautyQuestsImporter implements Importer {
             }
             int hash = row.target().lastIndexOf('#');
             String path = hash >= 0 ? row.target().substring(0, hash) : row.target();
-            Path file = project.resolve(path);
             try {
-                if (!Files.exists(file)) {
+                byte[] bytes = project.readBytes(EditorProject.PROJECT_ID, path);
+                if (bytes == null) {
                     if (!dryRun) ledger.forget(SOURCE, row.sourceId());
                     continue;
                 }
-                String now = sha256(Files.readAllBytes(file));
-                if (hash >= 0 && !now.equals(row.target().substring(hash + 1))) {
+                String now = sha256(bytes);
+                if (hash < 0 || !now.equals(row.target().substring(hash + 1))
+                        || (!dryRun && !deleteUnchanged(project, path, bytes))) {
                     kept.add(new String[]{row.sourceId(), "changed_since", path + " was edited since the import: kept"});
                     continue;
                 }
                 files++;
-                if (!dryRun) {
-                    Files.delete(file);
-                    ledger.forget(SOURCE, row.sourceId());
-                    filesRemoved = true;
-                }
-            } catch (IOException e) {
+                if (!dryRun) ledger.forget(SOURCE, row.sourceId());
+            } catch (RuntimeException e) {
                 kept.add(new String[]{row.sourceId(), "failed", path + ": " + e.getMessage()});
             }
         }
-        if (filesRemoved) reloadContent();
         ImportReport.Builder report = ImportReport.builder(dryRun, !dryRun && quests + files > 0 ? batch : null);
         report.count("files", "Files (groups, NPCs)", files);
         report.count("quests", "Players' quests", quests);
@@ -342,21 +338,17 @@ public final class BeautyQuestsImporter implements Importer {
         return out;
     }
 
-    /** The uids of the quests of a group file as it is on disk; none when it is gone or unreadable. */
-    private static Set<String> questUids(Path project, String group) {
+    private static Set<String> questUids(ProjectContentApi project, String group) {
         Set<String> out = new java.util.HashSet<>();
-        for (String ext : List.of(".yml", ".yaml")) {
-            Path file = project.resolve(QuestGroupDocumentRepository.DIR).resolve(group + ext);
-            if (!Files.isRegularFile(file)) continue;
-            try {
-                for (Object quest : Yaml.list(yaml(Files.readString(file, StandardCharsets.UTF_8)).get("quests"))) {
-                    String uid = Yaml.string(Yaml.map(quest).get("uid"));
-                    if (uid != null) out.add(uid);
-                }
-            } catch (IOException | RuntimeException e) {
-                // unreadable: no quest to attach progress to
+        String content = project.read(EditorProject.PROJECT_ID, QuestGroupDocumentRepository.DIR + "/" + group + ".yml");
+        if (content == null) return out;
+        try {
+            for (Object quest : Yaml.list(yaml(content).get("quests"))) {
+                String uid = Yaml.string(Yaml.map(quest).get("uid"));
+                if (uid != null) out.add(uid);
             }
-            break;
+        } catch (RuntimeException e) {
+            // Unreadable: no quest to attach progress to.
         }
         return out;
     }
@@ -375,12 +367,6 @@ public final class BeautyQuestsImporter implements Importer {
         options.setCodePointLimit(64 * 1024 * 1024);
         Object tree = new org.yaml.snakeyaml.Yaml(new SafeConstructor(options)).load(text);
         return Yaml.map(tree);
-    }
-
-    private String projectLang(Path project) {
-        boolean manifest = Files.exists(project.resolve("manifest.yaml")) || Files.exists(project.resolve("artisan-module.yml"));
-        return manifest ? new QuestGroupDocumentRepository(project).defaultLang()
-                : EditorProject.defaultLang(plugin.getGlobalConfig().language());
     }
 
     /** NPC ids that already have a file in a project: an import never writes over one. */
@@ -459,21 +445,9 @@ public final class BeautyQuestsImporter implements Importer {
 
     // ------------------------------------------------------------------ writing
 
-    private String write(Path file, String content) throws IOException {
-        Files.createDirectories(file.getParent());
-        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
-        Path tmp = file.resolveSibling("." + file.getFileName() + ".importing");
-        Files.write(tmp, bytes);
-        Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        return sha256(bytes);
-    }
-
-    private void reloadContent() {
-        try {
-            api.getProject().reload();
-        } catch (RuntimeException e) {
-            plugin.getLogger().log(Level.WARNING, "Artisan could not reload the projects after the import: run /artisan reload", e);
-        }
+    // Importer callbacks run off the game threads. Artisan reloads only after the comparison succeeds.
+    static boolean deleteUnchanged(ProjectContentApi project, String path, byte[] bytes) {
+        return project.mutate(EditorProject.PROJECT_ID, List.of(ProjectEdit.bytes(path, bytes, null))).join().isEmpty();
     }
 
     /** Everything the run found, in a file: the chat shows the first lines only. */
