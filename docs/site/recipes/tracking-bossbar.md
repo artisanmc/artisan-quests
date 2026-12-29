@@ -19,15 +19,18 @@ tracking:
 Restart, then `/quest track daily hunter`: the boss bar shows the objective and fills as zombies die.
 `/quest untrack` hides it. In a menu, a button with `quests:track` does the same.
 
-## A styled HUD instead of the bar
+## Style the tracked quest with a theme
 
-1. In the `quests` project, edit the `quest_tracking` HUD element.
-2. Keep the name and count on one line so they stay together for long names.
-   For example, use `{var.msquests.tracked_objective} [{var.msquests.tracked_progress}/{var.msquests.tracked_target}]`.
-3. Deploy the HUD to include its images in the pack.
+1. Open **Quests → HUD elements → quest_tracking**. The module supplies a boss bar
+   that fills as the player makes progress. Keep its tracking condition.
+2. Select a theme in the editor toolbar. Open **Textured HUD** or choose **Create textured HUD**.
+3. Put the name and count on one line, for example
+   `{var.msquests.tracked_objective} [{var.msquests.tracked_progress}/{var.msquests.tracked_target}]`.
+4. Deploy the theme and check the result in Play. Java players with the pack see the theme
+   layout. Bedrock players and players without the pack keep the boss bar.
 
-Artisan reads the displays in order. Keep `textured` first for Java players who loaded the pack.
-Leave `default` last and unconditional so players on Bedrock or without the pack see the boss bar.
+The Artisan theme includes a layout for this element. An existing customized module keeps its
+own displays when the template updates.
 
 The HUD makes yellow boss bars transparent. This also affects yellow bars from
 other plugins for players using the pack.
