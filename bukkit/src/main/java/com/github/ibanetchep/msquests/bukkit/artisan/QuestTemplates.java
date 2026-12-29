@@ -18,7 +18,7 @@ final class QuestTemplates {
      * {@link #SYSTEM_VERSION} whenever one of the files changes.
      */
     static final String SYSTEM_TEMPLATE = "quests_files";
-    static final int SYSTEM_VERSION = 5;
+    static final int SYSTEM_VERSION = 6;
     static final String SYSTEM_ROOT = "artisan-templates/system";
     static final String TRACKING_ELEMENT_FILE = "hud_elements/quest_tracking.yml";
     static final List<String> SYSTEM_FILES = List.of("menus/journal.yml",
