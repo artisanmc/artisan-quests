@@ -7,6 +7,8 @@ sidebar:
 
 ## Unreleased
 
+- The tracking HUD ships with a native progress bar. Choose a theme to customize the layout for players with the resource pack.
+
 - Guild quests are built in and work as soon as Artisan Guilds is on the server. Delete the separate
   `ArtisanGuildQuests` jar: groups with `actor_type: guild` and their progress stay.
 - Delivering items from a menu, or paying with the guild bank, tells the player what was taken or what is

@@ -953,10 +953,10 @@ A tag with a dash (`v1.2.0-beta.1`) gives a pre-release.
 ## Tracked quest HUD
 
 The system file `hud_elements/quest_tracking.yml` shows the tracked quest while
-`var.msquests.tracking` is true. Artisan reads `displays` in order. The `textured` overlay requires
-a Java client with the pack loaded. The unconditional `default` boss bar covers Bedrock and clients
-without the pack. Its fill is `tracked_progress / tracked_target`. A theme can restyle either display
-by its ID. `TrackingBossBarService` asks its `TrackingHud` first.
+`var.msquests.tracking` is true. The module ships a single `default` boss bar. Its fill is
+`tracked_progress / tracked_target`. An active theme can supply a layout in
+`modules/quests/hud_elements/quest_tracking.yml` for Java players with the pack.
+`TrackingBossBarService` asks its `TrackingHud` first.
 `ElementTracking` tells Artisan that `msquests.tracking` moved (`VariableRegistry.changed`) and
 answers that it draws, so the module's own bar is never shown, unless no project has the element
 (the owner left it out), checked at enable and at each reload (`hasElement`).

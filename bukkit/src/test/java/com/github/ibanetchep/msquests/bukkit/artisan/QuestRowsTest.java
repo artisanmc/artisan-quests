@@ -388,12 +388,8 @@ class QuestRowsTest {
         assertEquals("hud_element/v1", doc.get("schema"));
         assertEquals(List.of(Map.of("expression", "var.msquests.tracking")), doc.get("if"));
         List<Map<String, Object>> displays = (List<Map<String, Object>>) doc.get("displays");
-        assertEquals(2, displays.size());
-        var overlay = displays.get(0);
-        assertEquals("textured", overlay.get("id"));
-        assertEquals("overlay", overlay.get("type"));
-        assertEquals(List.of(Map.of("client_is", "java"), Map.of("has_resource_pack", true)), overlay.get("if"));
-        var fallback = displays.get(1);
+        assertEquals(1, displays.size());
+        var fallback = displays.get(0);
         assertEquals("default", fallback.get("id"));
         assertFalse(fallback.containsKey("if"));
         assertEquals("boss_bar", fallback.get("type"));
