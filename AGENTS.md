@@ -58,14 +58,11 @@ The platform abstraction (`MSQuestsPlatform`) decouples core logic from Bukkit. 
 
 `QuestConfig` (YAML template) → `Quest` (runtime instance, owned by a `QuestActor`) → `QuestStage` with `QuestObjective`s → objectives progress → stage completes → next stage activates → final stage completes quest → actions execute.
 
-Actor types: `QuestPlayerActor` (per-player), `QuestGlobalActor` (server-wide) and, with ArtisanGuilds, `GuildQuestActor` (a guild's members, `bukkit/.../guild/`).
+Actor types include `BukkitQuestPlayerActor` (per-player), `BukkitQuestGlobalActor` (server-wide) and, with ArtisanGuilds, `GuildQuestActor` (a guild's members, `bukkit/.../guild/`).
 
 ### Adding a New Objective Type
 
-1. Create a class in `core/.../quest/objective/` extending `QuestObjective`
-2. Create a handler in `bukkit/.../quest/objective/` extending the Bukkit handler base; register its Bukkit listener
-3. Register the type in the `ActorTypeRegistry` or the objective factory as appropriate
-4. Add the YAML deserialization mapping in `QuestObjectiveFactory`
+Three classes (`…ObjectiveConfig`, `…Objective`, `…ObjectiveHandler`) in their own package `bukkit/.../quest/objective/<type>/`, registered in `BukkitQuestsPlugin.registerObjectiveTypes()`. The steps, editor and languages included, are in `ARCHITECTURE.md`, *Adding an objective type*. `ActorTypeRegistry` is for actor types, not objectives.
 
 ### Adding a New Action
 

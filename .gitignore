@@ -34,3 +34,5 @@ Thumbs.db
 .idea/workspace.xml
 docker/other-services/
 docker/plugins/
+# Personal Claude Code permissions
+.claude/settings.local.json
