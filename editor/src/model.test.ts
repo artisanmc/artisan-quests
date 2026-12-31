@@ -346,10 +346,11 @@ describe("identity", () => {
 });
 
 describe("text sites", () => {
-  it("addresses quests and stages by key, so a reorder moves no text", () => {
+  it("shows each group's full translation paths with stable quest and stage keys", () => {
     const { r } = roundTrip(daily);
-    const keys = [...questGroupTextSites(r.doc as QuestGroup)].map((s) => s.key);
-    expect(keys).toEqual([
+    const sites = [...questGroupTextSites(r.doc as QuestGroup)];
+    expect(sites.map((s) => s.path)).toEqual(sites.map((s) => s.key));
+    expect(sites.map((s) => s.key)).toEqual([
       "quest_groups.daily.title",
       "quest_groups.daily.description",
       "quest_groups.daily.tiers.easy.title",
