@@ -495,26 +495,20 @@ export function serializeQuestGroup(group: QuestGroup, project: unknown): Raw {
 
 // ------------------------------------------------------------------ text sites
 
+function textSite(lText: Text, key: string, kind: string): LTextSiteContribution {
+  return { lText, key, path: key, kind };
+}
+
 /**
  * Each text node and its canonical key. Quests are addressed by key, stages by key within
  * their quest: a reorder never moves a text, and a hand-written file reads the same way.
  */
 export function* questGroupTextSites(group: QuestGroup): Iterable<LTextSiteContribution> {
   const base = `${DIR}.${group.id}`;
-  yield { lText: group.title, key: `${base}.title`, path: "title", kind: "quest_group.title" };
-  yield {
-    lText: group.description,
-    key: `${base}.description`,
-    path: "description",
-    kind: "quest_group.description",
-  };
+  yield textSite(group.title, `${base}.title`, "quest_group.title");
+  yield textSite(group.description, `${base}.description`, "quest_group.description");
   for (const tier of group.tiers) {
-    yield {
-      lText: tier.title,
-      key: `${base}.tiers.${tier.key}.title`,
-      path: `tiers.${tier.key}.title`,
-      kind: "quest_group.tier",
-    };
+    yield textSite(tier.title, `${base}.tiers.${tier.key}.title`, "quest_group.tier");
   }
   const seen = new Set<string>();
   for (let qi = 0; qi < group.quests.length; qi++) {
@@ -522,29 +516,14 @@ export function* questGroupTextSites(group: QuestGroup): Iterable<LTextSiteContr
     const qid = seen.has(q.key) ? `${q.key}_${qi}` : q.key;
     seen.add(q.key);
     const qbase = `${base}.quests.${qid}`;
-    yield {
-      lText: q.title,
-      key: `${qbase}.title`,
-      path: `quests[${qi}].title`,
-      kind: "quest.title",
-    };
-    yield {
-      lText: q.description,
-      key: `${qbase}.description`,
-      path: `quests[${qi}].description`,
-      kind: "quest.description",
-    };
+    yield textSite(q.title, `${qbase}.title`, "quest.title");
+    yield textSite(q.description, `${qbase}.description`, "quest.description");
     const stageKeys = new Set<string>();
     for (let si = 0; si < q.stages.length; si++) {
       const s = q.stages[si]!;
       const sid = stageKeys.has(s.key) ? `${s.key}_${si}` : s.key;
       stageKeys.add(s.key);
-      yield {
-        lText: s.title,
-        key: `${qbase}.stages.${sid}.title`,
-        path: `quests[${qi}].stages[${si}].title`,
-        kind: "quest.stage",
-      };
+      yield textSite(s.title, `${qbase}.stages.${sid}.title`, "quest.stage");
     }
   }
 }

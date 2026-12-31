@@ -186,7 +186,9 @@ is registered and declares:
   `bukkit/src/main/resources/artisan-editor/` (`cd editor && npm ci && npm run build`, output
   committed: the Gradle build does not need Node). Artisan serves it to the editor, which
   loads it for the `quest_group` kind: group view, then quest view (stages, objectives,
-  `run_command` rewards, texts in the Translations panel). `EDITOR_SDK` must equal the
+  `run_command` rewards, texts in the Translations panel). The panel groups texts under
+  `quest_groups.<group>` and shows quest and stage keys in the path so reordering either
+  keeps the same address. `EDITOR_SDK` must equal the
   SDK version the build prints;
   the view's code is in `editor/src`: `QuestGroupEditor.tsx` picks the group's page (`group/`) or one
   quest's (`quest/`); `chains/` holds the action chains and hooks, `parts/` the small fields and
